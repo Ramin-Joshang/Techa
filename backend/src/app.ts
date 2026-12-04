@@ -12,6 +12,13 @@ import { healthRoutes } from './modules/health/health.routes';
 import { publicRoutes } from './modules/public/public.routes';
 import authRoutes from './modules/auth/auth.routes';
 import { adminRoutes } from './modules/admin/admin.routes';
+import { accountRoutes } from './modules/account/account.routes';
+import {
+  progressRoutes,
+  bookmarksRoutes,
+  notesRoutes,
+  lessonStateRoutes,
+} from './modules/learning/learning.routes';
 import { openApiDocument } from './core/docs/openapi';
 import { getLandingPageHtml } from './core/docs/landing-page';
 
@@ -72,10 +79,22 @@ export function createApp(): Express {
   app.get('/health', healthRoutes);
   app.use('/api/v1/health', healthRoutes);
 
-  // 4. API v1 Public, Auth & Admin Routes
+  // 4. API v1 Public, Auth, Admin, Student Account & Learning Routes
   app.use('/api/v1/public', publicRoutes);
   app.use('/api/v1/auth', authRoutes);
   app.use('/api/v1/admin', adminRoutes);
+  app.use('/api/v1/account', accountRoutes);
+  app.use('/api/v1/progress', progressRoutes);
+  app.use('/api/v1/bookmarks', bookmarksRoutes);
+  app.use('/api/v1/notes', notesRoutes);
+  app.use('/api/v1/lessons', lessonStateRoutes);
+
+  // Compatibility aliases under /api/* for direct account/learning calls
+  app.use('/api/account', accountRoutes);
+  app.use('/api/progress', progressRoutes);
+  app.use('/api/bookmarks', bookmarksRoutes);
+  app.use('/api/notes', notesRoutes);
+  app.use('/api/lessons', lessonStateRoutes);
 
   // 4. 404 Fallback
   app.use(notFoundHandler);

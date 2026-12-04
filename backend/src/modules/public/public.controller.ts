@@ -11,6 +11,7 @@ import { publicService } from './public.service';
 import { sendSuccess } from '../../core/utils/api-response';
 import { NotFoundError } from '../../core/errors/app-error';
 import { adminMediaService } from '../admin/media/media.service';
+import { resolveAvatarMimeByExt } from '../account/avatar-storage.service';
 
 export class PublicController {
   private setPublicCacheHeaders(res: Response, maxAge = 60, sMaxAge = 300): void {
@@ -133,6 +134,36 @@ export class PublicController {
       media,
       cacheControl: 'public, max-age=31536000, immutable',
       notFoundMessage: 'فایل رسانه در مخزن موجود نیست',
+    });
+  };
+
+  /**
+   * 10. GET /api/v1/public/avatars/*storageKey
+   */
+  public servePublicAvatar = async (req: Request, res: Response): Promise<void> => {
+    const rawParam = (req.params as { storageKey?: string | string[] }).storageKey;
+    const rawKey = Array.isArray(rawParam) ? rawParam.join('/') : String(rawParam || '');
+    const parsedKey = StorageKeySchema.safeParse(rawKey);
+    if (!parsedKey.success || !parsedKey.data.startsWith('avatars/')) {
+      throw new NotFoundError('تصویر پروفایل یافت نشد');
+    }
+
+    const mimeType = resolveAvatarMimeByExt(parsedKey.data);
+    if (!mimeType) {
+      throw new NotFoundError('تصویر پروفایل یافت نشد');
+    }
+
+    await adminMediaService.serveMediaStream({
+      req,
+      res,
+      media: {
+        storageKey: parsedKey.data,
+        mimeType,
+        mediaType: 'image',
+        originalFileName: parsedKey.data.split('/').pop() || 'avatar',
+      },
+      cacheControl: 'public, max-age=31536000, immutable',
+      notFoundMessage: 'تصویر پروفایل یافت نشد',
     });
   };
 }

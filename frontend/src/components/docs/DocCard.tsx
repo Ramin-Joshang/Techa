@@ -1,7 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
-import { CoursePublicDto } from '@techa/shared';
-import { BookOpen, Clock, ArrowLeft, Layers } from 'lucide-react';
+import type { CourseProgressSummaryItemDto, CoursePublicDto } from '@techa/shared';
+import { BookOpen, Clock, ArrowLeft, Layers, CheckCircle2 } from 'lucide-react';
 import CourseCoverMedia from './CourseCoverMedia';
 import { formatPersianCount, formatReadingDuration } from '../../lib/format-duration';
 
@@ -14,9 +14,10 @@ const LEVEL_MAP: Record<string, { label: string; dot: string; text: string }> = 
 
 interface DocCardProps {
   course: CoursePublicDto;
+  progress?: CourseProgressSummaryItemDto;
 }
 
-export default function DocCard({ course }: DocCardProps) {
+export default function DocCard({ course, progress }: DocCardProps) {
   const levelInfo = LEVEL_MAP[course.level] || {
     label: course.level,
     dot: 'bg-slate-400',
@@ -27,9 +28,16 @@ export default function DocCard({ course }: DocCardProps) {
   const totalLessons = course.stats?.totalLessons ?? 0;
   const readingDuration = formatReadingDuration(course.stats?.estimatedReadingTimeMinutes);
 
+  const isEnrolled = Boolean(progress);
+  const isCompleted = Boolean(progress && progress.progressPercent >= 100);
+  const targetHref =
+    progress?.lastLessonSlug && !isCompleted
+      ? `/docs/${course.slug}/${progress.lastLessonSlug}`
+      : `/docs/${course.slug}`;
+
   return (
     <Link
-      href={`/docs/${course.slug}`}
+      href={targetHref}
       className="group relative flex flex-col h-full overflow-hidden rounded-2xl border border-slate-200/90 bg-white transition-all duration-200 hover:border-emerald-500/70 hover:shadow-lg hover:shadow-emerald-950/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
     >
       {/* Course Cover Header */}
@@ -74,6 +82,34 @@ export default function DocCard({ course }: DocCardProps) {
           </p>
         </div>
 
+        {/* Enrolled Progress Strip (ONLY shown when user has purchased/enrolled in this course) */}
+        {progress && (
+          <div className="mt-4 pt-3 border-t border-slate-100">
+            <div className="flex items-center justify-between text-[11px] mb-1.5 tabular-nums">
+              <span className="inline-flex items-center gap-1 font-semibold text-slate-600">
+                {isCompleted && <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />}
+                <span>
+                  {formatPersianCount(progress.completedCount)} از{' '}
+                  {formatPersianCount(progress.totalLessonsCount)} درس
+                </span>
+              </span>
+              <span className="font-bold text-emerald-700">
+                {formatPersianCount(progress.progressPercent)}٪
+              </span>
+            </div>
+            <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+              <div
+                className={`h-full rounded-full transition-all duration-500 ${
+                  isCompleted ? 'bg-emerald-600' : 'bg-[#042A1B]'
+                }`}
+                style={{
+                  width: `${Math.min(100, Math.max(0, progress.progressPercent))}%`,
+                }}
+              />
+            </div>
+          </div>
+        )}
+
         {/* Footer */}
         <div className="mt-5 pt-4 border-t border-slate-100 flex flex-col gap-3">
           {course.tags && course.tags.length > 0 && (
@@ -95,7 +131,7 @@ export default function DocCard({ course }: DocCardProps) {
             )}
 
             <span className="inline-flex items-center gap-1 font-bold text-emerald-700 group-hover:-translate-x-1 transition-transform shrink-0 whitespace-nowrap">
-              <span>مشاهده دوره</span>
+              <span>{isEnrolled ? (isCompleted ? 'مرور دوره' : 'ادامه یادگیری') : 'مشاهده دوره'}</span>
               <ArrowLeft className="h-3.5 w-3.5" />
             </span>
           </div>

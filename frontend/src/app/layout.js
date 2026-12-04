@@ -2,6 +2,7 @@ import '../styles/globals.css';
 import Header from '../components/layout/Header';
 import Footer from '../components/layout/Footer';
 import { AuthProvider } from '../context/AuthContext';
+import { ToastProvider } from '../components/ui/ToastProvider';
 import { getSiteUrl, SEO_DEFAULT_OG_IMAGE } from '../lib/seo';
 
 const siteUrl = getSiteUrl();
@@ -73,9 +74,11 @@ export default function RootLayout({ children }) {
       <head />
       <body className="min-h-screen flex flex-col bg-white text-gray-900 font-sans antialiased selection:bg-emerald-100 selection:text-emerald-900">
         <AuthProvider>
-          <Header />
-          <main className="flex-1 w-full">{children}</main>
-          <Footer />
+          <ToastProvider>
+            <Header />
+            <main className="flex-1 w-full">{children}</main>
+            <Footer />
+          </ToastProvider>
         </AuthProvider>
       </body>
     </html>

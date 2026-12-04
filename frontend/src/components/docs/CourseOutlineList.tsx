@@ -1,17 +1,30 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ChevronDown, ChevronLeft, Clock, BookOpen, ArrowLeft, ChevronsUpDown } from 'lucide-react';
+import {
+  ChevronDown,
+  ChevronLeft,
+  Clock,
+  BookOpen,
+  ArrowLeft,
+  ChevronsUpDown,
+  CheckCircle2,
+} from 'lucide-react';
 import { CourseOutlinePublicDto } from '@techa/shared';
 import { formatReadingDuration } from '../../lib/format-duration';
 
 interface CourseOutlineListProps {
   courseSlug: string;
   chapters: CourseOutlinePublicDto['chapters'];
+  completedLessonIds?: string[];
 }
 
-export default function CourseOutlineList({ courseSlug, chapters }: CourseOutlineListProps) {
+export default function CourseOutlineList({
+  courseSlug,
+  chapters,
+  completedLessonIds,
+}: CourseOutlineListProps) {
   const [openMap, setOpenMap] = useState<Record<string, boolean>>(() => {
     const initial: Record<string, boolean> = {};
     chapters.forEach((ch) => {
@@ -19,6 +32,11 @@ export default function CourseOutlineList({ courseSlug, chapters }: CourseOutlin
     });
     return initial;
   });
+
+  const completedSet = useMemo(
+    () => new Set(completedLessonIds || []),
+    [completedLessonIds]
+  );
 
   if (!chapters || chapters.length === 0) {
     return (
@@ -115,23 +133,32 @@ export default function CourseOutlineList({ courseSlug, chapters }: CourseOutlin
               {isOpen && (
                 <div className="divide-y divide-slate-100 p-2">
                   {lessons.length > 0 ? (
-                    lessons.map((lesson, lIdx) => (
-                      <Link
-                        key={lesson.id}
-                        href={`/docs/${courseSlug}/${lesson.slug}`}
-                        className="group flex items-center justify-between gap-3 px-3.5 py-3 rounded-xl hover:bg-emerald-50/60 transition-colors"
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <span
-                            className="text-xs font-mono text-slate-400 font-semibold w-7 shrink-0 text-left tabular-nums"
-                            dir="ltr"
-                          >
-                            {chIdx + 1}.{lIdx + 1}
-                          </span>
-                          <span className="text-sm font-medium text-slate-800 group-hover:text-emerald-800 transition-colors truncate">
-                            {lesson.title}
-                          </span>
-                        </div>
+                    lessons.map((lesson, lIdx) => {
+                      const isDone = completedSet.has(lesson.id);
+                      return (
+                        <Link
+                          key={lesson.id}
+                          href={`/docs/${courseSlug}/${lesson.slug}`}
+                          className="group flex items-center justify-between gap-3 px-3.5 py-3 rounded-xl hover:bg-emerald-50/60 transition-colors"
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            {isDone ? (
+                              <CheckCircle2
+                                aria-label="درس تکمیل‌شده"
+                                className="h-4 w-4 text-emerald-600 shrink-0"
+                              />
+                            ) : (
+                              <span
+                                className="text-xs font-mono text-slate-400 font-semibold w-7 shrink-0 text-left tabular-nums"
+                                dir="ltr"
+                              >
+                                {chIdx + 1}.{lIdx + 1}
+                              </span>
+                            )}
+                            <span className="text-sm font-medium text-slate-800 group-hover:text-emerald-800 transition-colors truncate">
+                              {lesson.title}
+                            </span>
+                          </div>
 
                         <div className="flex items-center gap-3 shrink-0">
                           {lesson.readingTimeMinutes > 0 && (
@@ -145,8 +172,9 @@ export default function CourseOutlineList({ courseSlug, chapters }: CourseOutlin
                             <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
                           </span>
                         </div>
-                      </Link>
-                    ))
+                        </Link>
+                      );
+                    })
                   ) : (
                     <p className="p-4 text-xs text-slate-400 text-center">
                       در حال حاضر درسی در این فصل منتشر نشده است.

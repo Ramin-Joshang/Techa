@@ -52,6 +52,8 @@ export const AuthUserSchema = z.object({
   phoneMasked: z.string(),
   firstName: z.string().nullable().optional(),
   lastName: z.string().nullable().optional(),
+  bio: z.string().nullable().optional(),
+  avatarUrl: z.string().nullable().optional(),
   roles: z.array(UserRoleSchema),
   status: AccountStatusSchema,
   phoneVerified: z.boolean(),
@@ -69,8 +71,14 @@ export const SessionItemSchema = z.object({
   id: ObjectIdSchema,
   createdAt: z.string(),
   lastUsedAt: z.string().nullable().optional(),
+  lastActiveAt: z.string().nullable().optional(),
   expiresAt: z.string(),
   userAgent: z.string().nullable().optional(),
+  deviceName: z.string().nullable().optional(),
+  browser: z.string().nullable().optional(),
+  os: z.string().nullable().optional(),
+  deviceType: z.enum(['desktop', 'mobile', 'tablet', 'unknown']).optional(),
+  ipAddress: z.string().nullable().optional(),
   isCurrent: z.boolean(),
 });
 

@@ -6,16 +6,20 @@ import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   BookOpen,
+  Bookmark,
   Compass,
   HelpCircle,
   Home,
   Info,
+  LayoutDashboard,
   LogIn,
   LogOut,
   Menu,
   PhoneCall,
   Search,
+  Shield,
   ShieldCheck,
+  StickyNote,
   User,
   ChevronDown,
   X,
@@ -48,6 +52,7 @@ export default function Header() {
   const [profileOpen, setProfileOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [loggingOut, setLoggingOut] = useState(false);
+  const [avatarFailed, setAvatarFailed] = useState(false);
 
   const profileRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -55,6 +60,10 @@ export default function Header() {
   const pathname = usePathname();
   const router = useRouter();
   const { user, isAuthenticated, logout } = useAuth();
+
+  useEffect(() => {
+    setAvatarFailed(false);
+  }, [user?.avatarUrl]);
 
   // Close menus cleanly on navigation
   useEffect(() => {
@@ -201,9 +210,19 @@ export default function Header() {
                 aria-label="منوی حساب کاربری"
                 className="inline-flex items-center gap-2 h-9 pl-2.5 pr-1.5 rounded-xl bg-[#053723] hover:bg-[#07442c] border border-[#7AE36A]/35 text-white text-xs font-semibold transition-colors"
               >
-                <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#7AE36A] text-[#042A1B] font-black text-xs shrink-0">
-                  {avatarInitial}
-                </span>
+                {user.avatarUrl && !avatarFailed ? (
+                  <img
+                    src={user.avatarUrl}
+                    alt={displayName}
+                    referrerPolicy="no-referrer"
+                    onError={() => setAvatarFailed(true)}
+                    className="h-6 w-6 rounded-lg object-cover ring-1 ring-[#7AE36A]/40 shrink-0"
+                  />
+                ) : (
+                  <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#7AE36A] text-[#042A1B] font-black text-xs shrink-0">
+                    {avatarInitial}
+                  </span>
+                )}
                 <span className="hidden sm:inline max-w-[115px] truncate">{displayName}</span>
                 <ChevronDown
                   className={`h-3.5 w-3.5 text-[#7AE36A] transition-transform duration-200 ${
@@ -246,23 +265,53 @@ export default function Header() {
                     )}
 
                     <Link
-                      href="/docs"
+                      href="/account"
+                      role="menuitem"
+                      onClick={() => setProfileOpen(false)}
+                      className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-gray-800 hover:bg-gray-50 hover:text-emerald-800 transition-colors"
+                    >
+                      <LayoutDashboard className="h-4 w-4 text-emerald-700 shrink-0" />
+                      <span>داشبورد کاربری</span>
+                    </Link>
+
+                    <Link
+                      href="/account/courses"
                       role="menuitem"
                       onClick={() => setProfileOpen(false)}
                       className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-950 transition-colors"
                     >
                       <BookOpen className="h-4 w-4 text-gray-400 shrink-0" />
-                      <span>کاتالوگ دوره‌ها</span>
+                      <span>دوره‌های من</span>
                     </Link>
 
                     <Link
-                      href="/roadmap"
+                      href="/account/bookmarks"
                       role="menuitem"
                       onClick={() => setProfileOpen(false)}
                       className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-950 transition-colors"
                     >
-                      <Compass className="h-4 w-4 text-gray-400 shrink-0" />
-                      <span>مسیر یادگیری</span>
+                      <Bookmark className="h-4 w-4 text-gray-400 shrink-0" />
+                      <span>نشان‌شده‌ها</span>
+                    </Link>
+
+                    <Link
+                      href="/account/notes"
+                      role="menuitem"
+                      onClick={() => setProfileOpen(false)}
+                      className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-950 transition-colors"
+                    >
+                      <StickyNote className="h-4 w-4 text-gray-400 shrink-0" />
+                      <span>یادداشت‌های من</span>
+                    </Link>
+
+                    <Link
+                      href="/account/security"
+                      role="menuitem"
+                      onClick={() => setProfileOpen(false)}
+                      className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-950 transition-colors"
+                    >
+                      <Shield className="h-4 w-4 text-gray-400 shrink-0" />
+                      <span>امنیت و نشست‌ها</span>
                     </Link>
                   </div>
 
@@ -381,8 +430,18 @@ export default function Header() {
               {isAuthenticated && user ? (
                 <>
                   <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#053723] border border-[#7AE36A]/25 text-xs text-white">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <User className="h-4 w-4 text-[#7AE36A] shrink-0" />
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      {user.avatarUrl && !avatarFailed ? (
+                        <img
+                          src={user.avatarUrl}
+                          alt={displayName}
+                          referrerPolicy="no-referrer"
+                          onError={() => setAvatarFailed(true)}
+                          className="h-8 w-8 rounded-lg object-cover ring-1 ring-[#7AE36A]/40 shrink-0"
+                        />
+                      ) : (
+                        <User className="h-4 w-4 text-[#7AE36A] shrink-0" />
+                      )}
                       <div className="min-w-0">
                         <p className="font-bold truncate">{displayName}</p>
                         <p className="text-[11px] text-white/60">{primaryRole}</p>
@@ -391,6 +450,42 @@ export default function Header() {
                     <span className="font-mono text-white/70 shrink-0" dir="ltr">
                       {user.phoneMasked}
                     </span>
+                  </div>
+
+                  {/* Mobile Student Account Links */}
+                  <div className="grid grid-cols-2 gap-2">
+                    <Link
+                      href="/account"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-white/90 text-xs font-semibold"
+                    >
+                      <LayoutDashboard className="h-3.5 w-3.5 text-[#7AE36A] shrink-0" />
+                      <span className="truncate">داشبورد</span>
+                    </Link>
+                    <Link
+                      href="/account/courses"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-white/90 text-xs font-semibold"
+                    >
+                      <BookOpen className="h-3.5 w-3.5 text-[#7AE36A] shrink-0" />
+                      <span className="truncate">دوره‌های من</span>
+                    </Link>
+                    <Link
+                      href="/account/bookmarks"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-white/90 text-xs font-semibold"
+                    >
+                      <Bookmark className="h-3.5 w-3.5 text-[#7AE36A] shrink-0" />
+                      <span className="truncate">نشان‌شده‌ها</span>
+                    </Link>
+                    <Link
+                      href="/account/notes"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-white/90 text-xs font-semibold"
+                    >
+                      <StickyNote className="h-3.5 w-3.5 text-[#7AE36A] shrink-0" />
+                      <span className="truncate">یادداشت‌ها</span>
+                    </Link>
                   </div>
 
                   <div className={`grid ${hasAdmin ? 'grid-cols-2' : 'grid-cols-1'} gap-2`}>

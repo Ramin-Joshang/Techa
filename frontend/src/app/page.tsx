@@ -19,7 +19,7 @@ import {
   getPublishedCourses,
   getCourseOutline,
 } from '../lib/server';
-import DocCard from '../components/docs/DocCard';
+import CoursesProgressGrid from '../components/docs/CoursesProgressGrid';
 import DocsRetryButton from '../components/docs/DocsRetryButton';
 import LearningRoadmap from '../components/roadmap/LearningRoadmap';
 import { formatPersianCount, formatReadingDuration } from '../lib/format-duration';
@@ -380,11 +380,7 @@ export default async function HomePage() {
               </div>
             </div>
           ) : showcaseCourses.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {showcaseCourses.map((course) => (
-                <DocCard key={course.id} course={course} />
-              ))}
-            </div>
+            <CoursesProgressGrid courses={showcaseCourses} />
           ) : (
             <div className="bg-slate-50 rounded-2xl p-10 text-center border border-dashed border-slate-300">
               <BookOpen className="h-9 w-9 text-slate-400 mx-auto mb-2.5" />

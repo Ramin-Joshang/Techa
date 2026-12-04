@@ -321,6 +321,23 @@ adminRoutes.post(
   requirePermission('users:revoke_sessions'),
   asyncHandler(adminController.revokeUserSessions)
 );
+adminRoutes.get(
+  '/users/:userId/enrollments',
+  requirePermission('users:read'),
+  asyncHandler(adminController.listUserEnrollments)
+);
+adminRoutes.post(
+  '/users/:userId/enrollments',
+  adminWriteRateLimiter,
+  requirePermission('users:manage_status'),
+  asyncHandler(adminController.grantUserEnrollment)
+);
+adminRoutes.delete(
+  '/users/:userId/enrollments/:courseId',
+  adminWriteRateLimiter,
+  requirePermission('users:manage_status'),
+  asyncHandler(adminController.revokeUserEnrollment)
+);
 
 // 8. Revisions & Audit Logs
 adminRoutes.get(

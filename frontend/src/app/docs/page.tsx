@@ -21,7 +21,8 @@ import {
 } from '../../lib/server';
 import { formatPersianCount } from '../../lib/format-duration';
 import { buildPageMetadata, getSiteUrl } from '../../lib/seo';
-import DocCard from '../../components/docs/DocCard';
+import CoursesProgressGrid from '../../components/docs/CoursesProgressGrid';
+import ContinueLearningBanner from '../../components/docs/ContinueLearningBanner';
 import DocsFilterBar from '../../components/docs/DocsFilterBar';
 import DocsRetryButton from '../../components/docs/DocsRetryButton';
 
@@ -202,6 +203,9 @@ export default async function DocsPage({ searchParams }: DocsPageProps) {
           </p>
         </header>
 
+        {/* Continue Learning Strip (renders ONLY when authenticated with active enrolled courses) */}
+        <ContinueLearningBanner />
+
         {/* Filter & Search Bar */}
         <Suspense fallback={<div className="h-16 rounded-2xl bg-white border border-slate-200 animate-pulse" />}>
           <DocsFilterBar
@@ -356,11 +360,7 @@ export default async function DocsPage({ searchParams }: DocsPageProps) {
             )}
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {courses.map((course) => (
-              <DocCard key={course.id} course={course} />
-            ))}
-          </div>
+          <CoursesProgressGrid courses={courses} />
         )}
 
         {/* Pagination Controls */}

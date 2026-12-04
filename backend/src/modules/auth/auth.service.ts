@@ -15,6 +15,7 @@ import {
   signAccessToken,
 } from './auth.security';
 import { otpService, OtpService } from './otp/otp.service';
+import { parseUserAgent, sanitizeClientIp } from './device-parser';
 import {
   RegisterRequest,
   RegisterResponse,
@@ -202,6 +203,7 @@ export class AuthService {
     const tokenHash = hashTokenSha256(rawRefreshToken);
     const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000); // 30 days
 
+    const deviceInfo = parseUserAgent(context.userAgent);
     const session = await this.repo.createSession({
       userId: user._id,
       tokenHash,
@@ -209,7 +211,12 @@ export class AuthService {
       jti,
       expiresAt,
       ipHash: hashIpAddress(context.ipAddress),
+      ipAddress: sanitizeClientIp(context.ipAddress),
       userAgent: context.userAgent?.slice(0, 500) || null,
+      deviceName: deviceInfo.deviceName,
+      browser: deviceInfo.browser,
+      os: deviceInfo.os,
+      deviceType: deviceInfo.deviceType,
     });
 
     const accessToken = signAccessToken({
@@ -360,6 +367,7 @@ export class AuthService {
     const tokenHash = hashTokenSha256(rawRefreshToken);
     const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
 
+    const deviceInfo = parseUserAgent(params.context.userAgent);
     const session = await this.repo.createSession({
       userId: user._id,
       tokenHash,
@@ -367,7 +375,12 @@ export class AuthService {
       jti,
       expiresAt,
       ipHash: hashIpAddress(params.context.ipAddress),
+      ipAddress: sanitizeClientIp(params.context.ipAddress),
       userAgent: params.context.userAgent?.slice(0, 500) || null,
+      deviceName: deviceInfo.deviceName,
+      browser: deviceInfo.browser,
+      os: deviceInfo.os,
+      deviceType: deviceInfo.deviceType,
     });
 
     const accessToken = signAccessToken({
@@ -521,6 +534,8 @@ export class AuthService {
     const newJti = crypto.randomUUID();
     const newExpiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
 
+    const effectiveUa = context.userAgent?.slice(0, 500) || session.userAgent || null;
+    const deviceInfo = parseUserAgent(effectiveUa);
     const newSession = await this.repo.createSession({
       userId: user._id,
       tokenHash: newTokenHash,
@@ -528,7 +543,12 @@ export class AuthService {
       jti: newJti,
       expiresAt: newExpiresAt,
       ipHash: hashIpAddress(context.ipAddress),
-      userAgent: context.userAgent?.slice(0, 500) || session.userAgent || null,
+      ipAddress: sanitizeClientIp(context.ipAddress) || session.ipAddress || null,
+      userAgent: effectiveUa,
+      deviceName: deviceInfo.deviceName,
+      browser: deviceInfo.browser,
+      os: deviceInfo.os,
+      deviceType: deviceInfo.deviceType,
     });
 
     // Mark old session as rotated and link to replacement
@@ -591,14 +611,26 @@ export class AuthService {
    */
   async getActiveSessions(userId: string, currentSessionId?: string): Promise<SessionItem[]> {
     const sessions = await this.repo.findActiveSessionsByUserId(userId);
-    return sessions.map((s) => ({
-      id: s._id.toString(),
-      createdAt: s.createdAt.toISOString(),
-      lastUsedAt: s.lastUsedAt ? s.lastUsedAt.toISOString() : null,
-      expiresAt: s.expiresAt.toISOString(),
-      userAgent: s.userAgent || null,
-      isCurrent: currentSessionId ? s._id.toString() === currentSessionId : false,
-    }));
+    return sessions.map((s) => {
+      const parsed = !s.deviceName || !s.browser || !s.os ? parseUserAgent(s.userAgent) : null;
+      const lastUsedIso = s.lastUsedAt ? s.lastUsedAt.toISOString() : s.createdAt.toISOString();
+      return {
+        id: s._id.toString(),
+        createdAt: s.createdAt.toISOString(),
+        lastUsedAt: s.lastUsedAt ? s.lastUsedAt.toISOString() : null,
+        lastActiveAt: lastUsedIso,
+        expiresAt: s.expiresAt.toISOString(),
+        userAgent: s.userAgent || null,
+        deviceName: s.deviceName || parsed?.deviceName || 'دستگاه ناشناس',
+        browser: s.browser || parsed?.browser || 'مرورگر ناشناس',
+        os: s.os || parsed?.os || 'سیستم‌عامل ناشناس',
+        deviceType: s.deviceType && s.deviceType !== 'unknown'
+          ? s.deviceType
+          : parsed?.deviceType || 'unknown',
+        ipAddress: s.ipAddress || null,
+        isCurrent: currentSessionId ? s._id.toString() === currentSessionId : false,
+      };
+    });
   }
 
   /**
@@ -613,7 +645,19 @@ export class AuthService {
   }
 
   /**
-   * Change Password (for logged in users)
+   * Revoke all active sessions EXCEPT the current session
+   */
+  async revokeOtherSessions(userId: string, currentSessionId: string): Promise<{ revokedCount: number }> {
+    const revokedCount = await this.repo.revokeOtherUserSessions(
+      userId,
+      currentSessionId,
+      'user_revoked_other_sessions'
+    );
+    return { revokedCount };
+  }
+
+  /**
+   * Change Password (for logged in users via legacy /auth/password — revokes all sessions)
    */
   async changePassword(userId: string, input: { currentPassword: string; newPassword: string }): Promise<void> {
     const user = await this.repo.findUserById(userId);
@@ -638,6 +682,43 @@ export class AuthService {
     await this.repo.revokeAllUserSessions(user._id, 'password_changed');
   }
 
+  /**
+   * Change Password from Student Account Security Panel:
+   * - Verifies currentPassword via Argon2id
+   * - Updates passwordHash & passwordChangedAt
+   * - Immediately revokes ALL OTHER active sessions while preserving the current session
+   */
+  async changePasswordKeepingCurrentSession(
+    userId: string,
+    currentSessionId: string,
+    input: { currentPassword: string; newPassword: string }
+  ): Promise<{ revokedOtherSessionsCount: number }> {
+    const user = await this.repo.findUserById(userId);
+    if (!user || !user.passwordHash) {
+      throw new Error('کاربر یافت نشد');
+    }
+
+    const isCurrentValid = await verifyPassword(user.passwordHash, input.currentPassword);
+    if (!isCurrentValid) {
+      throw new Error('رمز عبور فعلی صحیح نیست');
+    }
+
+    const newHash = await hashPassword(input.newPassword);
+
+    await this.repo.updateUser(user._id, {
+      passwordHash: newHash,
+      passwordChangedAt: new Date(),
+    });
+
+    const revokedOtherSessionsCount = await this.repo.revokeOtherUserSessions(
+      user._id,
+      currentSessionId,
+      'password_changed_other_sessions'
+    );
+
+    return { revokedOtherSessionsCount };
+  }
+
   private mapToAuthUser(user: any): AuthUser {
     return {
       id: user._id.toString(),
@@ -645,6 +726,8 @@ export class AuthService {
       phoneMasked: maskPhoneNumber(user.phoneE164),
       firstName: user.firstName || null,
       lastName: user.lastName || null,
+      bio: user.bio || null,
+      avatarUrl: user.avatarUrl || null,
       roles: user.roles || ['student'],
       status: user.status,
       phoneVerified: !!user.phoneVerifiedAt,

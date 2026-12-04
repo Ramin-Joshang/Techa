@@ -16,6 +16,7 @@ import {
   Search,
   Clock,
   PanelRightClose,
+  CheckCircle2,
 } from 'lucide-react';
 import { formatPersianCount } from '../../lib/format-duration';
 
@@ -25,6 +26,12 @@ interface CourseSidebarProps {
   courseTitle?: string;
   desktopCollapsed?: boolean;
   onToggleDesktopCollapse?: () => void;
+  completedLessonIds?: string[];
+  courseProgress?: {
+    completedCount: number;
+    totalLessonsCount: number;
+    progressPercent: number;
+  } | null;
 }
 
 export default function CourseSidebar({
@@ -33,6 +40,8 @@ export default function CourseSidebar({
   courseTitle,
   desktopCollapsed = false,
   onToggleDesktopCollapse,
+  completedLessonIds,
+  courseProgress,
 }: CourseSidebarProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -49,6 +58,11 @@ export default function CourseSidebar({
         0
       ),
     [outline.chapters]
+  );
+
+  const completedSet = useMemo(
+    () => new Set(completedLessonIds || []),
+    [completedLessonIds]
   );
 
   // Auto-expand the active chapter whenever pathname changes
@@ -145,6 +159,28 @@ export default function CourseSidebar({
           <span className="text-slate-300">·</span>
           <span>{formatPersianCount(totalLessonsCount)} درس</span>
         </div>
+
+        {courseProgress && (
+          <div className="px-2 pt-2">
+            <div className="flex items-center justify-between text-[11px] mb-1.5 tabular-nums">
+              <span className="text-slate-600 font-medium">
+                پیشرفت دوره ({formatPersianCount(courseProgress.completedCount)} از{' '}
+                {formatPersianCount(courseProgress.totalLessonsCount)})
+              </span>
+              <span className="font-bold text-emerald-700">
+                {formatPersianCount(courseProgress.progressPercent)}٪
+              </span>
+            </div>
+            <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-emerald-600 transition-all duration-300"
+                style={{
+                  width: `${Math.min(100, Math.max(0, courseProgress.progressPercent))}%`,
+                }}
+              />
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Quick Filter inside Sidebar when there are multiple lessons */}
@@ -199,6 +235,7 @@ export default function CourseSidebar({
                   <div className="pr-3 mr-2 border-r border-slate-200 space-y-0.5">
                     {chapter.lessons.map((lesson) => {
                       const active = isLessonActive(lesson.slug);
+                      const completed = completedSet.has(lesson.id);
                       return (
                         <Link
                           key={lesson.id}
@@ -212,11 +249,20 @@ export default function CourseSidebar({
                           }`}
                         >
                           <div className="flex items-center gap-2 min-w-0">
-                            <FileText
-                              className={`h-3.5 w-3.5 shrink-0 ${
-                                active ? 'text-[#7AE36A]' : 'text-slate-400'
-                              }`}
-                            />
+                            {completed ? (
+                              <CheckCircle2
+                                aria-label="تکمیل‌شده"
+                                className={`h-3.5 w-3.5 shrink-0 ${
+                                  active ? 'text-[#7AE36A]' : 'text-emerald-600'
+                                }`}
+                              />
+                            ) : (
+                              <FileText
+                                className={`h-3.5 w-3.5 shrink-0 ${
+                                  active ? 'text-[#7AE36A]' : 'text-slate-400'
+                                }`}
+                              />
+                            )}
                             <span className="truncate">{lesson.title}</span>
                           </div>
                           {lesson.readingTimeMinutes > 0 && (

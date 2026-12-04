@@ -157,6 +157,22 @@ function isAllowedAdminRoute(pathname) {
   return false;
 }
 
+function isAllowedAccountRoute(pathname) {
+  let normalized = pathname;
+  if (normalized.length > 1 && normalized.endsWith('/')) {
+    normalized = normalized.slice(0, -1);
+  }
+
+  return (
+    normalized === '/account' ||
+    normalized === '/account/courses' ||
+    normalized === '/account/bookmarks' ||
+    normalized === '/account/notes' ||
+    normalized === '/account/profile' ||
+    normalized === '/account/security'
+  );
+}
+
 export function proxy(request) {
   const { pathname } = request.nextUrl;
 
@@ -172,6 +188,16 @@ export function proxy(request) {
     pathname.startsWith('/api/v1/auth') ||
     pathname.startsWith('/api/v1/admin') ||
     pathname.startsWith('/api/v1/health') ||
+    pathname.startsWith('/api/v1/account') ||
+    pathname.startsWith('/api/v1/progress') ||
+    pathname.startsWith('/api/v1/bookmarks') ||
+    pathname.startsWith('/api/v1/notes') ||
+    pathname.startsWith('/api/v1/lessons') ||
+    pathname.startsWith('/api/account') ||
+    pathname.startsWith('/api/progress') ||
+    pathname.startsWith('/api/bookmarks') ||
+    pathname.startsWith('/api/notes') ||
+    pathname.startsWith('/api/lessons') ||
     pathname === '/api/internal/revalidate' ||
     pathname.startsWith('/api-docs') ||
     pathname === '/backend' ||
@@ -188,12 +214,19 @@ export function proxy(request) {
     return response;
   }
 
-  // 3. Enforce Phase 1 Public Route Allowlist
+  // 3. Enforce Phase 8 Student Account Route Allowlist (marked noindex)
+  if (isAllowedAccountRoute(pathname)) {
+    const response = NextResponse.next();
+    response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+    return response;
+  }
+
+  // 4. Enforce Phase 1 Public Route Allowlist
   if (isAllowedPublicRoute(pathname)) {
     return NextResponse.next();
   }
 
-  // 4. For any unapproved route, rewrite to /_not-found which emits HTTP 404
+  // 5. For any unapproved route, rewrite to /_not-found which emits HTTP 404
   return NextResponse.rewrite(new URL('/_not-found', request.url));
 }
 

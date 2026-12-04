@@ -10,25 +10,30 @@ import {
 } from 'lucide-react';
 import CourseSidebar from './CourseSidebar';
 import LessonTableOfContents from './LessonTableOfContents';
+import { LessonLearningProvider, useLessonLearning } from './LessonLearningContext';
+import LessonNoteDrawer from './LessonNoteDrawer';
 import type { LessonHeadingItem } from './content/heading-utils';
 
 interface LessonWorkspaceClientProps {
   outline: CourseOutlinePublicDto;
   courseSlug: string;
   courseTitle?: string;
+  lessonId?: string;
+  lessonTitle?: string;
   headings: LessonHeadingItem[];
   children: React.ReactNode;
 }
 
-export default function LessonWorkspaceClient({
+function LessonWorkspaceShell({
   outline,
   courseSlug,
   courseTitle,
   headings,
   children,
-}: LessonWorkspaceClientProps) {
+}: Omit<LessonWorkspaceClientProps, 'lessonId' | 'lessonTitle'>) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [tocCollapsed, setTocCollapsed] = useState(false);
+  const learning = useLessonLearning();
 
   const hasToc = headings && headings.length >= 2;
 
@@ -86,6 +91,12 @@ export default function LessonWorkspaceClient({
           courseTitle={courseTitle}
           desktopCollapsed={sidebarCollapsed}
           onToggleDesktopCollapse={() => setSidebarCollapsed(true)}
+          completedLessonIds={
+            learning?.isPurchased ? learning.courseProgress?.completedLessonIds : undefined
+          }
+          courseProgress={
+            learning?.isPurchased ? learning.courseProgress : null
+          }
         />
 
         {/* Main Reading Surface */}
@@ -107,6 +118,48 @@ export default function LessonWorkspaceClient({
           onToggleDesktopCollapse={() => setTocCollapsed(true)}
         />
       </div>
+
+      <LessonNoteDrawer />
     </div>
+  );
+}
+
+export default function LessonWorkspaceClient({
+  outline,
+  courseSlug,
+  courseTitle,
+  lessonId,
+  lessonTitle,
+  headings,
+  children,
+}: LessonWorkspaceClientProps) {
+  if (lessonId) {
+    return (
+      <LessonLearningProvider
+        lessonId={lessonId}
+        courseSlug={courseSlug}
+        lessonTitle={lessonTitle || ''}
+      >
+        <LessonWorkspaceShell
+          outline={outline}
+          courseSlug={courseSlug}
+          courseTitle={courseTitle}
+          headings={headings}
+        >
+          {children}
+        </LessonWorkspaceShell>
+      </LessonLearningProvider>
+    );
+  }
+
+  return (
+    <LessonWorkspaceShell
+      outline={outline}
+      courseSlug={courseSlug}
+      courseTitle={courseTitle}
+      headings={headings}
+    >
+      {children}
+    </LessonWorkspaceShell>
   );
 }

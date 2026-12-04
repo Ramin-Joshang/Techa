@@ -19,7 +19,11 @@ import {
 } from '../../../lib/server';
 import { formatPersianCount, formatReadingDuration } from '../../../lib/format-duration';
 import { buildPageMetadata, getSiteUrl } from '../../../lib/seo';
-import CourseOutlineList from '../../../components/docs/CourseOutlineList';
+import {
+  CourseHeroProgressBar,
+  CourseOutlineWithProgress,
+  CourseProgressProvider,
+} from '../../../components/docs/CourseProgressClient';
 import CourseCoverMedia from '../../../components/docs/CourseCoverMedia';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
@@ -151,6 +155,7 @@ export default async function CourseOverviewPage({ params }: CourseOverviewPageP
       </nav>
 
       {/* Course Hero Card */}
+      <CourseProgressProvider courseId={course.id}>
       <section className="rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-xs">
         <div className="bg-[#042A1B] text-white p-6 sm:p-8 lg:p-10 border-b border-[#7AE36A]/20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
@@ -236,6 +241,9 @@ export default async function CourseOverviewPage({ params }: CourseOverviewPageP
                   <span>بازگشت به فهرست دوره‌ها</span>
                 </Link>
               </div>
+
+              {/* Enrolled Student Course Progress Bar (silently hidden for non-enrolled users) */}
+              <CourseHeroProgressBar courseSlug={courseSlug} />
             </div>
 
             {/* Course Visual Cover Card */}
@@ -313,7 +321,7 @@ export default async function CourseOverviewPage({ params }: CourseOverviewPageP
               </h2>
             </div>
 
-            <CourseOutlineList
+            <CourseOutlineWithProgress
               courseSlug={courseSlug}
               chapters={outline.chapters || []}
             />
@@ -337,6 +345,7 @@ export default async function CourseOverviewPage({ params }: CourseOverviewPageP
           )}
         </div>
       </section>
+      </CourseProgressProvider>
     </div>
   );
 }

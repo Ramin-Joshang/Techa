@@ -35,6 +35,7 @@ import {
   AdminRestoreRevisionDtoSchema,
   AdminAuditLogQuerySchema,
   AdminPaginationQuerySchema,
+  GrantEnrollmentRequestSchema,
 } from '@techa/shared';
 import { sendSuccess } from '../../core/utils/api-response';
 import { hashIpAddress } from '../auth/auth.security';
@@ -50,6 +51,7 @@ import { contentRevisionService } from './revisions/revision.service';
 import { adminRevisionsRestoreService } from './revisions/admin-revisions-restore.service';
 import { adminAuditService } from './audit/audit.service';
 import { adminDashboardService } from './dashboard/admin-dashboard.service';
+import { enrollmentService } from '../learning/enrollment.service';
 
 function buildAuditContext(req: Request): RequestAuditContext {
   return {
@@ -630,6 +632,35 @@ export class AdminController {
       buildAuditContext(req)
     );
     return sendSuccess(res, result, 200, 'تمام نشست‌های فعال کاربر با موفقیت لغو شدند');
+  };
+
+  public listUserEnrollments = async (req: Request, res: Response) => {
+    const { userId } = UserIdParamSchema.parse(req.params);
+    const enrollments = await enrollmentService.getActiveEnrollments(userId);
+    return sendSuccess(res, { items: enrollments, total: enrollments.length });
+  };
+
+  public grantUserEnrollment = async (req: Request, res: Response) => {
+    const { userId } = UserIdParamSchema.parse(req.params);
+    const dto = GrantEnrollmentRequestSchema.parse(req.body);
+    const actor = extractAdminActor(req);
+    const enrollment = await enrollmentService.grantEnrollment({
+      userId,
+      courseId: dto.courseId,
+      source: dto.source,
+      orderId: dto.orderId ?? null,
+      paidAmount: dto.paidAmount ?? null,
+      expiresAt: dto.expiresAt ? new Date(dto.expiresAt) : null,
+      grantedBy: actor.objectId,
+    });
+    return sendSuccess(res, enrollment, 200, 'دسترسی دوره برای کاربر با موفقیت ثبت شد');
+  };
+
+  public revokeUserEnrollment = async (req: Request, res: Response) => {
+    const { userId } = UserIdParamSchema.parse(req.params);
+    const { courseId } = CourseIdParamSchema.parse({ courseId: req.params.courseId });
+    const revoked = await enrollmentService.revokeEnrollment(userId, courseId);
+    return sendSuccess(res, { revoked }, 200, 'دسترسی دوره برای کاربر لغو شد');
   };
 
   // ---------------------------------------------------------------------------

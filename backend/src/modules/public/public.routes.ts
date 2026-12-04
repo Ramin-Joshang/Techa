@@ -35,3 +35,6 @@ publicRoutes.get(
 // 9. Controlled public media serving endpoint
 publicRoutes.get('/media/*storageKey', asyncHandler(publicController.servePublicMedia));
 
+// 10. Controlled public user avatar serving endpoint
+publicRoutes.get('/avatars/*storageKey', asyncHandler(publicController.servePublicAvatar));
+

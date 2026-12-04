@@ -10,3 +10,7 @@ export * from './auth-session.model';
 export * from './otp-challenge.model';
 export * from './content-revision.model';
 export * from './admin-audit-log.model';
+export * from './course-enrollment.model';
+export * from './user-course-progress.model';
+export * from './lesson-bookmark.model';
+export * from './lesson-note.model';

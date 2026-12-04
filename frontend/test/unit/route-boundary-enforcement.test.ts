@@ -63,10 +63,7 @@ describe('Phase 1 Public Route Boundary Enforcement Guard', () => {
       '/projects/1',
       '/questions',
       '/questions/1',
-      '/account',
-      '/account/profile',
       '/account/dashboard',
-      '/account/courses',
       '/account/certificates',
       '/account/roadmap',
       '/account/license',
@@ -137,8 +134,8 @@ describe('Phase 1 Public Route Boundary Enforcement Guard', () => {
       expect(res.is404).toBe(true);
     });
 
-    it('blocks query string variations on legacy routes (/account?tab=1)', () => {
-      const res = testProxy('/account?tab=1');
+    it('blocks query string variations on legacy routes (/blog?tab=1)', () => {
+      const res = testProxy('/blog?tab=1');
       expect(res.is404).toBe(true);
     });
 
@@ -251,6 +248,57 @@ describe('Phase 1 Public Route Boundary Enforcement Guard', () => {
         expect(res.allowed).toBe(false);
       });
     }
+  });
+
+  describe('Phase 8 Student Account Route Boundary Enforcement & NoIndex Headers', () => {
+    function testAccountProxy(path: string) {
+      const url = new URL(`http://localhost:3000${path}`);
+      const request = new NextRequest(url);
+      const response = proxy(request);
+      const isRewrittenTo404 =
+        response.headers.get('x-middleware-rewrite')?.includes('/_not-found') || false;
+      return {
+        allowed: !isRewrittenTo404,
+        robotsHeader: response.headers.get('X-Robots-Tag'),
+      };
+    }
+
+    const allowedAccountPaths = [
+      '/account',
+      '/account/courses',
+      '/account/bookmarks',
+      '/account/notes',
+      '/account/profile',
+      '/account/security',
+    ];
+
+    for (const p of allowedAccountPaths) {
+      it(`allows student account route ${p} with X-Robots-Tag noindex`, () => {
+        const res = testAccountProxy(p);
+        expect(res.allowed).toBe(true);
+        expect(res.robotsHeader).toBe('noindex, nofollow');
+      });
+    }
+
+    const allowedLearningApiPaths = [
+      '/api/v1/account/overview',
+      '/api/v1/progress/my-summary',
+      '/api/v1/bookmarks',
+      '/api/v1/notes',
+      '/api/v1/lessons/507f1f77bcf86cd799439011/user-state',
+    ];
+
+    for (const apiPath of allowedLearningApiPaths) {
+      it(`allows student learning API proxy route ${apiPath}`, () => {
+        const res = testAccountProxy(apiPath);
+        expect(res.allowed).toBe(true);
+      });
+    }
+
+    it('blocks unknown sub-paths under /account (/account/unknown-tab)', () => {
+      const res = testAccountProxy('/account/unknown-tab');
+      expect(res.allowed).toBe(false);
+    });
   });
 });
 

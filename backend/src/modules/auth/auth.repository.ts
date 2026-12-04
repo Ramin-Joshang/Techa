@@ -20,7 +20,12 @@ export interface CreateSessionData {
   jti: string;
   expiresAt: Date;
   ipHash?: string | null;
+  ipAddress?: string | null;
   userAgent?: string | null;
+  deviceName?: string | null;
+  browser?: string | null;
+  os?: string | null;
+  deviceType?: 'desktop' | 'mobile' | 'tablet' | 'unknown';
 }
 
 export class AuthRepository {
@@ -64,7 +69,12 @@ export class AuthRepository {
       issuedAt: new Date(),
       lastUsedAt: new Date(),
       ipHash: data.ipHash || null,
+      ipAddress: data.ipAddress || null,
       userAgent: data.userAgent || null,
+      deviceName: data.deviceName || null,
+      browser: data.browser || null,
+      os: data.os || null,
+      deviceType: data.deviceType || 'unknown',
     }) as unknown as Promise<IAuthSessionDocument>;
   }
 
@@ -125,6 +135,25 @@ export class AuthRepository {
       }
     ).exec();
     return res.modifiedCount;
+  }
+
+  async revokeOtherUserSessions(
+    userId: string | Types.ObjectId,
+    currentSessionId: string | Types.ObjectId,
+    reason: string = 'revoke_other_sessions'
+  ): Promise<number> {
+    const filter: Record<string, unknown> = {
+      userId: new Types.ObjectId(userId),
+      revokedAt: null,
+    };
+    if (Types.ObjectId.isValid(currentSessionId)) {
+      filter._id = { $ne: new Types.ObjectId(currentSessionId) };
+    }
+    const res = await AuthSessionModel.updateMany(filter, {
+      revokedAt: new Date(),
+      revokeReason: reason,
+    }).exec();
+    return res.modifiedCount || 0;
   }
 
   async countSuperAdmins(): Promise<number> {

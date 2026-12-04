@@ -17,6 +17,7 @@ import ContentBlocksRenderer from '../../../../components/docs/content/ContentBl
 import { extractLessonHeadings } from '../../../../components/docs/content/heading-utils';
 import LessonTableOfContents from '../../../../components/docs/LessonTableOfContents';
 import LessonWorkspaceClient from '../../../../components/docs/LessonWorkspaceClient';
+import LessonLearningBar from '../../../../components/docs/LessonLearningBar';
 import {
   LessonReadingProgress,
   CopyLessonLinkButton,
@@ -160,6 +161,8 @@ export default async function LessonPage({ params }: LessonPageProps) {
         outline={outline}
         courseSlug={courseSlug}
         courseTitle={outline?.course?.title}
+        lessonId={lesson.id}
+        lessonTitle={lesson.title}
         headings={headings}
       >
         <script
@@ -242,6 +245,9 @@ export default async function LessonPage({ params }: LessonPageProps) {
               <CopyLessonLinkButton />
             </div>
 
+            {/* Interactive Learning Actions (Purchase-gated completion + Free Bookmarks & Notes) */}
+            <LessonLearningBar variant="toolbar" />
+
             {/* Inline Table of Contents for Mobile/Tablet/Laptop (< xl) */}
             <LessonTableOfContents headings={headings} variant="inline" />
           </header>
@@ -256,8 +262,11 @@ export default async function LessonPage({ params }: LessonPageProps) {
             />
           </section>
 
+          {/* Bottom Lesson Completion & Engagement Strip */}
+          <LessonLearningBar variant="footer" />
+
           {/* Sequential Prev / Next Lesson Navigation */}
-          <footer className="pt-8 mt-10 border-t border-slate-200 flex flex-col sm:flex-row items-stretch justify-between gap-4">
+          <footer className="pt-8 mt-6 border-t border-slate-200 flex flex-col sm:flex-row items-stretch justify-between gap-4">
             {prevLesson ? (
               <Link
                 href={`/docs/${courseSlug}/${prevLesson.slug}`}

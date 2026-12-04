@@ -11,6 +11,9 @@ export interface IUserDocument extends Document {
   phoneVerifiedAt?: Date | null;
   firstName?: string | null;
   lastName?: string | null;
+  bio?: string | null;
+  avatarStorageKey?: string | null;
+  avatarUrl?: string | null;
   passwordHash?: string | null;
   passwordChangedAt?: Date | null;
   roles: UserRole[];
@@ -46,6 +49,24 @@ const UserSchema = new Schema<IUserDocument>(
       type: String,
       trim: true,
       maxlength: 100,
+      default: null,
+    },
+    bio: {
+      type: String,
+      trim: true,
+      maxlength: 500,
+      default: null,
+    },
+    avatarStorageKey: {
+      type: String,
+      trim: true,
+      maxlength: 255,
+      default: null,
+    },
+    avatarUrl: {
+      type: String,
+      trim: true,
+      maxlength: 300,
       default: null,
     },
     passwordHash: {

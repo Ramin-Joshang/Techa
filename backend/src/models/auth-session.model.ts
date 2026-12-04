@@ -12,7 +12,12 @@ export interface IAuthSessionDocument extends Document {
   revokeReason?: string | null;
   replacedBySessionId?: Types.ObjectId | null;
   ipHash?: string | null;
+  ipAddress?: string | null;
   userAgent?: string | null;
+  deviceName?: string | null;
+  browser?: string | null;
+  os?: string | null;
+  deviceType?: 'desktop' | 'mobile' | 'tablet' | 'unknown';
   createdAt: Date;
   updatedAt: Date;
 }
@@ -75,11 +80,40 @@ const AuthSessionSchema = new Schema<IAuthSessionDocument>(
       maxlength: 128,
       default: null,
     },
+    ipAddress: {
+      type: String,
+      trim: true,
+      maxlength: 64,
+      default: null,
+    },
     userAgent: {
       type: String,
       trim: true,
       maxlength: 500,
       default: null,
+    },
+    deviceName: {
+      type: String,
+      trim: true,
+      maxlength: 120,
+      default: null,
+    },
+    browser: {
+      type: String,
+      trim: true,
+      maxlength: 80,
+      default: null,
+    },
+    os: {
+      type: String,
+      trim: true,
+      maxlength: 80,
+      default: null,
+    },
+    deviceType: {
+      type: String,
+      enum: ['desktop', 'mobile', 'tablet', 'unknown'],
+      default: 'unknown',
     },
   },
   {
