@@ -1,21 +1,26 @@
 import {
   AdminCreateChapterDto,
+  AdminCreateCouponDto,
   AdminCreateCourseDto,
   AdminCreateLessonDto,
   AdminCreateSitePageDto,
   AdminReorderChaptersDto,
   AdminReorderLessonsDto,
   AdminRestoreRevisionDto,
+  AdminSalesStatsDto,
   AdminUpdateChapterDto,
+  AdminUpdateCouponDto,
   AdminUpdateCourseDto,
   AdminUpdateLessonDto,
   AdminUpdateMediaDto,
   AdminUpdateMediaLimitsDto,
+  AdminUpdateOrderStatusRequest,
   AdminUpdateSitePageDto,
   AdminUpdateSiteSettingsDto,
   AdminUpdateUserRolesDto,
   AdminUpdateUserStatusDto,
   AuthUser,
+  CouponDto,
   LoginRequest,
   MediaCategory,
   MediaVisibility,
@@ -35,6 +40,9 @@ import {
   AdminLessonPreviewDto,
   AdminMediaDto,
   AdminMediaOverviewDto,
+  AdminOrderDetailDto,
+  AdminOrderListItemDto,
+  AdminOrderListResponseDto,
   AdminSitePageDto,
   AdminSiteSettingsDto,
   AdminUserDetailDto,
@@ -883,4 +891,81 @@ export const adminClient = {
     order?: string;
   } = {}) =>
     requestPaginated<AdminAuditLogDto>(`/api/v1/admin/audit-logs${buildQueryString(query)}`),
+
+  // ---------------------------------------------------------------------------
+  // 9. Commerce: Coupons & Orders
+  // ---------------------------------------------------------------------------
+  listCoupons: (query: {
+    page?: number;
+    limit?: number;
+    q?: string;
+    isActive?: boolean;
+    type?: string;
+  } = {}) => requestPaginated<CouponDto>(`/api/v1/admin/coupons${buildQueryString(query)}`),
+
+  getCoupon: (couponId: string) =>
+    requestData<CouponDto>(`/api/v1/admin/coupons/${couponId}`),
+
+  createCoupon: (dto: AdminCreateCouponDto) =>
+    requestData<CouponDto>('/api/v1/admin/coupons', {
+      method: 'POST',
+      body: JSON.stringify(dto),
+    }),
+
+  updateCoupon: (couponId: string, dto: AdminUpdateCouponDto) =>
+    requestData<CouponDto>(`/api/v1/admin/coupons/${couponId}`, {
+      method: 'PATCH',
+      body: JSON.stringify(dto),
+    }),
+
+  toggleCoupon: (couponId: string, isActive?: boolean) =>
+    requestData<CouponDto>(`/api/v1/admin/coupons/${couponId}/toggle`, {
+      method: 'PATCH',
+      body: JSON.stringify(typeof isActive === 'boolean' ? { isActive } : {}),
+    }),
+
+  deleteCoupon: (couponId: string) =>
+    requestData<{ deleted: boolean; id: string }>(`/api/v1/admin/coupons/${couponId}`, {
+      method: 'DELETE',
+    }),
+
+  getOrderStats: () =>
+    requestData<AdminSalesStatsDto>('/api/v1/admin/orders/stats'),
+
+  listOrders: async (query: {
+    page?: number;
+    limit?: number;
+    q?: string;
+    status?: string;
+    dateFrom?: string;
+    dateTo?: string;
+  } = {}): Promise<AdminOrderListResponseDto> => {
+    const res = await rawAdminRequest<{
+      items: AdminOrderListItemDto[];
+      stats: AdminSalesStatsDto;
+    }>(`/api/v1/admin/orders${buildQueryString(query)}`);
+    return {
+      items: Array.isArray(res.data?.items) ? res.data.items : [],
+      stats: res.data?.stats || {
+        totalRevenueToman: 0,
+        currentMonthRevenueToman: 0,
+        paidOrdersCount: 0,
+        pendingOrdersCount: 0,
+        failedOrdersCount: 0,
+        underReviewOrdersCount: 0,
+        totalDiscountToman: 0,
+        totalCouponDiscountToman: 0,
+      },
+      pagination: res.meta?.pagination || DEFAULT_PAGINATION,
+    };
+  },
+
+  getOrderDetail: (orderId: string) =>
+    requestData<AdminOrderDetailDto>(`/api/v1/admin/orders/${orderId}`),
+
+  updateOrderStatus: (orderId: string, dto: AdminUpdateOrderStatusRequest) =>
+    requestData<AdminOrderDetailDto>(`/api/v1/admin/orders/${orderId}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify(dto),
+    }),
 };

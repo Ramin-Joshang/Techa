@@ -16,9 +16,11 @@ import {
   LogOut,
   Menu,
   PhoneCall,
+  ReceiptText,
   Search,
   Shield,
   ShieldCheck,
+  ShoppingCart,
   StickyNote,
   User,
   ChevronDown,
@@ -26,6 +28,7 @@ import {
 } from 'lucide-react';
 import { hasAnyAdminAccess } from '@techa/shared';
 import { useAuth } from '../../context/AuthContext';
+import { useCart } from '../../context/CartContext';
 
 const ROLE_LABELS: Record<string, string> = {
   super_admin: 'مدیر ارشد سیستم',
@@ -60,6 +63,7 @@ export default function Header() {
   const pathname = usePathname();
   const router = useRouter();
   const { user, isAuthenticated, logout } = useAuth();
+  const { itemCount } = useCart();
 
   useEffect(() => {
     setAvatarFailed(false);
@@ -143,7 +147,7 @@ export default function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-[#042A1B]/95 backdrop-blur-md border-b border-[#7AE36A]/20 shadow-md shadow-black/15">
+    <header className="sticky top-0 z-50 w-full bg-[#042A1B]/95 backdrop-blur-md border-b border-[#7AE36A]/20 shadow-md shadow-black/15 print:hidden">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 lg:px-8">
         {/* Zone 1 (Start/Right): Brand Logo */}
         <Link
@@ -198,6 +202,31 @@ export default function Header() {
           >
             {searchOpen ? <X className="h-4 w-4" /> : <Search className="h-4 w-4" />}
           </button>
+
+          {/* Shopping Cart Trigger */}
+          <Link
+            href="/cart"
+            aria-label={
+              itemCount > 0
+                ? `سبد خرید (${itemCount.toLocaleString('fa-IR')} دوره)`
+                : 'سبد خرید'
+            }
+            className={`relative inline-flex items-center justify-center h-9 w-9 rounded-lg border transition-colors ${
+              isActive('/cart') || isActive('/checkout')
+                ? 'bg-[#7AE36A]/15 border-[#7AE36A]/50 text-[#7AE36A]'
+                : 'bg-white/5 border-white/10 text-white/80 hover:text-[#7AE36A] hover:border-[#7AE36A]/35'
+            }`}
+          >
+            <ShoppingCart className="h-4 w-4" />
+            {itemCount > 0 && (
+              <span
+                aria-hidden="true"
+                className="absolute -top-1.5 -left-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#7AE36A] text-[#042A1B] text-[10px] font-black flex items-center justify-center tabular-nums ring-2 ring-[#042A1B]"
+              >
+                {itemCount > 9 ? '۹+' : itemCount.toLocaleString('fa-IR')}
+              </span>
+            )}
+          </Link>
 
           {/* Auth Zone */}
           {isAuthenticated && user ? (
@@ -282,6 +311,16 @@ export default function Header() {
                     >
                       <BookOpen className="h-4 w-4 text-gray-400 shrink-0" />
                       <span>دوره‌های من</span>
+                    </Link>
+
+                    <Link
+                      href="/account/orders"
+                      role="menuitem"
+                      onClick={() => setProfileOpen(false)}
+                      className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-950 transition-colors"
+                    >
+                      <ReceiptText className="h-4 w-4 text-gray-400 shrink-0" />
+                      <span>سفارش‌ها و فاکتورها</span>
                     </Link>
 
                     <Link
@@ -485,6 +524,29 @@ export default function Header() {
                     >
                       <StickyNote className="h-3.5 w-3.5 text-[#7AE36A] shrink-0" />
                       <span className="truncate">یادداشت‌ها</span>
+                    </Link>
+                    <Link
+                      href="/account/orders"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-white/90 text-xs font-semibold"
+                    >
+                      <ReceiptText className="h-3.5 w-3.5 text-[#7AE36A] shrink-0" />
+                      <span className="truncate">سفارش‌ها و فاکتورها</span>
+                    </Link>
+                    <Link
+                      href="/cart"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-white/90 text-xs font-semibold"
+                    >
+                      <span className="inline-flex items-center gap-2 truncate">
+                        <ShoppingCart className="h-3.5 w-3.5 text-[#7AE36A] shrink-0" />
+                        <span className="truncate">سبد خرید</span>
+                      </span>
+                      {itemCount > 0 && (
+                        <span className="px-1.5 py-0.5 rounded-md bg-[#7AE36A] text-[#042A1B] text-[10px] font-black tabular-nums">
+                          {itemCount.toLocaleString('fa-IR')}
+                        </span>
+                      )}
                     </Link>
                   </div>
 

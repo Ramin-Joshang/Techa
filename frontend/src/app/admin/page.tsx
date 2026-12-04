@@ -3,14 +3,17 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
+  Banknote,
   BookOpen,
   FileText,
   Image as ImageIcon,
   Layers,
   Plus,
+  ReceiptText,
   RefreshCw,
   Settings,
   ShieldCheck,
+  Tag,
   Users,
   History,
   ArrowUpLeft,
@@ -38,6 +41,8 @@ import {
   ReadinessResponse,
 } from '../../lib/admin/admin-types';
 
+import { formatToman } from '../../lib/commerce-client';
+
 const RESOURCE_TYPE_LABELS: Record<string, string> = {
   course: 'دوره',
   chapter: 'فصل',
@@ -47,6 +52,8 @@ const RESOURCE_TYPE_LABELS: Record<string, string> = {
   site_settings: 'تنظیمات سایت',
   user: 'کاربر',
   revision: 'نسخه',
+  order: 'سفارش',
+  coupon: 'کد تخفیف',
 };
 
 function getResourceHref(resourceType: string, resourceId: string): string | null {
@@ -66,6 +73,10 @@ function getResourceHref(resourceType: string, resourceId: string): string | nul
       return `/admin/users/${resourceId}`;
     case 'media_asset':
       return '/admin/media';
+    case 'order':
+      return '/admin/orders';
+    case 'coupon':
+      return '/admin/coupons';
     default:
       return null;
   }
@@ -221,6 +232,65 @@ function DashboardContent() {
         </div>
       </div>
 
+      {/* Commerce & Sales Summary Strip (Permission-gated, real API data) */}
+      {summary.sales && hasPermission('orders:read') && (
+        <section className="bg-white border border-slate-200 rounded-lg p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div className="flex items-center gap-2">
+              <Banknote className="w-4 h-4 text-emerald-700" />
+              <h2 className="text-sm font-bold text-slate-900">خلاصه فروش و پرداخت‌ها (درگاه سامان)</h2>
+            </div>
+            <Link
+              href="/admin/orders"
+              className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 hover:text-emerald-800"
+            >
+              <span>مدیریت سفارش‌ها</span>
+              <ArrowUpLeft className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs tabular-nums">
+            <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5">
+              <div className="text-slate-500 font-medium">کل فروش تأییدشده</div>
+              <div className="mt-1.5 text-base font-bold text-slate-900">
+                {formatToman(summary.sales.totalRevenueToman, { freeLabel: '۰ تومان' })}
+              </div>
+              <div className="mt-1 text-emerald-700 font-medium">
+                {formatPersianNumber(summary.sales.paidOrdersCount)} سفارش موفق
+              </div>
+            </div>
+            <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5">
+              <div className="text-slate-500 font-medium">فروش ماه جاری</div>
+              <div className="mt-1.5 text-base font-bold text-slate-900">
+                {formatToman(summary.sales.currentMonthRevenueToman, { freeLabel: '۰ تومان' })}
+              </div>
+              <div className="mt-1 text-slate-500">تراکنش‌های تسویه‌شده این ماه</div>
+            </div>
+            <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5">
+              <div className="text-slate-500 font-medium">در انتظار / بررسی بانکی</div>
+              <div className="mt-1.5 text-base font-bold text-slate-900">
+                {formatPersianNumber(
+                  summary.sales.pendingOrdersCount + summary.sales.underReviewOrdersCount
+                )}{' '}
+                سفارش
+              </div>
+              <div className="mt-1 text-slate-600">
+                {formatPersianNumber(summary.sales.underReviewOrdersCount)} بررسی بانکی ·{' '}
+                {formatPersianNumber(summary.sales.failedOrdersCount)} ناموفق
+              </div>
+            </div>
+            <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5">
+              <div className="text-slate-500 font-medium">مجموع تخفیف‌های اعمال‌شده</div>
+              <div className="mt-1.5 text-base font-bold text-slate-900">
+                {formatToman(summary.sales.totalDiscountToman, { freeLabel: '۰ تومان' })}
+              </div>
+              <div className="mt-1 text-slate-600">
+                کد تخفیف: {formatToman(summary.sales.totalCouponDiscountToman, { freeLabel: '۰ تومان' })}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Permission-gated Quick Actions */}
       <section className="bg-white border border-slate-200 rounded-lg p-5">
         <h2 className="text-sm font-bold text-slate-900 mb-3">دسترسی سریع</h2>
@@ -241,6 +311,24 @@ function DashboardContent() {
             >
               <BookOpen className="w-4 h-4 text-slate-500" />
               <span>فهرست دوره‌ها</span>
+            </Link>
+          )}
+          {hasPermission('orders:read') && (
+            <Link
+              href="/admin/orders"
+              className="inline-flex items-center gap-2 min-h-[40px] px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-medium transition-colors"
+            >
+              <ReceiptText className="w-4 h-4 text-slate-500" />
+              <span>سفارش‌ها و پرداخت‌ها</span>
+            </Link>
+          )}
+          {hasPermission('coupons:read') && (
+            <Link
+              href="/admin/coupons"
+              className="inline-flex items-center gap-2 min-h-[40px] px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-medium transition-colors"
+            >
+              <Tag className="w-4 h-4 text-slate-500" />
+              <span>کدهای تخفیف</span>
             </Link>
           )}
           {hasPermission('media:read') && (

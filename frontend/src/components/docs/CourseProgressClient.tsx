@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import type { CourseOutlinePublicDto, CourseProgressDto } from '@techa/shared';
 import { ArrowLeft, CheckCircle2, Play } from 'lucide-react';
@@ -12,7 +12,21 @@ import {
 import { formatPersianCount } from '../../lib/format-duration';
 import CourseOutlineList from './CourseOutlineList';
 
-const CourseProgressContext = createContext<CourseProgressDto | null>(null);
+interface CourseProgressContextValue {
+  progress: CourseProgressDto | null;
+  isLoading: boolean;
+  refreshProgress: () => Promise<CourseProgressDto | null>;
+}
+
+const CourseProgressContext = createContext<CourseProgressContextValue>({
+  progress: null,
+  isLoading: false,
+  refreshProgress: async () => null,
+});
+
+export function useCourseProgress(): CourseProgressContextValue {
+  return useContext(CourseProgressContext);
+}
 
 export function CourseProgressProvider({
   courseId,
@@ -21,25 +35,50 @@ export function CourseProgressProvider({
   courseId: string;
   children: React.ReactNode;
 }) {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
   const [progress, setProgress] = useState<CourseProgressDto | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const refreshProgress = useCallback(async (): Promise<CourseProgressDto | null> => {
+    if (!isAuthenticated || !courseId) {
+      setProgress(null);
+      return null;
+    }
+    setIsLoading(true);
+    try {
+      const data = await learningClient.getCourseProgress(courseId);
+      setProgress(data);
+      return data;
+    } catch (err) {
+      // Silently ignore 403 COURSE_NOT_PURCHASED — user simply hasn't enrolled yet
+      if (isCourseNotPurchasedError(err)) {
+        setProgress(null);
+      } else {
+        setProgress(null);
+      }
+      return null;
+    } finally {
+      setIsLoading(false);
+    }
+  }, [courseId, isAuthenticated]);
 
   useEffect(() => {
     let cancelled = false;
-    if (isLoading) return;
+    if (authLoading) return;
 
     if (!isAuthenticated || !courseId) {
       setProgress(null);
+      setIsLoading(false);
       return;
     }
 
+    setIsLoading(true);
     learningClient
       .getCourseProgress(courseId)
       .then((data) => {
         if (!cancelled) setProgress(data);
       })
       .catch((err) => {
-        // Silently ignore 403 COURSE_NOT_PURCHASED — user simply hasn't enrolled yet
         if (!cancelled) {
           if (isCourseNotPurchasedError(err)) {
             setProgress(null);
@@ -47,15 +86,23 @@ export function CourseProgressProvider({
             setProgress(null);
           }
         }
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false);
       });
 
     return () => {
       cancelled = true;
     };
-  }, [courseId, isAuthenticated, isLoading]);
+  }, [courseId, isAuthenticated, authLoading]);
+
+  const value = useMemo(
+    () => ({ progress, isLoading, refreshProgress }),
+    [progress, isLoading, refreshProgress]
+  );
 
   return (
-    <CourseProgressContext.Provider value={progress}>
+    <CourseProgressContext.Provider value={value}>
       {children}
     </CourseProgressContext.Provider>
   );
@@ -66,7 +113,7 @@ export function CourseHeroProgressBar({
 }: {
   courseSlug: string;
 }) {
-  const progress = useContext(CourseProgressContext);
+  const { progress } = useContext(CourseProgressContext);
   if (!progress) return null;
 
   const isCompleted = progress.progressPercent >= 100;
@@ -125,7 +172,7 @@ export function CourseOutlineWithProgress({
   courseSlug: string;
   chapters: CourseOutlinePublicDto['chapters'];
 }) {
-  const progress = useContext(CourseProgressContext);
+  const { progress } = useContext(CourseProgressContext);
   return (
     <CourseOutlineList
       courseSlug={courseSlug}

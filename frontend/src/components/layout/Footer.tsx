@@ -32,7 +32,7 @@ export default function Footer() {
   };
 
   return (
-    <footer className="bg-[#042A1B] text-white relative pt-20 pb-10 border-t border-[#7AE36A]/20 overflow-hidden">
+    <footer className="bg-[#042A1B] text-white relative pt-20 pb-10 border-t border-[#7AE36A]/20 overflow-hidden print:hidden">
       {/* Decorative Wave Banner at top of footer */}
       <div className="absolute top-0 left-0 right-0 h-6 bg-gradient-to-b from-black/20 to-transparent" />
 

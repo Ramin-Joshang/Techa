@@ -190,4 +190,119 @@ describe('Phase 7 Admin Client (BFF Relative Proxy, CSRF, Single-Flight Refresh,
       expect(apiErr.isForbidden()).toBe(false);
     }
   });
+
+  it('preserves sales stats and pagination metadata on adminClient.listOrders', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        success: true,
+        statusCode: 200,
+        data: {
+          items: [
+            {
+              id: '507f1f77bcf86cd799439011',
+              orderNumber: 'TCH-2026-00001',
+              finalAmount: 250000,
+              status: 'paid',
+              items: [],
+              customer: { id: '507f1f77bcf86cd799439012', fullName: 'علی رضایی', phone: '09121112233' },
+            },
+          ],
+          stats: {
+            totalRevenueToman: 1250000,
+            currentMonthRevenueToman: 500000,
+            paidOrdersCount: 5,
+            pendingOrdersCount: 2,
+            failedOrdersCount: 1,
+            underReviewOrdersCount: 1,
+            totalDiscountToman: 150000,
+            totalCouponDiscountToman: 50000,
+          },
+        },
+        meta: {
+          pagination: {
+            page: 2,
+            limit: 20,
+            totalItems: 21,
+            totalPages: 2,
+            hasNextPage: false,
+            hasPreviousPage: true,
+          },
+        },
+      }),
+    } as unknown as Response);
+    global.fetch = fetchMock;
+
+    const result = await adminClient.listOrders({ page: 2, limit: 20, status: 'paid', q: 'TCH' });
+
+    const [url] = fetchMock.mock.calls[0];
+    expect(url).toBe('/api/v1/admin/orders?page=2&limit=20&status=paid&q=TCH');
+    expect(result.items).toHaveLength(1);
+    expect(result.items[0].orderNumber).toBe('TCH-2026-00001');
+    expect(result.stats.totalRevenueToman).toBe(1250000);
+    expect(result.stats.underReviewOrdersCount).toBe(1);
+    expect(result.pagination.page).toBe(2);
+    expect(result.pagination.totalItems).toBe(21);
+  });
+
+  it('sends CSRF header and payload on adminClient.createCoupon and updateOrderStatus', async () => {
+    const fetchMock = vi.fn(async (url: string, _init?: RequestInit) => {
+      if (url === '/api/v1/auth/csrf') {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            success: true,
+            data: { csrfToken: 'csrf_commerce_999' },
+          }),
+        } as unknown as Response;
+      }
+      if (url === '/api/v1/admin/coupons') {
+        return {
+          ok: true,
+          status: 201,
+          json: async () => ({
+            success: true,
+            data: { id: '507f1f77bcf86cd799439020', code: 'NOROOZ30', type: 'percent', value: 30 },
+          }),
+        } as unknown as Response;
+      }
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          success: true,
+          data: {
+            order: { id: '507f1f77bcf86cd799439011', status: 'paid', adminNote: 'تایید شد' },
+            customer: null,
+            payments: [],
+            enrollments: [],
+          },
+        }),
+      } as unknown as Response;
+    });
+    global.fetch = fetchMock as unknown as typeof fetch;
+
+    const coupon = await adminClient.createCoupon({
+      code: 'NOROOZ30',
+      type: 'percent',
+      value: 30,
+    });
+    expect(coupon.code).toBe('NOROOZ30');
+
+    const updated = await adminClient.updateOrderStatus('507f1f77bcf86cd799439011', {
+      status: 'paid',
+      adminNote: 'تایید شد',
+    });
+    expect(updated.order.status).toBe('paid');
+
+    const statusCall = fetchMock.mock.calls.find(
+      ([u]) => u === '/api/v1/admin/orders/507f1f77bcf86cd799439011/status'
+    );
+    expect(statusCall).toBeDefined();
+    expect(statusCall?.[1]?.method).toBe('PATCH');
+    const headers = statusCall?.[1]?.headers as Headers;
+    expect(headers.get('x-csrf-token')).toBe('csrf_commerce_999');
+  });
 });

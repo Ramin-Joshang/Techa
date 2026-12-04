@@ -9,12 +9,15 @@ import {
   CourseIcon,
   CourseLevel,
   SeoMetadata,
+  computeCoursePricing,
 } from '@techa/shared';
 import {
   COURSE_LEVEL_LABELS,
+  formatPersianNumber,
   resolvePreviewMediaUrl,
   toSafeSlug,
 } from '../../../lib/admin/admin-formatters';
+import { formatToman } from '../../../lib/commerce-client';
 import { AdminCourseDto } from '../../../lib/admin/admin-types';
 import { MediaPickerModal } from '../media/MediaPickerModal';
 import { SeoFieldsSection } from '../shared/SeoFieldsSection';
@@ -44,6 +47,9 @@ export interface CourseFormValues {
   description: string;
   level: CourseLevel;
   order: number;
+  price: number;
+  discountPrice: number | null;
+  isFree: boolean;
   icon: CourseIcon;
   coverStorageKey?: string;
   tags: string[];
@@ -62,6 +68,9 @@ export function courseDtoToFormValues(course?: AdminCourseDto | null): CourseFor
       description: '',
       level: 'beginner',
       order: 0,
+      price: 0,
+      discountPrice: null,
+      isFree: true,
       icon: { kind: 'system', name: 'lucide:code-2' },
       coverStorageKey: undefined,
       tags: [],
@@ -75,6 +84,12 @@ export function courseDtoToFormValues(course?: AdminCourseDto | null): CourseFor
     };
   }
 
+  const pricing = computeCoursePricing({
+    price: course.price,
+    discountPrice: course.discountPrice,
+    isFree: course.isFree,
+  });
+
   return {
     title: course.title,
     slug: course.slug,
@@ -82,6 +97,9 @@ export function courseDtoToFormValues(course?: AdminCourseDto | null): CourseFor
     description: course.description,
     level: course.level,
     order: course.order ?? 0,
+    price: pricing.price,
+    discountPrice: pricing.discountPrice,
+    isFree: pricing.isFree,
     icon: course.icon,
     coverStorageKey: course.coverStorageKey,
     tags: [...(course.tags || [])],
@@ -125,6 +143,9 @@ export function CourseForm({
     description: 'توضیحات کامل دوره',
     level: 'سطح دوره',
     order: 'ترتیب نمایش',
+    price: 'قیمت اصلی دوره (تومان)',
+    discountPrice: 'قیمت با تخفیف (تومان)',
+    isFree: 'رایگان بودن دوره',
     tags: 'برچسب‌ها (Tags)',
     prerequisites: 'پیش‌نیازها',
     targetAudience: 'مخاطبان هدف',
@@ -149,6 +170,17 @@ export function CourseForm({
       )
     );
 
+    const normalizedPrice = values.isFree
+      ? 0
+      : Number.isFinite(values.price)
+        ? Math.max(0, Math.trunc(values.price))
+        : 0;
+    const effectiveIsFree = values.isFree || normalizedPrice === 0;
+    const normalizedDiscount =
+      effectiveIsFree || values.discountPrice === null || !Number.isFinite(values.discountPrice)
+        ? null
+        : Math.max(0, Math.trunc(values.discountPrice));
+
     const payload: AdminCreateCourseDto = {
       title: values.title.trim(),
       slug: values.slug.trim().toLowerCase(),
@@ -156,6 +188,9 @@ export function CourseForm({
       description: values.description.trim(),
       level: values.level,
       order: Number.isFinite(values.order) ? Math.max(0, Math.trunc(values.order)) : 0,
+      price: normalizedPrice,
+      discountPrice: normalizedDiscount,
+      isFree: effectiveIsFree,
       icon: values.icon,
       coverStorageKey: values.coverStorageKey?.trim() || undefined,
       tags: normalizedTags,
@@ -332,6 +367,135 @@ export function CourseForm({
             />
           </AdminField>
         </div>
+      </section>
+
+      {/* Course Pricing Card (Toman) */}
+      <section className="bg-white border border-slate-200 rounded-lg p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h2 className="text-sm font-bold text-slate-900">قیمت‌گذاری و فروش دوره (تومان)</h2>
+            <p className="text-[11px] text-slate-500 mt-0.5">
+              تنظیم شهریه دوره برای نمایش در فروشگاه و محاسبه خودکار در سبد خرید و درگاه سامان
+            </p>
+          </div>
+          {(() => {
+            const livePricing = computeCoursePricing({
+              price: values.price,
+              discountPrice: values.discountPrice,
+              isFree: values.isFree,
+            });
+            return (
+              <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs tabular-nums flex items-center gap-2">
+                <span className="text-slate-500">نمایش برای کاربر:</span>
+                {livePricing.isFree ? (
+                  <span className="font-extrabold text-emerald-700">رایگان</span>
+                ) : (
+                  <>
+                    <span className="font-extrabold text-slate-950">
+                      {formatToman(livePricing.effectivePrice)}
+                    </span>
+                    {livePricing.discountPrice !== null && livePricing.discountPercent > 0 && (
+                      <span className="text-rose-600 font-bold">
+                        ({formatPersianNumber(livePricing.discountPercent)}٪ تخفیف)
+                      </span>
+                    )}
+                  </>
+                )}
+              </div>
+            );
+          })()}
+        </div>
+
+        <label className="inline-flex items-center gap-2.5 cursor-pointer select-none">
+          <input
+            type="checkbox"
+            checked={values.isFree}
+            disabled={readOnly}
+            onChange={(e) => {
+              const checked = e.target.checked;
+              onChange({
+                ...values,
+                isFree: checked,
+                price: checked ? 0 : values.price,
+                discountPrice: checked ? null : values.discountPrice,
+              });
+            }}
+            className="h-4 w-4 rounded border-slate-300 text-emerald-700 focus:ring-emerald-600"
+          />
+          <span className="text-xs font-semibold text-slate-800">
+            این دوره رایگان است (ثبت‌نام بدون پرداخت بانکی)
+          </span>
+        </label>
+
+        {!values.isFree && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+            <AdminField
+              label="قیمت اصلی دوره (تومان)"
+              required
+              hint={
+                values.price > 0
+                  ? `معادل: ${formatToman(values.price)} (${(values.price * 10).toLocaleString('fa-IR')} ریال)`
+                  : 'مبلغ صحیح به تومان وارد کنید (مثال: 490000)'
+              }
+              error={fieldErrors.price}
+            >
+              <AdminInput
+                type="number"
+                min={0}
+                step={1000}
+                dir="ltr"
+                disabled={readOnly}
+                hasError={Boolean(fieldErrors.price)}
+                value={values.price === 0 ? '' : values.price}
+                onChange={(e) => {
+                  const raw = e.target.value.trim();
+                  const parsed = raw === '' ? 0 : Math.max(0, Math.trunc(Number(raw) || 0));
+                  onChange({
+                    ...values,
+                    price: parsed,
+                    discountPrice:
+                      values.discountPrice !== null && values.discountPrice >= parsed
+                        ? null
+                        : values.discountPrice,
+                  });
+                }}
+                placeholder="490000"
+                className="font-mono"
+              />
+            </AdminField>
+
+            <AdminField
+              label="قیمت با تخفیف (تومان — اختیاری)"
+              hint={
+                values.discountPrice !== null
+                  ? `مبلغ فروش ویژه: ${formatToman(values.discountPrice)}`
+                  : 'در صورت نداشتن تخفیف، این فیلد را خالی بگذارید'
+              }
+              error={fieldErrors.discountPrice}
+            >
+              <AdminInput
+                type="number"
+                min={0}
+                step={1000}
+                dir="ltr"
+                disabled={readOnly || values.price <= 0}
+                hasError={Boolean(fieldErrors.discountPrice)}
+                value={values.discountPrice === null ? '' : values.discountPrice}
+                onChange={(e) => {
+                  const raw = e.target.value.trim();
+                  if (raw === '') {
+                    onChange({ ...values, discountPrice: null });
+                    return;
+                  }
+                  const parsed = Math.max(0, Math.trunc(Number(raw) || 0));
+                  onChange({ ...values, discountPrice: parsed });
+                }}
+                placeholder="خالی = بدون تخفیف"
+                className="font-mono"
+              />
+            </AdminField>
+          </div>
+        )}
       </section>
 
       {/* Media & Icon Card */}

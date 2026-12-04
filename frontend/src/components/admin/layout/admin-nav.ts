@@ -8,6 +8,8 @@ export interface AdminNavItem {
   iconName:
     | 'dashboard'
     | 'courses'
+    | 'orders'
+    | 'coupons'
     | 'media'
     | 'pages'
     | 'settings'
@@ -33,6 +35,27 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
         permission: 'dashboard:read',
         iconName: 'dashboard',
         matchPrefixes: ['/admin'],
+      },
+    ],
+  },
+  {
+    title: 'فروش و مالی',
+    items: [
+      {
+        key: 'orders',
+        label: 'سفارش‌ها و پرداخت‌ها',
+        href: '/admin/orders',
+        permission: 'orders:read',
+        iconName: 'orders',
+        matchPrefixes: ['/admin/orders'],
+      },
+      {
+        key: 'coupons',
+        label: 'کدهای تخفیف',
+        href: '/admin/coupons',
+        permission: 'coupons:read',
+        iconName: 'coupons',
+        matchPrefixes: ['/admin/coupons'],
       },
     ],
   },

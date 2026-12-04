@@ -20,6 +20,8 @@ import {
   ExternalLink,
   ChevronDown,
   User as UserIcon,
+  ReceiptText,
+  Tag,
 } from 'lucide-react';
 import { useAdminAuth } from '../../../context/AdminAuthContext';
 import { adminClient } from '../../../lib/admin/admin-client';
@@ -33,6 +35,10 @@ function NavIcon({ name, className }: { name: AdminNavItem['iconName']; classNam
       return <LayoutDashboard className={className} />;
     case 'courses':
       return <BookOpen className={className} />;
+    case 'orders':
+      return <ReceiptText className={className} />;
+    case 'coupons':
+      return <Tag className={className} />;
     case 'media':
       return <ImageIcon className={className} />;
     case 'pages':

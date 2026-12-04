@@ -102,6 +102,8 @@ function isAllowedAdminRoute(pathname) {
     normalized === '/admin/login' ||
     normalized === '/admin/courses' ||
     normalized === '/admin/courses/new' ||
+    normalized === '/admin/coupons' ||
+    normalized === '/admin/orders' ||
     normalized === '/admin/media' ||
     normalized === '/admin/pages' ||
     normalized === '/admin/pages/new' ||
@@ -154,6 +156,11 @@ function isAllowedAdminRoute(pathname) {
     return true;
   }
 
+  // /admin/orders/:orderId
+  if (segments[0] === 'orders' && segments.length === 2 && OBJECT_ID_REGEX.test(segments[1])) {
+    return true;
+  }
+
   return false;
 }
 
@@ -163,13 +170,39 @@ function isAllowedAccountRoute(pathname) {
     normalized = normalized.slice(0, -1);
   }
 
-  return (
+  if (
     normalized === '/account' ||
     normalized === '/account/courses' ||
+    normalized === '/account/orders' ||
     normalized === '/account/bookmarks' ||
     normalized === '/account/notes' ||
     normalized === '/account/profile' ||
     normalized === '/account/security'
+  ) {
+    return true;
+  }
+
+  // /account/orders/:orderId
+  if (normalized.startsWith('/account/orders/')) {
+    const subPath = normalized.slice('/account/orders/'.length);
+    if (!subPath.includes('/') && OBJECT_ID_REGEX.test(subPath)) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+function isAllowedCommerceRoute(pathname) {
+  let normalized = pathname;
+  if (normalized.length > 1 && normalized.endsWith('/')) {
+    normalized = normalized.slice(0, -1);
+  }
+
+  return (
+    normalized === '/cart' ||
+    normalized === '/checkout' ||
+    normalized === '/payment/result'
   );
 }
 
@@ -222,19 +255,26 @@ export function proxy(request) {
     return response;
   }
 
-  // 3. Enforce Phase 8 Student Account Route Allowlist (marked noindex)
+  // 3. Enforce Phase 8 & 9 Student Account Route Allowlist (marked noindex)
   if (isAllowedAccountRoute(pathname)) {
     const response = NextResponse.next();
     response.headers.set('X-Robots-Tag', 'noindex, nofollow');
     return response;
   }
 
-  // 4. Enforce Phase 1 Public Route Allowlist
+  // 4. Enforce Phase 9 Commerce & Payment Result Allowlist (marked noindex)
+  if (isAllowedCommerceRoute(pathname)) {
+    const response = NextResponse.next();
+    response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+    return response;
+  }
+
+  // 5. Enforce Phase 1 Public Route Allowlist
   if (isAllowedPublicRoute(pathname)) {
     return NextResponse.next();
   }
 
-  // 5. For any unapproved route, rewrite to /_not-found which emits HTTP 404
+  // 6. For any unapproved route, rewrite to /_not-found which emits HTTP 404
   return NextResponse.rewrite(new URL('/_not-found', request.url));
 }
 

@@ -13,8 +13,9 @@ import {
   Search,
   XCircle,
 } from 'lucide-react';
-import { COURSE_LEVELS, PUBLICATION_STATUSES } from '@techa/shared';
+import { COURSE_LEVELS, PUBLICATION_STATUSES, computeCoursePricing } from '@techa/shared';
 import AdminGuard from '../../../components/admin/auth/AdminGuard';
+import { formatToman } from '../../../lib/commerce-client';
 import {
   AdminButton,
   AdminConfirmModal,
@@ -252,6 +253,7 @@ function CoursesListContent() {
                 <tr className="bg-slate-50 border-b border-slate-200 text-slate-600">
                   <th className="px-4 py-3 font-semibold">عنوان و اسلاگ</th>
                   <th className="px-4 py-3 font-semibold">سطح</th>
+                  <th className="px-4 py-3 font-semibold">قیمت</th>
                   <th className="px-4 py-3 font-semibold">وضعیت</th>
                   <th className="px-4 py-3 font-semibold">آمار محتوا</th>
                   <th className="px-4 py-3 font-semibold">نسخه</th>
@@ -260,7 +262,13 @@ function CoursesListContent() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {courses.map((course) => (
+                {courses.map((course) => {
+                  const pricing = computeCoursePricing({
+                    price: course.price,
+                    discountPrice: course.discountPrice,
+                    isFree: course.isFree,
+                  });
+                  return (
                   <tr key={course.id} className="hover:bg-slate-50/70 transition-colors">
                     <td className="px-4 py-3.5 max-w-xs">
                       <Link
@@ -275,6 +283,27 @@ function CoursesListContent() {
                     </td>
                     <td className="px-4 py-3.5 text-slate-700 whitespace-nowrap">
                       {COURSE_LEVEL_LABELS[course.level]}
+                    </td>
+                    <td className="px-4 py-3.5 whitespace-nowrap tabular-nums">
+                      {pricing.isFree ? (
+                        <span className="font-bold text-emerald-700">رایگان</span>
+                      ) : (
+                        <div className="space-y-0.5">
+                          <div className="font-bold text-slate-900">
+                            {formatToman(pricing.effectivePrice)}
+                          </div>
+                          {pricing.discountPrice !== null && pricing.discountPercent > 0 && (
+                            <div className="text-[11px] flex items-center gap-1.5">
+                              <span className="text-slate-400 line-through">
+                                {formatToman(pricing.price, { showUnit: false })}
+                              </span>
+                              <span className="text-rose-600 font-bold">
+                                {formatPersianNumber(pricing.discountPercent)}٪−
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </td>
                     <td className="px-4 py-3.5 whitespace-nowrap">
                       <PublicationStatusLabel status={course.status} />
@@ -348,7 +377,8 @@ function CoursesListContent() {
                       </div>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>

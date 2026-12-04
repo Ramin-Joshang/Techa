@@ -25,6 +25,7 @@ import {
   CourseProgressProvider,
 } from '../../../components/docs/CourseProgressClient';
 import CourseCoverMedia from '../../../components/docs/CourseCoverMedia';
+import CoursePurchaseCard from '../../../components/docs/CoursePurchaseCard';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const resolvedParams = await params;
@@ -246,17 +247,27 @@ export default async function CourseOverviewPage({ params }: CourseOverviewPageP
               <CourseHeroProgressBar courseSlug={courseSlug} />
             </div>
 
-            {/* Course Visual Cover Card */}
-            <div className="lg:col-span-4">
+            {/* Course Visual Cover & Enrollment / Pricing Card */}
+            <div className="lg:col-span-4 space-y-4">
               <div className="rounded-2xl overflow-hidden border border-white/15 shadow-lg">
                 <CourseCoverMedia
                   title={course.title}
                   slug={course.slug}
                   coverStorageKey={course.coverStorageKey}
                   icon={course.icon}
-                  className="h-48 sm:h-52 lg:h-48"
+                  className="h-44 sm:h-48 lg:h-44"
                 />
               </div>
+
+              <CoursePurchaseCard
+                courseId={course.id}
+                courseSlug={course.slug}
+                courseTitle={course.title}
+                price={course.price}
+                discountPrice={course.discountPrice}
+                isFree={course.isFree}
+                firstLessonSlug={firstLesson?.slug ?? null}
+              />
             </div>
           </div>
         </div>

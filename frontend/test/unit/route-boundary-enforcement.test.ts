@@ -76,7 +76,6 @@ describe('Phase 1 Public Route Boundary Enforcement Guard', () => {
       '/courses',
       '/courses/1',
       '/courses/1/questions',
-      '/cart',
       '/packages',
       '/packages/frontend',
       '/about-us',
@@ -220,6 +219,9 @@ describe('Phase 1 Public Route Boundary Enforcement Guard', () => {
       `/admin/users/${validId}`,
       '/admin/revisions',
       '/admin/audit-logs',
+      '/admin/coupons',
+      '/admin/orders',
+      `/admin/orders/${validId}`,
     ];
 
     for (const p of allowedAdminPaths) {
@@ -240,6 +242,8 @@ describe('Phase 1 Public Route Boundary Enforcement Guard', () => {
       '/admin/pages/invalid-id',
       '/admin/users/invalid-id',
       '/admin/settings/advanced',
+      '/admin/orders/invalid-id',
+      '/admin/coupons/invalid-subpath',
     ];
 
     for (const p of blockedAdminPaths) {
@@ -294,6 +298,28 @@ describe('Phase 1 Public Route Boundary Enforcement Guard', () => {
         expect(res.allowed).toBe(true);
       });
     }
+
+    const validOrderId = '507f1f77bcf86cd799439011';
+    const allowedCommerceAndOrderPaths = [
+      '/cart',
+      '/checkout',
+      '/payment/result',
+      '/account/orders',
+      `/account/orders/${validOrderId}`,
+    ];
+
+    for (const p of allowedCommerceAndOrderPaths) {
+      it(`allows Phase 9 commerce/order route ${p} with X-Robots-Tag noindex`, () => {
+        const res = testAccountProxy(p);
+        expect(res.allowed).toBe(true);
+        expect(res.robotsHeader).toBe('noindex, nofollow');
+      });
+    }
+
+    it('blocks invalid orderId format under /account/orders (/account/orders/not-valid-id)', () => {
+      const res = testAccountProxy('/account/orders/not-valid-id');
+      expect(res.allowed).toBe(false);
+    });
 
     it('blocks unknown sub-paths under /account (/account/unknown-tab)', () => {
       const res = testAccountProxy('/account/unknown-tab');

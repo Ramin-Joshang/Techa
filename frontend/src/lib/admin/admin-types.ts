@@ -2,24 +2,34 @@ import {
   AccountStatus,
   AdminChapterDto,
   AdminCourseDto,
+  AdminCreateCouponDto,
   AdminDashboardSummaryDto,
   AdminLessonDto,
   AdminMediaDto,
   AdminMediaFolderStat,
   AdminMediaOverviewDto,
+  AdminSalesStatsDto,
   AdminSitePageDto,
+  AdminUpdateCouponDto,
   AdminUpdateMediaLimitsDto,
+  AdminUpdateOrderStatusRequest,
   AdminUserDto,
   AdminUserSessionDto,
   AuditAction,
   AuditResult,
   ContentBlock,
+  CouponDto,
+  CouponType,
   CourseLevel,
   MediaCategory,
   MediaStatus,
   MediaType,
   MediaUsageItem,
   MediaVisibility,
+  OrderDto,
+  OrderStatus,
+  PaymentAttemptAdminDto,
+  PaymentStatus,
   PublicationStatus,
   ReadinessResponse,
   RevisionResourceType,
@@ -128,28 +138,70 @@ export interface AdminMediaUploadResponse {
   media: AdminMediaDto;
 }
 
+export interface AdminOrderCustomerDto {
+  id: string;
+  fullName: string;
+  phone: string | null;
+  status?: AccountStatus;
+}
+
+export interface AdminOrderListItemDto extends OrderDto {
+  adminNote: string | null;
+  customer: AdminOrderCustomerDto | null;
+}
+
+export interface AdminOrderListResponseDto {
+  items: AdminOrderListItemDto[];
+  stats: AdminSalesStatsDto;
+  pagination: PaginationMeta;
+}
+
+export interface AdminOrderEnrollmentDto {
+  courseId: string;
+  status: string;
+  source: string;
+  enrolledAt: string | null;
+}
+
+export interface AdminOrderDetailDto {
+  order: OrderDto & { adminNote: string | null };
+  customer: AdminOrderCustomerDto | null;
+  payments: PaymentAttemptAdminDto[];
+  enrollments: AdminOrderEnrollmentDto[];
+}
+
 export type {
   AccountStatus,
   AdminChapterDto,
   AdminCourseDto,
+  AdminCreateCouponDto,
   AdminDashboardSummaryDto,
   AdminLessonDto,
   AdminMediaDto,
   AdminMediaFolderStat,
   AdminMediaOverviewDto,
+  AdminSalesStatsDto,
   AdminSitePageDto,
+  AdminUpdateCouponDto,
   AdminUpdateMediaLimitsDto,
+  AdminUpdateOrderStatusRequest,
   AdminUserDto,
   AdminUserSessionDto,
   AuditAction,
   AuditResult,
   ContentBlock,
+  CouponDto,
+  CouponType,
   CourseLevel,
   MediaCategory,
   MediaStatus,
   MediaType,
   MediaUsageItem,
   MediaVisibility,
+  OrderDto,
+  OrderStatus,
+  PaymentAttemptAdminDto,
+  PaymentStatus,
   PublicationStatus,
   ReadinessResponse,
   RevisionResourceType,

@@ -1,9 +1,14 @@
 import React from 'react';
 import Link from 'next/link';
-import type { CourseProgressSummaryItemDto, CoursePublicDto } from '@techa/shared';
+import {
+  computeCoursePricing,
+  type CourseProgressSummaryItemDto,
+  type CoursePublicDto,
+} from '@techa/shared';
 import { BookOpen, Clock, ArrowLeft, Layers, CheckCircle2 } from 'lucide-react';
 import CourseCoverMedia from './CourseCoverMedia';
 import { formatPersianCount, formatReadingDuration } from '../../lib/format-duration';
+import { formatToman } from '../../lib/commerce-client';
 
 const LEVEL_MAP: Record<string, { label: string; dot: string; text: string }> = {
   beginner: { label: 'مقدماتی', dot: 'bg-emerald-500', text: 'text-emerald-800' },
@@ -27,6 +32,12 @@ export default function DocCard({ course, progress }: DocCardProps) {
   const totalChapters = course.stats?.totalChapters ?? 0;
   const totalLessons = course.stats?.totalLessons ?? 0;
   const readingDuration = formatReadingDuration(course.stats?.estimatedReadingTimeMinutes);
+
+  const pricing = computeCoursePricing({
+    price: course.price,
+    discountPrice: course.discountPrice,
+    isFree: course.isFree,
+  });
 
   const isEnrolled = Boolean(progress);
   const isCompleted = Boolean(progress && progress.progressPercent >= 100);
@@ -110,15 +121,44 @@ export default function DocCard({ course, progress }: DocCardProps) {
           </div>
         )}
 
-        {/* Footer */}
+        {/* Footer: Pricing + Duration + CTA */}
         <div className="mt-5 pt-4 border-t border-slate-100 flex flex-col gap-3">
-          {course.tags && course.tags.length > 0 && (
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] font-mono text-slate-500" dir="ltr">
-              {course.tags.slice(0, 3).map((tag) => (
-                <span key={tag}>#{tag}</span>
-              ))}
-            </div>
-          )}
+          {/* Pricing Row */}
+          <div className="flex items-baseline justify-between gap-2 tabular-nums">
+            {isEnrolled ? (
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700">
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                <span>ثبت‌نام شده</span>
+              </span>
+            ) : pricing.isFree ? (
+              <span className="text-sm font-black text-emerald-700">رایگان</span>
+            ) : (
+              <div className="flex flex-wrap items-baseline gap-2">
+                <span className="text-[15px] font-black text-slate-950">
+                  {formatToman(pricing.effectivePrice)}
+                </span>
+                {pricing.discountPrice !== null && pricing.discountPercent > 0 && (
+                  <>
+                    <span className="text-xs font-medium text-slate-400 line-through">
+                      {formatToman(pricing.price, { showUnit: false })}
+                    </span>
+                    <span className="text-[11px] font-extrabold text-rose-600">
+                      {formatPersianCount(pricing.discountPercent)}٪ تخفیف
+                    </span>
+                  </>
+                )}
+              </div>
+            )}
+
+            {course.tags && course.tags.length > 0 && (
+              <span
+                className="text-[11px] font-mono text-slate-400 truncate max-w-[110px]"
+                dir="ltr"
+              >
+                #{course.tags[0]}
+              </span>
+            )}
+          </div>
 
           <div className="flex items-center justify-between gap-2 text-xs">
             {readingDuration ? (

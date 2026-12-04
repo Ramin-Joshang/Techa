@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   Loader2,
   LogOut,
+  ReceiptText,
   Shield,
   ShieldCheck,
   StickyNote,
@@ -20,6 +21,7 @@ import { useToast } from '../ui/ToastProvider';
 const ACCOUNT_NAV = [
   { href: '/account', label: 'داشبورد', icon: LayoutDashboard, exact: true },
   { href: '/account/courses', label: 'دوره‌های من', icon: BookOpen, exact: false },
+  { href: '/account/orders', label: 'سفارش‌ها و فاکتورها', icon: ReceiptText, exact: false },
   { href: '/account/bookmarks', label: 'نشان‌شده‌ها', icon: Bookmark, exact: false },
   { href: '/account/notes', label: 'یادداشت‌های من', icon: StickyNote, exact: false },
   { href: '/account/profile', label: 'پروفایل', icon: UserIcon, exact: false },
@@ -121,10 +123,10 @@ export default function AccountShell({ children }: { children: React.ReactNode }
   };
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-slate-50/70 border-t border-slate-200/80">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 lg:py-9">
+    <div className="min-h-[calc(100vh-4rem)] bg-slate-50/70 border-t border-slate-200/80 print:min-h-0 print:bg-white print:border-0">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 lg:py-9 print:max-w-none print:p-0">
         {/* Mobile & Tablet Horizontal Navigation Strip */}
-        <div className="lg:hidden mb-6">
+        <div className="lg:hidden mb-6 print:hidden">
           <div className="flex items-center justify-between gap-3 mb-4">
             <div className="flex items-center gap-3 min-w-0">
               <UserAvatar avatarUrl={user.avatarUrl} name={displayName} size="md" />
@@ -173,9 +175,9 @@ export default function AccountShell({ children }: { children: React.ReactNode }
           </nav>
         </div>
 
-        <div className="flex flex-col lg:flex-row items-start gap-7">
+        <div className="flex flex-col lg:flex-row items-start gap-7 print:block">
           {/* Desktop Sticky Sidebar */}
-          <aside className="hidden lg:flex w-64 shrink-0 flex-col sticky top-24 rounded-2xl border border-slate-200/90 bg-white overflow-hidden">
+          <aside className="hidden lg:flex w-64 shrink-0 flex-col sticky top-24 rounded-2xl border border-slate-200/90 bg-white overflow-hidden print:hidden">
             {/* User Identity Header */}
             <div className="p-5 border-b border-slate-100 bg-gradient-to-b from-slate-50/80 to-white">
               <div className="flex items-center gap-3">
