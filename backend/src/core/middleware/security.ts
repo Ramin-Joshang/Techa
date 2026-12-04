@@ -41,6 +41,7 @@ export function createSecurityMiddlewares(): RequestHandler[] {
         styleSrc: ["'self'", "'unsafe-inline'"],
         imgSrc: ["'self'", 'data:', 'https:'],
         connectSrc: ["'self'", env.CANONICAL_API_URL],
+        formAction: ["'self'", 'https://sep.shaparak.ir', 'https://*.sep.ir', 'https://*.shaparak.ir'],
       },
     },
     crossOriginEmbedderPolicy: false,

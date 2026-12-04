@@ -3,6 +3,7 @@ import rateLimit from 'express-rate-limit';
 import { asyncHandler } from '../../core/utils/async-handler';
 import { requireAuth, validateCsrf, authRateLimiter } from '../auth/auth.middleware';
 import { accountController } from './account.controller';
+import { commerceController } from '../commerce/commerce.controller';
 
 const avatarUploadRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -37,3 +38,7 @@ accountRoutes.post('/change-password', authRateLimiter, asyncHandler(accountCont
 accountRoutes.get('/sessions', asyncHandler(accountController.listSessions));
 accountRoutes.delete('/sessions/:sessionId', asyncHandler(accountController.revokeSession));
 accountRoutes.delete('/sessions', asyncHandler(accountController.revokeOtherSessions));
+
+// Orders & Receipts (Anti-IDOR protected)
+accountRoutes.get('/orders', asyncHandler(commerceController.listStudentOrders));
+accountRoutes.get('/orders/:orderId', asyncHandler(commerceController.getStudentOrderDetail));

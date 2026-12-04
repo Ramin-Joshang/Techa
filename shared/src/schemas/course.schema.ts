@@ -10,6 +10,8 @@ import {
   ObjectIdSchema,
 } from './primitives.schema';
 
+import { SafeTomanAmountSchema } from './commerce.schema';
+
 export const CourseTagSchema = z
   .string()
   .min(1, 'Tag cannot be empty')
@@ -29,6 +31,9 @@ export const CourseSchema = z.object({
   prerequisites: z.array(z.string().min(1).max(150)).max(10, 'Cannot exceed 10 prerequisites').default([]),
   targetAudience: z.array(z.string().min(1).max(150)).max(10, 'Cannot exceed 10 audience points').default([]),
   order: z.number().int().nonnegative().default(0),
+  price: SafeTomanAmountSchema.default(0),
+  discountPrice: SafeTomanAmountSchema.nullable().optional().default(null),
+  isFree: z.boolean().default(true),
   status: PublicationStatusSchema.default('draft'),
   stats: CourseStatsSchema.default({
     totalChapters: 0,
@@ -54,6 +59,9 @@ export const CreateCourseDtoSchema = z.object({
   prerequisites: z.array(z.string().min(1).max(150)).max(10).default([]),
   targetAudience: z.array(z.string().min(1).max(150)).max(10).default([]),
   order: z.number().int().nonnegative().default(0),
+  price: SafeTomanAmountSchema.optional(),
+  discountPrice: SafeTomanAmountSchema.nullable().optional(),
+  isFree: z.boolean().optional(),
   seo: SeoMetadataSchema,
 });
 
@@ -74,6 +82,11 @@ export const CoursePublicDtoSchema = z.object({
   prerequisites: z.array(z.string()),
   targetAudience: z.array(z.string()),
   order: z.number().int(),
+  price: SafeTomanAmountSchema.default(0),
+  discountPrice: SafeTomanAmountSchema.nullable().default(null),
+  isFree: z.boolean().default(true),
+  effectivePrice: SafeTomanAmountSchema.default(0),
+  discountPercent: z.number().int().min(0).max(100).default(0),
   stats: CourseStatsSchema,
   seo: SeoMetadataSchema,
   publishedAt: z.string().datetime().nullable().optional(),

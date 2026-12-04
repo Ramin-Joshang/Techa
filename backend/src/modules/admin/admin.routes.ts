@@ -8,6 +8,7 @@ import {
   adminUploadRateLimiter,
 } from './authz/permissions.middleware';
 import { adminController } from './admin.controller';
+import { commerceController } from '../commerce/commerce.controller';
 
 export const adminRoutes = Router();
 
@@ -366,4 +367,63 @@ adminRoutes.get(
   '/audit-logs',
   requirePermission('audit:read'),
   asyncHandler(adminController.listAuditLogs)
+);
+
+// 9. E-Commerce: Coupons Management
+adminRoutes.get(
+  '/coupons',
+  requirePermission('coupons:read'),
+  asyncHandler(commerceController.listAdminCoupons)
+);
+adminRoutes.post(
+  '/coupons',
+  adminWriteRateLimiter,
+  requirePermission('coupons:manage'),
+  asyncHandler(commerceController.createAdminCoupon)
+);
+adminRoutes.get(
+  '/coupons/:couponId',
+  requirePermission('coupons:read'),
+  asyncHandler(commerceController.getAdminCoupon)
+);
+adminRoutes.patch(
+  '/coupons/:couponId',
+  adminWriteRateLimiter,
+  requirePermission('coupons:manage'),
+  asyncHandler(commerceController.updateAdminCoupon)
+);
+adminRoutes.patch(
+  '/coupons/:couponId/toggle',
+  adminWriteRateLimiter,
+  requirePermission('coupons:manage'),
+  asyncHandler(commerceController.toggleAdminCoupon)
+);
+adminRoutes.delete(
+  '/coupons/:couponId',
+  adminWriteRateLimiter,
+  requirePermission('coupons:manage'),
+  asyncHandler(commerceController.deleteAdminCoupon)
+);
+
+// 10. E-Commerce: Orders, Payments & Sales Stats
+adminRoutes.get(
+  '/orders/stats',
+  requirePermission('orders:read'),
+  asyncHandler(commerceController.getAdminOrderStats)
+);
+adminRoutes.get(
+  '/orders',
+  requirePermission('orders:read'),
+  asyncHandler(commerceController.listAdminOrders)
+);
+adminRoutes.get(
+  '/orders/:orderId',
+  requirePermission('orders:read'),
+  asyncHandler(commerceController.getAdminOrderDetail)
+);
+adminRoutes.patch(
+  '/orders/:orderId/status',
+  adminWriteRateLimiter,
+  requirePermission('orders:manage'),
+  asyncHandler(commerceController.updateAdminOrderStatus)
 );

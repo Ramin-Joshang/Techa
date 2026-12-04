@@ -8,6 +8,7 @@ import {
   SearchQuery,
   SearchResultDto,
   PublicSitePageDto,
+  computeCoursePricing,
 } from '@techa/shared';
 import { CourseRaw } from '../../models/course.model';
 import { ChapterRaw } from '../../models/chapter.model';
@@ -82,27 +83,39 @@ export class PublicService {
             totalReadingTimeMinutes: totalReadingTimeMinutes || 0,
           };
 
-          featuredCourses = (featuredRaw || []).map((c) => ({
-            id: c._id.toString(),
-            slug: c.slug,
-            title: c.title,
-            summary: c.summary,
-            description: c.description,
-            level: c.level,
-            icon: normalizeCourseIcon(c.icon),
-            coverStorageKey: c.coverStorageKey,
-            tags: c.tags || [],
-            prerequisites: c.prerequisites || [],
-            targetAudience: c.targetAudience || [],
-            order: c.order,
-            stats: c.stats || {
-              totalChapters: 0,
-              totalLessons: 0,
-              estimatedReadingTimeMinutes: 0,
-            },
-            seo: c.seo,
-            publishedAt: c.publishedAt ? new Date(c.publishedAt).toISOString() : null,
-          }));
+          featuredCourses = (featuredRaw || []).map((c) => {
+            const pricing = computeCoursePricing({
+              price: c.price,
+              discountPrice: c.discountPrice,
+              isFree: c.isFree,
+            });
+            return {
+              id: c._id.toString(),
+              slug: c.slug,
+              title: c.title,
+              summary: c.summary,
+              description: c.description,
+              level: c.level,
+              icon: normalizeCourseIcon(c.icon),
+              coverStorageKey: c.coverStorageKey,
+              tags: c.tags || [],
+              prerequisites: c.prerequisites || [],
+              targetAudience: c.targetAudience || [],
+              order: c.order,
+              price: pricing.price,
+              discountPrice: pricing.discountPrice,
+              isFree: pricing.isFree,
+              effectivePrice: pricing.effectivePrice,
+              discountPercent: pricing.discountPercent,
+              stats: c.stats || {
+                totalChapters: 0,
+                totalLessons: 0,
+                estimatedReadingTimeMinutes: 0,
+              },
+              seo: c.seo,
+              publishedAt: c.publishedAt ? new Date(c.publishedAt).toISOString() : null,
+            };
+          });
         } catch {
           // Keep defaults if database operation fails
         }
@@ -141,27 +154,39 @@ export class PublicService {
       const limit = query.limit || 20;
       const totalPages = Math.ceil(total / limit) || 0;
 
-      const publicCourses: CoursePublicDto[] = (courses || []).map((course) => ({
-        id: course._id.toString(),
-        slug: course.slug,
-        title: course.title,
-        summary: course.summary,
-        description: course.description,
-        level: course.level,
-        icon: normalizeCourseIcon(course.icon),
-        coverStorageKey: course.coverStorageKey,
-        tags: course.tags || [],
-        prerequisites: course.prerequisites || [],
-        targetAudience: course.targetAudience || [],
-        order: course.order,
-        stats: course.stats || {
-          totalChapters: 0,
-          totalLessons: 0,
-          estimatedReadingTimeMinutes: 0,
-        },
-        seo: course.seo,
-        publishedAt: course.publishedAt ? new Date(course.publishedAt).toISOString() : null,
-      }));
+      const publicCourses: CoursePublicDto[] = (courses || []).map((course) => {
+        const pricing = computeCoursePricing({
+          price: course.price,
+          discountPrice: course.discountPrice,
+          isFree: course.isFree,
+        });
+        return {
+          id: course._id.toString(),
+          slug: course.slug,
+          title: course.title,
+          summary: course.summary,
+          description: course.description,
+          level: course.level,
+          icon: normalizeCourseIcon(course.icon),
+          coverStorageKey: course.coverStorageKey,
+          tags: course.tags || [],
+          prerequisites: course.prerequisites || [],
+          targetAudience: course.targetAudience || [],
+          order: course.order,
+          price: pricing.price,
+          discountPrice: pricing.discountPrice,
+          isFree: pricing.isFree,
+          effectivePrice: pricing.effectivePrice,
+          discountPercent: pricing.discountPercent,
+          stats: course.stats || {
+            totalChapters: 0,
+            totalLessons: 0,
+            estimatedReadingTimeMinutes: 0,
+          },
+          seo: course.seo,
+          publishedAt: course.publishedAt ? new Date(course.publishedAt).toISOString() : null,
+        };
+      });
 
       return {
         courses: publicCourses,
@@ -194,6 +219,11 @@ export class PublicService {
       }
 
       const publicStats = await courseStatsService.getPublicCourseStats(course._id);
+      const pricing = computeCoursePricing({
+        price: course.price,
+        discountPrice: course.discountPrice,
+        isFree: course.isFree,
+      });
       return {
         id: course._id.toString(),
         slug: course.slug,
@@ -207,6 +237,11 @@ export class PublicService {
         prerequisites: course.prerequisites || [],
         targetAudience: course.targetAudience || [],
         order: course.order,
+        price: pricing.price,
+        discountPrice: pricing.discountPrice,
+        isFree: pricing.isFree,
+        effectivePrice: pricing.effectivePrice,
+        discountPercent: pricing.discountPercent,
         stats: publicStats,
         seo: course.seo,
         publishedAt: course.publishedAt ? new Date(course.publishedAt).toISOString() : null,

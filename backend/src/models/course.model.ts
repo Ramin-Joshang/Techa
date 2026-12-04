@@ -21,6 +21,9 @@ export interface CourseRaw {
   prerequisites: string[];
   targetAudience: string[];
   order: number;
+  price: number;
+  discountPrice?: number | null;
+  isFree: boolean;
   status: PublicationStatus;
   version: number;
   stats: {
@@ -103,6 +106,9 @@ export const CourseSchema = new Schema<CourseRaw>(
     prerequisites: { type: [String], default: [] },
     targetAudience: { type: [String], default: [] },
     order: { type: Number, required: true, default: 0, min: 0 },
+    price: { type: Number, required: true, default: 0, min: 0 },
+    discountPrice: { type: Number, default: null, min: 0 },
+    isFree: { type: Boolean, required: true, default: true },
     status: { type: String, required: true, enum: PUBLICATION_STATUSES, default: 'draft' },
     version: { type: Number, required: true, default: 1, min: 1 },
     stats: { type: CourseStatsSchema, required: true, default: () => ({}) },

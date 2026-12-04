@@ -38,6 +38,10 @@ export const ADMIN_PERMISSIONS = [
   'audit:read',
   'preview:read',
   'dashboard:read',
+  'coupons:read',
+  'coupons:manage',
+  'orders:read',
+  'orders:manage',
 ] as const;
 
 export type AdminPermission = (typeof ADMIN_PERMISSIONS)[number];
@@ -88,6 +92,10 @@ export const ADMIN_ROLE_PERMISSIONS: readonly AdminPermission[] = [
   'users:manage_roles',
   'users:revoke_sessions',
   'audit:read',
+  'coupons:read',
+  'coupons:manage',
+  'orders:read',
+  'orders:manage',
 ];
 
 export const SUPER_ADMIN_PERMISSIONS: readonly AdminPermission[] = [...ADMIN_PERMISSIONS];

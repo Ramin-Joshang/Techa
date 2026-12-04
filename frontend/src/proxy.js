@@ -193,11 +193,19 @@ export function proxy(request) {
     pathname.startsWith('/api/v1/bookmarks') ||
     pathname.startsWith('/api/v1/notes') ||
     pathname.startsWith('/api/v1/lessons') ||
+    pathname.startsWith('/api/v1/cart') ||
+    pathname.startsWith('/api/v1/checkout') ||
+    pathname.startsWith('/api/v1/payments') ||
+    pathname.startsWith('/api/v1/orders') ||
     pathname.startsWith('/api/account') ||
     pathname.startsWith('/api/progress') ||
     pathname.startsWith('/api/bookmarks') ||
     pathname.startsWith('/api/notes') ||
     pathname.startsWith('/api/lessons') ||
+    pathname.startsWith('/api/cart') ||
+    pathname.startsWith('/api/checkout') ||
+    pathname.startsWith('/api/payments') ||
+    pathname.startsWith('/api/orders') ||
     pathname === '/api/internal/revalidate' ||
     pathname.startsWith('/api-docs') ||
     pathname === '/backend' ||

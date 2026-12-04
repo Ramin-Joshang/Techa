@@ -5,7 +5,9 @@ import {
   AdminUpdateCourseDto,
   AdminCourseDto,
   PublishedSeoMetadataSchema,
+  computeCoursePricing,
 } from '@techa/shared';
+import { normalizeAdminCoursePricing } from '../../commerce/pricing.helper';
 import { CourseModel, CourseRaw } from '../../../models/course.model';
 import { ChapterModel } from '../../../models/chapter.model';
 import { LessonModel } from '../../../models/lesson.model';
@@ -33,6 +35,12 @@ import {
 import { adminMediaService, RequestAuditContext } from '../media/media.service';
 
 export function toAdminCourseDto(doc: CourseRaw | any): AdminCourseDto {
+  const pricing = computeCoursePricing({
+    price: doc.price,
+    discountPrice: doc.discountPrice,
+    isFree: doc.isFree,
+  });
+
   return {
     id: doc._id.toString(),
     slug: doc.slug,
@@ -46,6 +54,11 @@ export function toAdminCourseDto(doc: CourseRaw | any): AdminCourseDto {
     prerequisites: doc.prerequisites || [],
     targetAudience: doc.targetAudience || [],
     order: doc.order ?? 0,
+    price: pricing.price,
+    discountPrice: pricing.discountPrice,
+    isFree: pricing.isFree,
+    effectivePrice: pricing.effectivePrice,
+    discountPercent: pricing.discountPercent,
     status: doc.status,
     version: doc.version ?? 1,
     stats: doc.stats || {
@@ -130,6 +143,12 @@ export class AdminCoursesService {
       dto.seo.ogImageStorageKey,
     ]);
 
+    const normalizedPricing = normalizeAdminCoursePricing({
+      price: dto.price,
+      discountPrice: dto.discountPrice,
+      isFree: dto.isFree,
+    });
+
     const created = await withOptionalTransaction(async (session) => {
       const docPayload = {
         slug: dto.slug,
@@ -143,6 +162,9 @@ export class AdminCoursesService {
         prerequisites: dto.prerequisites || [],
         targetAudience: dto.targetAudience || [],
         order: dto.order ?? 0,
+        price: normalizedPricing.price,
+        discountPrice: normalizedPricing.discountPrice,
+        isFree: normalizedPricing.isFree,
         status: 'draft' as const,
         version: 1,
         stats: {
@@ -256,6 +278,29 @@ export class AdminCoursesService {
         updateSet[field] = dto[field];
         changedFields.push(field);
       }
+    }
+
+    if (
+      dto.price !== undefined ||
+      dto.discountPrice !== undefined ||
+      dto.isFree !== undefined
+    ) {
+      const normalizedPricing = normalizeAdminCoursePricing(
+        {
+          price: dto.price,
+          discountPrice: dto.discountPrice,
+          isFree: dto.isFree,
+        },
+        {
+          price: existing.price,
+          discountPrice: existing.discountPrice ?? null,
+          isFree: existing.isFree,
+        }
+      );
+      updateSet.price = normalizedPricing.price;
+      updateSet.discountPrice = normalizedPricing.discountPrice;
+      updateSet.isFree = normalizedPricing.isFree;
+      changedFields.push('price', 'discountPrice', 'isFree');
     }
 
     if (existing.status === 'published' && dto.seo) {

@@ -19,6 +19,12 @@ import {
   notesRoutes,
   lessonStateRoutes,
 } from './modules/learning/learning.routes';
+import {
+  cartRoutes,
+  checkoutRoutes,
+  paymentRoutes,
+  orderRoutes,
+} from './modules/commerce/commerce.routes';
 import { openApiDocument } from './core/docs/openapi';
 import { getLandingPageHtml } from './core/docs/landing-page';
 
@@ -88,13 +94,21 @@ export function createApp(): Express {
   app.use('/api/v1/bookmarks', bookmarksRoutes);
   app.use('/api/v1/notes', notesRoutes);
   app.use('/api/v1/lessons', lessonStateRoutes);
+  app.use('/api/v1/cart', cartRoutes);
+  app.use('/api/v1/checkout', checkoutRoutes);
+  app.use('/api/v1/payments', paymentRoutes);
+  app.use('/api/v1/orders', orderRoutes);
 
-  // Compatibility aliases under /api/* for direct account/learning calls
+  // Compatibility aliases under /api/* for direct account/learning/commerce calls
   app.use('/api/account', accountRoutes);
   app.use('/api/progress', progressRoutes);
   app.use('/api/bookmarks', bookmarksRoutes);
   app.use('/api/notes', notesRoutes);
   app.use('/api/lessons', lessonStateRoutes);
+  app.use('/api/cart', cartRoutes);
+  app.use('/api/checkout', checkoutRoutes);
+  app.use('/api/payments', paymentRoutes);
+  app.use('/api/orders', orderRoutes);
 
   // 4. 404 Fallback
   app.use(notFoundHandler);

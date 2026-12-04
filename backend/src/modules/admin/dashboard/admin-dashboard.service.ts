@@ -15,6 +15,7 @@ import {
 import { toAuditLogDto } from '../audit/audit.service';
 import { toAdminCourseDto } from '../courses/admin-courses.service';
 import { toAdminLessonDto } from '../lessons/admin-lessons.service';
+import { ordersService } from '../../commerce/orders.service';
 
 export class AdminDashboardService {
   public async getDashboardSummary(): Promise<AdminDashboardSummaryDto> {
@@ -37,6 +38,7 @@ export class AdminDashboardService {
       usersActive,
       usersAdmins,
       recentAuditDocs,
+      salesStats,
     ] = await Promise.all([
       CourseModel.countDocuments({}),
       CourseModel.countDocuments({ status: 'published' }),
@@ -61,6 +63,7 @@ export class AdminDashboardService {
         roles: { $in: ['content_editor', 'content_manager', 'admin', 'super_admin'] },
       }),
       AdminAuditLogModel.find({}).sort({ createdAt: -1 }).limit(10).lean(),
+      ordersService.getSalesStats(),
     ]);
 
     return {
@@ -93,6 +96,7 @@ export class AdminDashboardService {
         active: usersActive || 0,
         admins: usersAdmins || 0,
       },
+      sales: salesStats,
       recentAuditLogs: (recentAuditDocs || []).map(toAuditLogDto),
     };
   }

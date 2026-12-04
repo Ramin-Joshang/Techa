@@ -25,6 +25,7 @@ import {
 } from './page.schema';
 import { UpdateSiteSettingsDtoSchema } from './site-settings.schema';
 import { MEDIA_STATUSES } from '../constants/content.constants';
+import { AdminSalesStatsDtoSchema, SafeTomanAmountSchema } from './commerce.schema';
 
 // =============================================================================
 // 1. Constants & Content Block Limits
@@ -128,6 +129,9 @@ export const AdminCreateCourseDtoSchema = z.object({
   prerequisites: z.array(z.string().trim().min(1).max(150)).max(10).default([]),
   targetAudience: z.array(z.string().trim().min(1).max(150)).max(10).default([]),
   order: z.number().int().nonnegative().default(0),
+  price: SafeTomanAmountSchema.optional(),
+  discountPrice: SafeTomanAmountSchema.nullable().optional(),
+  isFree: z.boolean().optional(),
   seo: SeoMetadataSchema,
   changeSummary: z.string().trim().min(1).max(500).optional(),
 });
@@ -150,6 +154,11 @@ export const AdminCourseDtoSchema = z.object({
   prerequisites: z.array(z.string()),
   targetAudience: z.array(z.string()),
   order: z.number().int(),
+  price: SafeTomanAmountSchema,
+  discountPrice: SafeTomanAmountSchema.nullable(),
+  isFree: z.boolean(),
+  effectivePrice: SafeTomanAmountSchema,
+  discountPercent: z.number().int().min(0).max(100),
   status: PublicationStatusSchema,
   version: z.number().int().positive(),
   stats: CourseStatsSchema,
@@ -555,6 +564,7 @@ export const AdminDashboardSummaryDtoSchema = z.object({
     active: z.number().int().nonnegative(),
     admins: z.number().int().nonnegative(),
   }),
+  sales: AdminSalesStatsDtoSchema.optional(),
   recentAuditLogs: z.array(z.any()),
 });
 

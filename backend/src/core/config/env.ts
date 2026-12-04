@@ -63,6 +63,23 @@ export const EnvSchema = z.object({
   MEDIA_MAX_VIDEO_BYTES: z.coerce.number().int().positive().default(200 * 1024 * 1024),
   FRONTEND_INTERNAL_URL: z.string().url().default('http://127.0.0.1:3000'),
   CACHE_REVALIDATION_SECRET: z.string().default('techa_dev_revalidation_secret_2026_at_least_32_chars!'),
+  // Phase 9 SEP (Saman Electronic Payment) Gateway Configuration
+  SEP_TERMINAL_ID: z.string().optional(),
+  SEP_TOKEN_URL: z.string().url().default('https://sep.shaparak.ir/onlinepg/onlinepg'),
+  SEP_PAYMENT_PAGE_URL: z.string().url().default('https://sep.shaparak.ir/OnlinePG/OnlinePG'),
+  SEP_SEND_TOKEN_URL: z.string().url().default('https://sep.shaparak.ir/OnlinePG/SendToken'),
+  SEP_VERIFY_URL: z
+    .string()
+    .url()
+    .default('https://sep.shaparak.ir/verifyTxnRandomSessionkey/ipg/VerifyTransaction'),
+  SEP_REVERSE_URL: z
+    .string()
+    .url()
+    .default('https://sep.shaparak.ir/verifyTxnRandomSessionkey/ipg/ReverseTransaction'),
+  SEP_CALLBACK_URL: z.string().url().optional(),
+  SEP_TOKEN_EXPIRY_MINUTES: z.coerce.number().int().min(20).max(3600).default(20),
+  SEP_TIMEOUT_MS: z.coerce.number().int().min(2000).max(60000).default(15000),
+  SEP_SANDBOX_ENABLED: z.boolean().default(false),
 });
 
 export type EnvConfig = z.infer<typeof EnvSchema>;
@@ -70,6 +87,7 @@ export type EnvConfig = z.infer<typeof EnvSchema>;
 export function validateEnv(rawEnv: Record<string, unknown> = process.env as Record<string, unknown>): EnvConfig {
   const cleanedKavenegarKey = cleanOptionalEnvString(rawEnv.KAVENEGAR_API_KEY);
   const hasKavenegarKey = Boolean(cleanedKavenegarKey && cleanedKavenegarKey.length > 10);
+  const isProdNodeEnv = cleanOptionalEnvString(rawEnv.NODE_ENV) === 'production';
 
   const normalizedRaw = {
     ...rawEnv,
@@ -86,6 +104,11 @@ export function validateEnv(rawEnv: Record<string, unknown> = process.env as Rec
     KAVENEGAR_LOGIN_TEMPLATE: cleanOptionalEnvString(rawEnv.KAVENEGAR_LOGIN_TEMPLATE),
     KAVENEGAR_PASSWORD_RESET_TEMPLATE: cleanOptionalEnvString(rawEnv.KAVENEGAR_PASSWORD_RESET_TEMPLATE),
     KAVENEGAR_LIVE_TEST_RECEPTOR: cleanOptionalEnvString(rawEnv.KAVENEGAR_LIVE_TEST_RECEPTOR),
+    SEP_TERMINAL_ID: cleanOptionalEnvString(rawEnv.SEP_TERMINAL_ID),
+    SEP_CALLBACK_URL: cleanOptionalEnvString(rawEnv.SEP_CALLBACK_URL),
+    SEP_SANDBOX_ENABLED: isProdNodeEnv
+      ? false
+      : parseBooleanEnv(rawEnv.SEP_SANDBOX_ENABLED, false),
     TRUST_PROXY_HOPS:
       rawEnv.TRUST_PROXY_HOPS !== undefined
         ? rawEnv.TRUST_PROXY_HOPS
@@ -108,6 +131,10 @@ export function validateEnv(rawEnv: Record<string, unknown> = process.env as Rec
 
   if (config.NODE_ENV === 'production' && !config.MONGODB_URI) {
     throw new Error('[Config] MONGODB_URI is strictly required in production mode');
+  }
+
+  if (config.NODE_ENV === 'production') {
+    config.SEP_SANDBOX_ENABLED = false;
   }
 
   return config;

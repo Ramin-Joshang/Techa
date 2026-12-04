@@ -14,3 +14,7 @@ export * from './course-enrollment.model';
 export * from './user-course-progress.model';
 export * from './lesson-bookmark.model';
 export * from './lesson-note.model';
+export * from './cart.model';
+export * from './coupon.model';
+export * from './order.model';
+export * from './payment.model';

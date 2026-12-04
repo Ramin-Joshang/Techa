@@ -125,6 +125,11 @@ describe('Phase 8 Learning Client & Course Progress Card', () => {
       metaDescription: 'یادگیری مدرن React با TypeScript',
     },
     order: 1,
+    price: 0,
+    discountPrice: null,
+    isFree: true,
+    effectivePrice: 0,
+    discountPercent: 0,
     stats: {
       totalChapters: 4,
       totalLessons: 10,
