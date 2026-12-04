@@ -26,8 +26,7 @@ export default function LessonLearningBar({
   const {
     courseSlug,
     isAuthenticated,
-    authLoading,
-    stateLoading,
+    isResolving,
     isPurchased,
     isCompleted,
     isBookmarked,
@@ -50,8 +49,11 @@ export default function LessonLearningBar({
         className="rounded-2xl border border-slate-200/90 bg-slate-50/80 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4"
       >
         <div className="min-w-0">
-          {authLoading || stateLoading ? (
-            <div className="h-5 w-52 rounded-lg bg-slate-200 animate-pulse" />
+          {isResolving ? (
+            <div className="space-y-2">
+              <div className="h-4 w-52 rounded-lg bg-slate-200 animate-pulse" />
+              <div className="h-3 w-36 rounded-lg bg-slate-200/80 animate-pulse" />
+            </div>
           ) : isAuthenticated && isPurchased ? (
             <>
               <p className="text-sm font-bold text-slate-950">
@@ -95,7 +97,9 @@ export default function LessonLearningBar({
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
-          {isAuthenticated && isPurchased && (
+          {isResolving ? (
+            <div className="h-9 w-36 rounded-xl bg-slate-200 animate-pulse" />
+          ) : isAuthenticated && isPurchased ? (
             <button
               type="button"
               disabled={togglingComplete}
@@ -115,9 +119,7 @@ export default function LessonLearningBar({
               )}
               <span>{isCompleted ? 'تکمیل شد' : 'علامت‌گذاری به عنوان تکمیل‌شده'}</span>
             </button>
-          )}
-
-          {isAuthenticated && !isPurchased && !stateLoading && (
+          ) : isAuthenticated ? (
             <Link
               href={`/docs/${courseSlug}`}
               className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-800 hover:border-emerald-300 hover:text-emerald-800 transition-colors"
@@ -125,7 +127,7 @@ export default function LessonLearningBar({
               <span>مشاهده دوره</span>
               <ArrowLeft className="h-3.5 w-3.5" />
             </Link>
-          )}
+          ) : null}
 
           <button
             type="button"
@@ -167,7 +169,9 @@ export default function LessonLearningBar({
     <>
       <div className="flex flex-wrap items-center gap-2 pt-2">
         {/* Complete Lesson Control (ONLY interactive when purchased; clear locked hint if logged in & not purchased) */}
-        {isAuthenticated && !stateLoading && isPurchased && (
+        {isResolving ? (
+          <div className="h-[34px] w-28 rounded-xl bg-slate-200/80 animate-pulse" />
+        ) : isAuthenticated && isPurchased ? (
           <button
             type="button"
             disabled={togglingComplete}
@@ -187,9 +191,7 @@ export default function LessonLearningBar({
             )}
             <span>{isCompleted ? 'تکمیل شد' : 'تکمیل درس'}</span>
           </button>
-        )}
-
-        {isAuthenticated && !stateLoading && !isPurchased && (
+        ) : isAuthenticated ? (
           <Link
             href={`/docs/${courseSlug}`}
             title="ثبت پیشرفت یادگیری ویژه ثبت‌نام‌شدگان این دوره است"
@@ -198,7 +200,7 @@ export default function LessonLearningBar({
             <Lock className="h-3.5 w-3.5 text-slate-400" />
             <span>پیشرفت ویژه ثبت‌نام‌شدگان دوره</span>
           </Link>
-        )}
+        ) : null}
 
         {/* FREE Bookmark Toggle */}
         <button

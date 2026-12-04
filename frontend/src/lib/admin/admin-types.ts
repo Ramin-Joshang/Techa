@@ -4,6 +4,7 @@ import {
   AdminCourseDto,
   AdminCreateCouponDto,
   AdminDashboardSummaryDto,
+  AdminDeleteUserDto,
   AdminLessonDto,
   AdminMediaDto,
   AdminMediaFolderStat,
@@ -13,6 +14,7 @@ import {
   AdminUpdateCouponDto,
   AdminUpdateMediaLimitsDto,
   AdminUpdateOrderStatusRequest,
+  AdminUpdateUserProfileDto,
   AdminUserDto,
   AdminUserSessionDto,
   AuditAction,
@@ -21,6 +23,9 @@ import {
   CouponDto,
   CouponType,
   CourseLevel,
+  EnrollmentSource,
+  EnrollmentStatus,
+  GrantEnrollmentRequest,
   MediaCategory,
   MediaStatus,
   MediaType,
@@ -129,9 +134,52 @@ export interface AdminSiteSettingsDto extends SiteSettings {
   version: number;
 }
 
+export interface AdminUserStatsDto {
+  enrolledCoursesCount: number;
+  totalEnrollmentsCount: number;
+  ordersCount: number;
+  paidOrdersCount: number;
+  totalSpentToman: number;
+  bookmarksCount: number;
+  notesCount: number;
+  completedLessonsCount: number;
+}
+
+export interface AdminUserEnrollmentItemDto {
+  id: string;
+  courseId: string;
+  courseTitle: string;
+  courseSlug: string;
+  courseStatus: PublicationStatus;
+  status: EnrollmentStatus;
+  source: EnrollmentSource;
+  orderId: string | null;
+  paidAmount: number | null;
+  enrolledAt: string | null;
+  expiresAt: string | null;
+  revokedAt: string | null;
+  completedCount: number;
+  totalLessonsCount: number;
+  progressPercent: number;
+  lastAccessedAt: string | null;
+}
+
+export interface AdminUserRecentOrderDto {
+  id: string;
+  orderNumber: string;
+  status: OrderStatus;
+  finalAmount: number;
+  itemsCount: number;
+  paidAt: string | null;
+  createdAt: string;
+}
+
 export interface AdminUserDetailDto {
   user: AdminUserDto;
   activeSessionsCount: number;
+  stats: AdminUserStatsDto;
+  enrollments: AdminUserEnrollmentItemDto[];
+  recentOrders: AdminUserRecentOrderDto[];
 }
 
 export interface AdminMediaUploadResponse {
@@ -176,6 +224,7 @@ export type {
   AdminCourseDto,
   AdminCreateCouponDto,
   AdminDashboardSummaryDto,
+  AdminDeleteUserDto,
   AdminLessonDto,
   AdminMediaDto,
   AdminMediaFolderStat,
@@ -185,6 +234,7 @@ export type {
   AdminUpdateCouponDto,
   AdminUpdateMediaLimitsDto,
   AdminUpdateOrderStatusRequest,
+  AdminUpdateUserProfileDto,
   AdminUserDto,
   AdminUserSessionDto,
   AuditAction,
@@ -193,6 +243,9 @@ export type {
   CouponDto,
   CouponType,
   CourseLevel,
+  EnrollmentSource,
+  EnrollmentStatus,
+  GrantEnrollmentRequest,
   MediaCategory,
   MediaStatus,
   MediaType,

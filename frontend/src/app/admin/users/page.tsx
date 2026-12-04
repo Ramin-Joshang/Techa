@@ -2,17 +2,25 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Eye, Search, Shield, Users } from 'lucide-react';
+import { Eye, Search, Shield, Trash2, Users } from 'lucide-react';
 import { ACCOUNT_STATUSES, USER_ROLES } from '@techa/shared';
 import AdminGuard from '../../../components/admin/auth/AdminGuard';
-import { AdminInput, AdminSelect } from '../../../components/admin/ui/AdminFormFields';
+import {
+  AdminField,
+  AdminInput,
+  AdminSelect,
+  AdminTextarea,
+} from '../../../components/admin/ui/AdminFormFields';
 import {
   AccountStatusLabel,
+  AdminConfirmModal,
   AdminEmptyState,
   AdminErrorState,
   AdminPageHeader,
   AdminPagination,
 } from '../../../components/admin/ui/AdminPrimitives';
+import { useAdminToast } from '../../../components/admin/ui/ToastProvider';
+import { useAdminAuth } from '../../../context/AdminAuthContext';
 import { adminClient } from '../../../lib/admin/admin-client';
 import {
   ACCOUNT_STATUS_LABELS,
@@ -22,6 +30,10 @@ import {
 import { AdminUserDto, PaginationMeta } from '../../../lib/admin/admin-types';
 
 function UsersListContent() {
+  const { user: currentAdmin, hasRole } = useAdminAuth();
+  const toast = useAdminToast();
+  const isSuperAdmin = hasRole('super_admin');
+
   const [users, setUsers] = useState<AdminUserDto[]>([]);
   const [pagination, setPagination] = useState<PaginationMeta>({
     page: 1,
@@ -40,6 +52,11 @@ function UsersListContent() {
   const [sort, setSort] = useState('createdAt');
   const [order, setOrder] = useState<'asc' | 'desc'>('desc');
   const [page, setPage] = useState(1);
+
+  // Quick delete modal for super_admin
+  const [deleteTarget, setDeleteTarget] = useState<AdminUserDto | null>(null);
+  const [deleteReason, setDeleteReason] = useState('');
+  const [deleting, setDeleting] = useState(false);
 
   const fetchUsers = useCallback(async () => {
     setLoading(true);
@@ -67,11 +84,36 @@ function UsersListContent() {
     void fetchUsers();
   }, [fetchUsers]);
 
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    if (deleteReason.trim().length < 3) {
+      toast.error('دلیل حذف الزامی است', 'لطفاً حداقل ۳ کاراکتر دلیل برای ثبت در گزارش ممیزی وارد کنید.');
+      return;
+    }
+
+    setDeleting(true);
+    try {
+      await adminClient.deleteUser(deleteTarget.id, { reason: deleteReason.trim() });
+      toast.success('حساب کاربری با موفقیت حذف شد');
+      setDeleteTarget(null);
+      setDeleteReason('');
+      await fetchUsers();
+    } catch (err) {
+      toast.error('حذف کاربر ناموفق بود', err instanceof Error ? err.message : undefined);
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <AdminPageHeader
         title="مدیریت کاربران و دسترسی‌ها"
-        description="مشاهده حساب‌های کاربری، مدیریت نقش‌های RBAC، تغییر وضعیت و لغو نشست‌های فعال"
+        description={
+          isSuperAdmin
+            ? 'مشاهده جزئیات کامل، ویرایش مشخصات، مدیریت دوره‌ها و ثبت‌نام‌ها، نقش‌های RBAC، نشست‌ها و حذف کاربران'
+            : 'مشاهده حساب‌های کاربری، مدیریت نقش‌های RBAC، تغییر وضعیت و لغو نشست‌های فعال'
+        }
         breadcrumbs={[{ label: 'داشبورد', href: '/admin' }, { label: 'کاربران' }]}
       />
 
@@ -84,7 +126,7 @@ function UsersListContent() {
               setQ(e.target.value);
               setPage(1);
             }}
-            placeholder="جستجو با نام، نام خانوادگی یا شماره ماسک‌شده..."
+            placeholder="جستجو با نام، نام خانوادگی یا شماره موبایل..."
             className="pl-9"
           />
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -156,17 +198,21 @@ function UsersListContent() {
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200 text-slate-600">
                   <th className="px-4 py-3 font-semibold">کاربر</th>
-                  <th className="px-4 py-3 font-semibold">شماره تماس (ماسک‌شده)</th>
+                  <th className="px-4 py-3 font-semibold">
+                    {isSuperAdmin ? 'شماره تماس' : 'شماره تماس (ماسک‌شده)'}
+                  </th>
                   <th className="px-4 py-3 font-semibold">نقش‌ها</th>
                   <th className="px-4 py-3 font-semibold">وضعیت حساب</th>
                   <th className="px-4 py-3 font-semibold">آخرین ورود</th>
                   <th className="px-4 py-3 font-semibold">ثبت‌نام</th>
-                  <th className="px-4 py-3 font-semibold">مدیریت</th>
+                  <th className="px-4 py-3 font-semibold">عملیات</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {users.map((u) => {
                   const fullName = [u.firstName, u.lastName].filter(Boolean).join(' ').trim();
+                  const isSelf = currentAdmin?.id === u.id;
+                  const displayPhone = isSuperAdmin && u.phoneE164 ? u.phoneE164 : u.maskedPhone;
                   return (
                     <tr key={u.id} className="hover:bg-slate-50/70 transition-colors">
                       <td className="px-4 py-3.5">
@@ -182,7 +228,7 @@ function UsersListContent() {
                       </td>
                       <td className="px-4 py-3.5 whitespace-nowrap">
                         <span dir="ltr" className="font-mono text-slate-800">
-                          {u.maskedPhone}
+                          {displayPhone}
                         </span>
                       </td>
                       <td className="px-4 py-3.5">
@@ -208,13 +254,29 @@ function UsersListContent() {
                         {formatPersianDateTime(u.createdAt)}
                       </td>
                       <td className="px-4 py-3.5 whitespace-nowrap">
-                        <Link
-                          href={`/admin/users/${u.id}`}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium"
-                        >
-                          <Eye className="w-3.5 h-3.5" />
-                          <span>جزئیات</span>
-                        </Link>
+                        <div className="flex items-center gap-1.5">
+                          <Link
+                            href={`/admin/users/${u.id}`}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-slate-200 bg-white hover:bg-slate-50 hover:border-emerald-300 text-slate-700 font-medium transition-colors"
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                            <span>مدیریت کامل</span>
+                          </Link>
+
+                          {isSuperAdmin && !isSelf && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setDeleteTarget(u);
+                                setDeleteReason('');
+                              }}
+                              title="حذف کاربر"
+                              className="p-1.5 rounded-md border border-slate-200 bg-white text-slate-500 hover:text-red-700 hover:bg-red-50 hover:border-red-200 transition-colors"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   );
@@ -227,6 +289,37 @@ function UsersListContent() {
           </div>
         </div>
       )}
+
+      <AdminConfirmModal
+        open={Boolean(deleteTarget)}
+        onClose={() => {
+          setDeleteTarget(null);
+          setDeleteReason('');
+        }}
+        onConfirm={handleConfirmDelete}
+        isLoading={deleting}
+        variant="danger"
+        title="حذف کامل حساب کاربری"
+        confirmLabel="تأیید و حذف کاربر"
+        message={
+          deleteTarget
+            ? `آیا مطمئن هستید که می‌خواهید حساب کاربری «${
+                [deleteTarget.firstName, deleteTarget.lastName].filter(Boolean).join(' ').trim() ||
+                deleteTarget.phoneE164 ||
+                deleteTarget.maskedPhone
+              }» را به‌طور کامل حذف کنید؟ تمامی نشست‌ها، ثبت‌نام دوره‌ها، نشانک‌ها و یادداشت‌های کاربر پاک می‌شوند (سوابق مالی سفارش‌ها جهت ممیزی حفظ می‌گردد).`
+            : ''
+        }
+      >
+        <AdminField label="دلیل حذف کاربر (الزامی - ثبت در گزارش ممیزی)" required>
+          <AdminTextarea
+            rows={2}
+            value={deleteReason}
+            onChange={(e) => setDeleteReason(e.target.value)}
+            placeholder="مثال: درخواست کاربر برای حذف حساب یا حساب آزمایشی..."
+          />
+        </AdminField>
+      </AdminConfirmModal>
     </div>
   );
 }

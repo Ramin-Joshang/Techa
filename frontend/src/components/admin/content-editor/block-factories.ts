@@ -225,8 +225,38 @@ const CODE_LANG_FALLBACKS: Record<string, string> = {
   tsql: 'sql',
 };
 
+const BLOCK_ID_PATTERN = /^blk_[a-zA-Z0-9_-]{8,32}$/;
+
 export function cleanBlockBeforeSubmit(block: ContentBlock): ContentBlock {
   const copy = JSON.parse(JSON.stringify(block)) as any;
+  delete copy._id;
+  delete copy.__v;
+  copy.version = 1;
+
+  if (copy.type === 'divider') {
+    copy.data = {};
+    return copy as ContentBlock;
+  }
+
+  if (copy.type === 'table' && copy.data) {
+    const rawHeaders = Array.isArray(copy.data.headers) ? copy.data.headers : [];
+    const headers = rawHeaders
+      .map((h: unknown) => (typeof h === 'string' && h.trim().length > 0 ? h.trim() : 'ستون'))
+      .slice(0, 12);
+    copy.data.headers = headers.length > 0 ? headers : ['ستون ۱', 'ستون ۲'];
+    const colCount = copy.data.headers.length;
+    const rawRows = Array.isArray(copy.data.rows) ? copy.data.rows : [];
+    copy.data.rows = rawRows.slice(0, 100).map((row: unknown) => {
+      const cells = Array.isArray(row)
+        ? row.map((cell) => (typeof cell === 'string' ? cell : String(cell ?? '')))
+        : [];
+      if (cells.length === colCount) return cells;
+      if (cells.length > colCount) return cells.slice(0, colCount);
+      return [...cells, ...Array.from({ length: colCount - cells.length }, () => '')];
+    });
+    if (!copy.data.caption?.trim()) delete copy.data.caption;
+  }
+
   if (copy.type === 'codeBlock' && copy.data) {
     if (!copy.data.title?.trim()) delete copy.data.title;
     const rawLang = typeof copy.data.language === 'string' ? copy.data.language.trim().toLowerCase() : 'typescript';
@@ -272,6 +302,7 @@ export function cleanBlockBeforeSubmit(block: ContentBlock): ContentBlock {
       .filter((sp: any) => sp && typeof sp.text === 'string' && sp.text.length > 0)
       .map((sp: any) => {
         const next = { ...sp };
+        delete next._id;
         const rawUrl = typeof next.link?.url === 'string' ? next.link.url.trim() : '';
         if (!rawUrl) {
           delete next.link;
@@ -287,6 +318,28 @@ export function cleanBlockBeforeSubmit(block: ContentBlock): ContentBlock {
       });
   }
   return copy as ContentBlock;
+}
+
+/**
+ * Sanitizes an array of blocks loaded from the server for editing:
+ * cleans each block AND repairs any legacy invalid or duplicate block IDs
+ * so reordering, editing, and saving never fail due to legacy seed IDs.
+ */
+export function sanitizeBlocksArrayForEditor(blocks: ContentBlock[]): ContentBlock[] {
+  const seenIds = new Set<string>();
+  return (blocks || []).map((raw) => {
+    const cleaned = cleanBlockBeforeSubmit(raw);
+    const id = typeof cleaned.id === 'string' ? cleaned.id.trim() : '';
+    if (!BLOCK_ID_PATTERN.test(id) || seenIds.has(id)) {
+      let nextId = generateBlockId();
+      while (seenIds.has(nextId)) {
+        nextId = generateBlockId();
+      }
+      cleaned.id = nextId;
+    }
+    seenIds.add(cleaned.id);
+    return cleaned;
+  });
 }
 
 export interface BlocksValidationResult {

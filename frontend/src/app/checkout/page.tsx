@@ -20,6 +20,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { useToast } from '../../components/ui/ToastProvider';
+import SepGatewayBadge from '../../components/commerce/SepGatewayBadge';
 import {
   commerceClient,
   formatToman,
@@ -378,25 +379,7 @@ export default function CheckoutPage() {
                   </div>
                 </div>
               ) : (
-                <div className="rounded-xl border-2 border-[#042A1B] bg-emerald-50/30 p-4 flex items-start gap-3.5">
-                  <span className="mt-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#042A1B] text-[#7AE36A] shrink-0">
-                    <CheckCircle2 className="h-3.5 w-3.5" />
-                  </span>
-                  <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="text-sm font-extrabold text-slate-950">
-                        درگاه پرداخت اینترنتی سامان (SEP)
-                      </p>
-                      <span className="text-[11px] font-bold text-emerald-800">
-                        · کلیه کارت‌های عضو شتاب
-                      </span>
-                    </div>
-                    <p className="text-xs text-slate-600 leading-6">
-                      پرداخت از طریق شبکه رسمی شاپرک و درگاه پرداخت الکترونیک سامان انجام شده و
-                      تأیید تراکنش به‌صورت سروربه‌سرور بررسی می‌شود.
-                    </p>
-                  </div>
-                </div>
+                <SepGatewayBadge variant="card" selected />
               )}
             </section>
           </div>

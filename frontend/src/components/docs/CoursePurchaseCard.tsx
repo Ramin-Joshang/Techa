@@ -41,13 +41,14 @@ export default function CoursePurchaseCard({
   const router = useRouter();
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   const { cart, isInCart, addCourse, refreshCart, pendingCourseId } = useCart();
-  const { progress, isLoading: progressLoading, refreshProgress } = useCourseProgress();
+  const { progress, isLoading: progressLoading, hasResolved, refreshProgress } = useCourseProgress();
   const toast = useToast();
 
   const [submitting, setSubmitting] = useState(false);
 
   const pricing = computeCoursePricing({ price, discountPrice, isFree });
   const isEnrolled = Boolean(progress);
+  const isCheckingStatus = !hasResolved && (authLoading || progressLoading);
   const inCart = isInCart(courseId);
   const isBusy = submitting || pendingCourseId === courseId;
 
@@ -107,40 +108,49 @@ export default function CoursePurchaseCard({
     <div className="rounded-2xl bg-white text-slate-900 border border-white/15 shadow-lg p-5 space-y-4">
       {/* Pricing Header */}
       <div className="flex items-start justify-between gap-3">
-        <div>
-          <span className="block text-[11px] font-semibold text-slate-500">
-            {isEnrolled ? 'وضعیت دسترسی' : 'شهریه دوره'}
-          </span>
-
-          {isEnrolled ? (
-            <div className="mt-1 inline-flex items-center gap-1.5 text-sm font-extrabold text-emerald-700">
-              <CheckCircle2 className="h-4 w-4 shrink-0" />
-              <span>شما دانشجوی این دوره هستید</span>
-            </div>
-          ) : pricing.isFree ? (
-            <div className="mt-1 flex items-center gap-1.5">
-              <span className="text-xl font-black text-emerald-700">رایگان</span>
+        <div className="flex-1 min-w-0">
+          {isCheckingStatus ? (
+            <div className="space-y-2 py-0.5">
+              <div className="h-3 w-20 rounded bg-slate-200/80 animate-pulse" />
+              <div className="h-6 w-40 rounded-lg bg-slate-200 animate-pulse" />
             </div>
           ) : (
-            <div className="mt-1 space-y-0.5 tabular-nums">
-              <div className="text-xl font-black text-slate-950">
-                {formatToman(pricing.effectivePrice)}
-              </div>
-              {pricing.discountPrice !== null && pricing.discountPercent > 0 && (
-                <div className="flex items-center gap-2 text-xs">
-                  <span className="text-slate-400 line-through font-medium">
-                    {formatToman(pricing.price)}
-                  </span>
-                  <span className="font-extrabold text-rose-600">
-                    {formatPersianCount(pricing.discountPercent)}٪ تخفیف
-                  </span>
+            <>
+              <span className="block text-[11px] font-semibold text-slate-500">
+                {isEnrolled ? 'وضعیت دسترسی' : 'شهریه دوره'}
+              </span>
+
+              {isEnrolled ? (
+                <div className="mt-1 inline-flex items-center gap-1.5 text-sm font-extrabold text-emerald-700">
+                  <CheckCircle2 className="h-4 w-4 shrink-0" />
+                  <span>شما دانشجوی این دوره هستید</span>
+                </div>
+              ) : pricing.isFree ? (
+                <div className="mt-1 flex items-center gap-1.5">
+                  <span className="text-xl font-black text-emerald-700">رایگان</span>
+                </div>
+              ) : (
+                <div className="mt-1 space-y-0.5 tabular-nums">
+                  <div className="text-xl font-black text-slate-950">
+                    {formatToman(pricing.effectivePrice)}
+                  </div>
+                  {pricing.discountPrice !== null && pricing.discountPercent > 0 && (
+                    <div className="flex items-center gap-2 text-xs">
+                      <span className="text-slate-400 line-through font-medium">
+                        {formatToman(pricing.price)}
+                      </span>
+                      <span className="font-extrabold text-rose-600">
+                        {formatPersianCount(pricing.discountPercent)}٪ تخفیف
+                      </span>
+                    </div>
+                  )}
                 </div>
               )}
-            </div>
+            </>
           )}
         </div>
 
-        {!isEnrolled && !pricing.isFree && pricing.discountPercent > 0 && (
+        {!isCheckingStatus && !isEnrolled && !pricing.isFree && pricing.discountPercent > 0 && (
           <span className="shrink-0 rounded-lg bg-rose-50 border border-rose-200 px-2 py-1 text-[11px] font-extrabold text-rose-700 tabular-nums">
             {formatPersianCount(pricing.discountPercent)}٪−
           </span>
@@ -148,7 +158,7 @@ export default function CoursePurchaseCard({
       </div>
 
       {/* Action Button */}
-      {authLoading || progressLoading ? (
+      {isCheckingStatus ? (
         <div className="h-11 w-full rounded-xl bg-slate-100 animate-pulse" />
       ) : isEnrolled ? (
         <Link

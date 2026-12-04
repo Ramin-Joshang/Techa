@@ -11,6 +11,7 @@ import {
 import {
   getPublishedLessonDetail,
   getCourseOutline,
+  getServerLessonUserState,
   isNotFoundError,
 } from '../../../../lib/server';
 import ContentBlocksRenderer from '../../../../components/docs/content/ContentBlocksRenderer';
@@ -80,6 +81,9 @@ export default async function LessonPage({ params }: LessonPageProps) {
     }
     throw err;
   }
+
+  const { resolved: userStateResolved, userState: initialUserState } =
+    await getServerLessonUserState(lesson.id);
 
   // Sequential lesson navigation & current chapter info
   const flatLessons: Array<{ title: string; slug: string; chapterTitle: string }> = [];
@@ -163,6 +167,8 @@ export default async function LessonPage({ params }: LessonPageProps) {
         courseTitle={outline?.course?.title}
         lessonId={lesson.id}
         lessonTitle={lesson.title}
+        initialUserState={initialUserState}
+        serverResolved={userStateResolved}
         headings={headings}
       >
         <script

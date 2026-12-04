@@ -78,6 +78,17 @@ export function normalizeCourseIcon(icon: CourseIcon | any): CourseIcon {
   };
 }
 
+const BLOCK_ID_PATTERN = /^blk_[a-zA-Z0-9_-]{8,32}$/;
+
+function makeSafeBlockId(index: number, used: Set<string>): string {
+  let candidate = `blk_${Date.now().toString(36)}_${index}_${Math.random().toString(36).slice(2, 8)}`.slice(0, 32);
+  while (used.has(candidate) || !BLOCK_ID_PATTERN.test(candidate)) {
+    candidate = `blk_${Math.random().toString(36).slice(2, 10)}${Math.random().toString(36).slice(2, 8)}`.slice(0, 28);
+  }
+  used.add(candidate);
+  return candidate;
+}
+
 /**
  * Sanitizes Mongoose subdocument artifacts and legacy schema drift inside content blocks
  * so every serialized block satisfies ContentBlockSchema strictly.
@@ -86,15 +97,73 @@ export function normalizeContentBlocks(blocks: ContentBlock[] | any[] = []): Con
   if (!Array.isArray(blocks)) return [];
 
   const normalized: ContentBlock[] = [];
+  const usedIds = new Set<string>();
 
-  for (const block of blocks) {
-    if (!block || typeof block !== 'object') continue;
+  for (let idx = 0; idx < blocks.length; idx++) {
+    const rawBlock = blocks[idx];
+    if (!rawBlock || typeof rawBlock !== 'object') continue;
+
+    const { _id: _mongoId, __v: _mongoV, ...blockWithoutMongo } = rawBlock;
+    const rawId = typeof blockWithoutMongo.id === 'string' ? blockWithoutMongo.id.trim() : '';
+    const safeId =
+      BLOCK_ID_PATTERN.test(rawId) && !usedIds.has(rawId)
+        ? (usedIds.add(rawId), rawId)
+        : makeSafeBlockId(idx, usedIds);
+
+    const block: any = {
+      ...blockWithoutMongo,
+      id: safeId,
+      version: 1,
+    };
+
+    if (block.type === 'divider') {
+      normalized.push({
+        id: safeId,
+        version: 1,
+        type: 'divider',
+        data: {},
+      } as ContentBlock);
+      continue;
+    }
+
+    if (block.type === 'table' && block.data) {
+      const headers = Array.isArray(block.data.headers)
+        ? block.data.headers.map((h: unknown) =>
+            typeof h === 'string' && h.trim().length > 0 ? h.trim() : 'ستون'
+          )
+        : ['ستون ۱', 'ستون ۲'];
+      const safeHeaders = headers.length > 0 ? headers.slice(0, 12) : ['ستون ۱'];
+      const colCount = safeHeaders.length;
+      const rawRows = Array.isArray(block.data.rows) ? block.data.rows : [];
+      const safeRows = rawRows.slice(0, 100).map((row: unknown) => {
+        const arr = Array.isArray(row)
+          ? row.map((cell) => (typeof cell === 'string' ? cell : String(cell ?? '')))
+          : [];
+        if (arr.length === colCount) return arr;
+        if (arr.length > colCount) return arr.slice(0, colCount);
+        return [...arr, ...Array.from({ length: colCount - arr.length }, () => '')];
+      });
+      const caption =
+        typeof block.data.caption === 'string' && block.data.caption.trim()
+          ? block.data.caption.trim()
+          : undefined;
+
+      normalized.push({
+        ...block,
+        data: {
+          headers: safeHeaders,
+          rows: safeRows,
+          ...(caption ? { caption } : {}),
+        },
+      });
+      continue;
+    }
 
     if (block.type === 'richText' && Array.isArray(block.data?.spans)) {
       const normalizedSpans = block.data.spans
         .filter((span: any) => span && typeof span === 'object' && typeof span.text === 'string' && span.text.length > 0)
         .map((span: any) => {
-          const { link: _rawLink, ...rest } = span;
+          const { _id: _spanId, link: _rawLink, ...rest } = span;
           const safeUrl = sanitizeRichTextLinkUrl(span.link?.url);
           if (!safeUrl) {
             return rest;

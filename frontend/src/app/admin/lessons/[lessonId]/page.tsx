@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
@@ -23,6 +23,7 @@ import AdminGuard, { AdminGuardLoadingSkeleton } from '../../../../components/ad
 import ContentBlocksEditor from '../../../../components/admin/content-editor/ContentBlocksEditor';
 import {
   cleanBlockBeforeSubmit,
+  sanitizeBlocksArrayForEditor,
   validateBlocksWithSharedSchema,
 } from '../../../../components/admin/content-editor/block-factories';
 import { SeoFieldsSection } from '../../../../components/admin/shared/SeoFieldsSection';
@@ -111,10 +112,13 @@ function LessonEditorContent() {
   const [readingTimeMinutes, setReadingTimeMinutes] = useState(1);
   const [contentBlocks, setContentBlocks] = useState<ContentBlock[]>([]);
   const [seo, setSeo] = useState<SeoMetadata>({ metaTitle: '', metaDescription: '' });
+  const [seoDirty, setSeoDirty] = useState(false);
   const [changeSummary, setChangeSummary] = useState('');
   const [isDirty, setIsDirty] = useState(false);
 
   const [saving, setSaving] = useState(false);
+  const savingRef = useRef(false);
+  const editSeqRef = useRef(0);
   const [autoSaveEnabled, setAutoSaveEnabled] = useState(true);
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
 
@@ -137,19 +141,25 @@ function LessonEditorContent() {
 
   useUnsavedChangesWarning(isDirty);
 
+  const markEdited = useCallback(() => {
+    editSeqRef.current += 1;
+    setIsDirty(true);
+  }, []);
+
   const applyLessonToState = useCallback((doc: AdminLessonDto) => {
     setLesson(doc);
     setTitle(doc.title);
     setSlug(doc.slug);
     setOrder(doc.order ?? 0);
     setReadingTimeMinutes(doc.readingTimeMinutes ?? 1);
-    setContentBlocks((doc.contentBlocks || []).map(cleanBlockBeforeSubmit));
+    setContentBlocks(sanitizeBlocksArrayForEditor(doc.contentBlocks || []));
     setSeo({
       metaTitle: doc.seo?.metaTitle || '',
       metaDescription: doc.seo?.metaDescription || '',
       canonicalUrlOverride: doc.seo?.canonicalUrlOverride,
       ogImageStorageKey: doc.seo?.ogImageStorageKey,
     });
+    setSeoDirty(false);
     setChangeSummary('');
     setIsDirty(false);
     setLastSavedAt(doc.updatedAt);
@@ -175,7 +185,7 @@ function LessonEditorContent() {
 
   const executeSave = useCallback(
     async (isAutoSave = false) => {
-      if (!lesson || saving || conflictState.open) return;
+      if (!lesson || savingRef.current || conflictState.open) return;
 
       const cleanedBlocks = contentBlocks.map(cleanBlockBeforeSubmit);
       const blockValidation = validateBlocksWithSharedSchema(cleanedBlocks);
@@ -191,39 +201,51 @@ function LessonEditorContent() {
         return;
       }
 
-      const dtoPayload = {
+      const dtoPayload: Record<string, unknown> = {
         title: title.trim(),
         slug: slug.trim(),
         order: Math.max(0, Math.trunc(order)),
         readingTimeMinutes: Math.max(1, Math.min(600, Math.trunc(readingTimeMinutes))),
         contentSchemaVersion: 1 as const,
         contentBlocks: cleanedBlocks,
-        seo: {
-          metaTitle: seo.metaTitle.trim(),
-          metaDescription: seo.metaDescription.trim(),
-          canonicalUrlOverride: seo.canonicalUrlOverride?.trim() || undefined,
-          ogImageStorageKey: seo.ogImageStorageKey?.trim() || undefined,
-        },
         expectedVersion: lesson.version,
         changeSummary: isAutoSave
           ? 'ذخیره خودکار پیش‌نویس'
           : changeSummary.trim() || undefined,
       };
 
+      if (seoDirty) {
+        dtoPayload.seo = {
+          metaTitle: seo.metaTitle.trim(),
+          metaDescription: seo.metaDescription.trim(),
+          canonicalUrlOverride: seo.canonicalUrlOverride?.trim() || undefined,
+          ogImageStorageKey: seo.ogImageStorageKey?.trim() || undefined,
+        };
+      }
+
       const parsed = AdminUpdateLessonDtoSchema.safeParse(dtoPayload);
       if (!parsed.success) {
         if (!isAutoSave) {
-          toast.error('خطا در مشخصات درس', parsed.error.issues[0]?.message);
+          const firstIssue = parsed.error.issues[0];
+          if (firstIssue?.path[0] === 'seo') {
+            setActiveTab('metadata');
+          }
+          toast.error('خطا در مشخصات درس', firstIssue?.message);
         }
         return;
       }
 
+      const seqAtSaveStart = editSeqRef.current;
+      savingRef.current = true;
       setSaving(true);
       try {
         const updated = await adminClient.updateLesson(lesson.id, parsed.data);
         setLesson(updated);
         setLastSavedAt(updated.updatedAt);
-        setIsDirty(false);
+        if (editSeqRef.current === seqAtSaveStart) {
+          setIsDirty(false);
+          setSeoDirty(false);
+        }
         if (!isAutoSave) {
           setChangeSummary('');
           toast.success('درس با موفقیت ذخیره شد');
@@ -240,12 +262,12 @@ function LessonEditorContent() {
           toast.error('خطا در ذخیره درس', err instanceof Error ? err.message : undefined);
         }
       } finally {
+        savingRef.current = false;
         setSaving(false);
       }
     },
     [
       lesson,
-      saving,
       conflictState.open,
       contentBlocks,
       title,
@@ -253,6 +275,7 @@ function LessonEditorContent() {
       order,
       readingTimeMinutes,
       seo,
+      seoDirty,
       changeSummary,
       toast,
     ]
@@ -455,7 +478,7 @@ function LessonEditorContent() {
             disabled={!canUpdate}
             onChange={(next) => {
               setContentBlocks(next);
-              setIsDirty(true);
+              markEdited();
             }}
           />
 
@@ -498,7 +521,7 @@ function LessonEditorContent() {
                   disabled={!canUpdate}
                   onChange={(e) => {
                     setTitle(e.target.value);
-                    setIsDirty(true);
+                    markEdited();
                   }}
                 />
               </AdminField>
@@ -511,7 +534,7 @@ function LessonEditorContent() {
                   disabled={!canUpdate}
                   onChange={(e) => {
                     setSlug(e.target.value);
-                    setIsDirty(true);
+                    markEdited();
                   }}
                 />
               </AdminField>
@@ -524,7 +547,7 @@ function LessonEditorContent() {
                   disabled={!canUpdate}
                   onChange={(e) => {
                     setOrder(Math.max(0, Number(e.target.value) || 0));
-                    setIsDirty(true);
+                    markEdited();
                   }}
                 />
               </AdminField>
@@ -538,7 +561,7 @@ function LessonEditorContent() {
                   disabled={!canUpdate}
                   onChange={(e) => {
                     setReadingTimeMinutes(Math.max(1, Number(e.target.value) || 1));
-                    setIsDirty(true);
+                    markEdited();
                   }}
                 />
               </AdminField>
@@ -554,7 +577,8 @@ function LessonEditorContent() {
               disabled={!canUpdate}
               onChange={(nextSeo) => {
                 setSeo(nextSeo);
-                setIsDirty(true);
+                setSeoDirty(true);
+                markEdited();
               }}
             />
           </section>

@@ -240,19 +240,31 @@ export class AdminLessonsService {
         throw new BadRequestError('درس منتشرشده باید حداقل یک بلوک محتوا داشته باشد');
       }
       if (dto.seo) {
-        const seoCheck = PublishedSeoMetadataSchema.safeParse(dto.seo);
-        if (!seoCheck.success) {
-          throw new BadRequestError(
-            `تنظیمات SEO برای درس منتشرشده معتبر نیست: ${seoCheck.error.issues.map((i) => i.message).join(', ')}`
-          );
+        const existingSeo = existing.seo || { metaTitle: '', metaDescription: '' };
+        const seoChanged =
+          (dto.seo.metaTitle || '') !== (existingSeo.metaTitle || '') ||
+          (dto.seo.metaDescription || '') !== (existingSeo.metaDescription || '') ||
+          (dto.seo.canonicalUrlOverride || '') !== (existingSeo.canonicalUrlOverride || '') ||
+          (dto.seo.ogImageStorageKey || '') !== (existingSeo.ogImageStorageKey || '');
+
+        if (seoChanged) {
+          const seoCheck = PublishedSeoMetadataSchema.safeParse(dto.seo);
+          if (!seoCheck.success) {
+            throw new BadRequestError(
+              `تنظیمات SEO برای درس منتشرشده معتبر نیست: ${seoCheck.error.issues.map((i) => i.message).join(', ')}`
+            );
+          }
         }
       }
     }
 
+    const sanitizedBlocks =
+      dto.contentBlocks !== undefined
+        ? normalizeContentBlocks(dto.contentBlocks as ContentBlock[])
+        : undefined;
+
     const mediaKeys = [
-      ...(dto.contentBlocks
-        ? extractMediaKeysFromContentBlocks(dto.contentBlocks as ContentBlock[])
-        : []),
+      ...(sanitizedBlocks ? extractMediaKeysFromContentBlocks(sanitizedBlocks) : []),
       dto.seo?.ogImageStorageKey,
     ];
     await adminMediaService.assertMediaKeysExist(mediaKeys);
@@ -268,7 +280,6 @@ export class AdminLessonsService {
       'slug',
       'order',
       'readingTimeMinutes',
-      'contentBlocks',
       'seo',
     ] as const) {
       if (dto[field] !== undefined) {
@@ -276,12 +287,19 @@ export class AdminLessonsService {
         changedFields.push(field);
       }
     }
+    if (sanitizedBlocks !== undefined) {
+      updateSet.contentBlocks = sanitizedBlocks;
+      changedFields.push('contentBlocks');
+    }
     if (dto.chapterId && dto.chapterId !== existing.chapterId.toString()) {
       changedFields.push('chapterId');
     }
 
     const oldSlug = existing.slug;
 
+    // Note: dto has already been strictly validated by AdminUpdateLessonDtoSchema (Zod).
+    // Mongoose query-level runValidators breaks embedded discriminators in DocumentArrays
+    // when contentBlocks are reordered across different block types (and breaks table rows validator).
     const updated = await withOptionalTransaction(async (session) => {
       const doc = await LessonModel.findOneAndUpdate(
         {
@@ -292,7 +310,7 @@ export class AdminLessonsService {
           $set: updateSet,
           $inc: { version: 1 },
         },
-        { returnDocument: 'after', runValidators: true, session }
+        { returnDocument: 'after', runValidators: false, session }
       );
       if (!doc) {
         throw new ConflictError('درس همزمان توسط کاربر دیگری ویرایش شده است');

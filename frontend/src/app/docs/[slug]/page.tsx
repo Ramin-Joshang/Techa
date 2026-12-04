@@ -15,6 +15,7 @@ import {
 import {
   getPublishedCourseDetail,
   getCourseOutline,
+  getServerCourseProgress,
   isNotFoundError,
 } from '../../../lib/server';
 import { formatPersianCount, formatReadingDuration } from '../../../lib/format-duration';
@@ -81,6 +82,9 @@ export default async function CourseOverviewPage({ params }: CourseOverviewPageP
     }
     throw err;
   }
+
+  const { resolved: progressResolved, progress: initialCourseProgress } =
+    await getServerCourseProgress(course.id);
 
   const levelLabel = LEVEL_MAP[course.level] || course.level;
   const readingDurationText = formatReadingDuration(course.stats?.estimatedReadingTimeMinutes);
@@ -156,7 +160,11 @@ export default async function CourseOverviewPage({ params }: CourseOverviewPageP
       </nav>
 
       {/* Course Hero Card */}
-      <CourseProgressProvider courseId={course.id}>
+      <CourseProgressProvider
+        courseId={course.id}
+        initialProgress={initialCourseProgress}
+        serverResolved={progressResolved}
+      >
       <section className="rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-xs">
         <div className="bg-[#042A1B] text-white p-6 sm:p-8 lg:p-10 border-b border-[#7AE36A]/20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">

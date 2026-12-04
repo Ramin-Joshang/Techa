@@ -12,16 +12,34 @@ import { formatPersianCount } from '../../lib/format-duration';
  * Shown at the top of the /docs catalog ONLY when the user is authenticated
  * AND has at least one active enrolled course. Never renders for guests or non-enrolled users.
  */
-export default function ContinueLearningBanner() {
+interface ContinueLearningBannerProps {
+  initialItem?: ContinueLearningItemDto | null;
+  serverResolved?: boolean;
+}
+
+export default function ContinueLearningBanner({
+  initialItem = null,
+  serverResolved = false,
+}: ContinueLearningBannerProps) {
   const { isAuthenticated, isLoading } = useAuth();
-  const [item, setItem] = useState<ContinueLearningItemDto | null>(null);
+  const [item, setItem] = useState<ContinueLearningItemDto | null>(
+    serverResolved ? initialItem : null
+  );
+
+  useEffect(() => {
+    if (serverResolved) {
+      setItem(initialItem);
+    }
+  }, [initialItem, serverResolved]);
 
   useEffect(() => {
     let cancelled = false;
-    if (isLoading || !isAuthenticated) {
+    if (isLoading) return;
+    if (!isAuthenticated) {
       setItem(null);
       return;
     }
+    if (serverResolved) return;
 
     learningClient
       .getContinueLearning(1)
@@ -35,7 +53,7 @@ export default function ContinueLearningBanner() {
     return () => {
       cancelled = true;
     };
-  }, [isAuthenticated, isLoading]);
+  }, [isAuthenticated, isLoading, serverResolved]);
 
   if (!item) return null;
 

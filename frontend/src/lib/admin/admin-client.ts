@@ -4,6 +4,7 @@ import {
   AdminCreateCourseDto,
   AdminCreateLessonDto,
   AdminCreateSitePageDto,
+  AdminDeleteUserDto,
   AdminReorderChaptersDto,
   AdminReorderLessonsDto,
   AdminRestoreRevisionDto,
@@ -17,10 +18,12 @@ import {
   AdminUpdateOrderStatusRequest,
   AdminUpdateSitePageDto,
   AdminUpdateSiteSettingsDto,
+  AdminUpdateUserProfileDto,
   AdminUpdateUserRolesDto,
   AdminUpdateUserStatusDto,
   AuthUser,
   CouponDto,
+  GrantEnrollmentRequest,
   LoginRequest,
   MediaCategory,
   MediaVisibility,
@@ -803,10 +806,23 @@ export const adminClient = {
     const res = await requestData<
       AdminUserDetailDto | (AdminUserDto & { activeSessionsCount?: number })
     >(`/api/v1/admin/users/${userId}`);
+    const emptyStats = {
+      enrolledCoursesCount: 0,
+      totalEnrollmentsCount: 0,
+      ordersCount: 0,
+      paidOrdersCount: 0,
+      totalSpentToman: 0,
+      bookmarksCount: 0,
+      notesCount: 0,
+      completedLessonsCount: 0,
+    };
     if (res && 'user' in res && res.user) {
       return {
         user: res.user,
         activeSessionsCount: res.activeSessionsCount ?? 0,
+        stats: res.stats ?? emptyStats,
+        enrollments: Array.isArray(res.enrollments) ? res.enrollments : [],
+        recentOrders: Array.isArray(res.recentOrders) ? res.recentOrders : [],
       };
     }
     const { activeSessionsCount = 0, ...userFields } = res as AdminUserDto & {
@@ -815,8 +831,23 @@ export const adminClient = {
     return {
       user: userFields as AdminUserDto,
       activeSessionsCount,
+      stats: emptyStats,
+      enrollments: [],
+      recentOrders: [],
     };
   },
+
+  updateUserProfile: (userId: string, dto: AdminUpdateUserProfileDto) =>
+    requestData<AdminUserDto>(`/api/v1/admin/users/${userId}`, {
+      method: 'PATCH',
+      body: JSON.stringify(dto),
+    }),
+
+  deleteUser: (userId: string, dto: AdminDeleteUserDto) =>
+    requestData<{ deleted: boolean; userId: string }>(`/api/v1/admin/users/${userId}`, {
+      method: 'DELETE',
+      body: JSON.stringify(dto),
+    }),
 
   updateUserStatus: (userId: string, dto: AdminUpdateUserStatusDto) =>
     requestData<AdminUserDto>(`/api/v1/admin/users/${userId}/status`, {
@@ -833,10 +864,30 @@ export const adminClient = {
   getUserSessions: (userId: string) =>
     requestData<AdminUserSessionDto[]>(`/api/v1/admin/users/${userId}/sessions`),
 
+  revokeSingleUserSession: (userId: string, sessionId: string, reason = 'admin_single_session_revocation') =>
+    requestData<{ revoked: boolean }>(`/api/v1/admin/users/${userId}/sessions/${sessionId}`, {
+      method: 'DELETE',
+      body: JSON.stringify({ reason }),
+    }),
+
   revokeUserSessions: (userId: string, reason: string) =>
     requestData<{ revokedCount: number }>(`/api/v1/admin/users/${userId}/revoke-sessions`, {
       method: 'POST',
       body: JSON.stringify({ reason }),
+    }),
+
+  grantUserEnrollment: (userId: string, dto: Partial<GrantEnrollmentRequest> & { courseId: string }) =>
+    requestData<unknown>(`/api/v1/admin/users/${userId}/enrollments`, {
+      method: 'POST',
+      body: JSON.stringify({
+        source: 'admin_grant',
+        ...dto,
+      }),
+    }),
+
+  revokeUserEnrollment: (userId: string, courseId: string) =>
+    requestData<{ revoked: boolean }>(`/api/v1/admin/users/${userId}/enrollments/${courseId}`, {
+      method: 'DELETE',
     }),
 
   // ---------------------------------------------------------------------------

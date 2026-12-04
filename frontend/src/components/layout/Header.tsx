@@ -6,7 +6,6 @@ import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   BookOpen,
-  Bookmark,
   Compass,
   HelpCircle,
   Home,
@@ -18,10 +17,8 @@ import {
   PhoneCall,
   ReceiptText,
   Search,
-  Shield,
   ShieldCheck,
   ShoppingCart,
-  StickyNote,
   User,
   ChevronDown,
   X,
@@ -300,7 +297,7 @@ export default function Header() {
                       className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-gray-800 hover:bg-gray-50 hover:text-emerald-800 transition-colors"
                     >
                       <LayoutDashboard className="h-4 w-4 text-emerald-700 shrink-0" />
-                      <span>داشبورد کاربری</span>
+                      <span>حساب کاربری</span>
                     </Link>
 
                     <Link
@@ -321,36 +318,6 @@ export default function Header() {
                     >
                       <ReceiptText className="h-4 w-4 text-gray-400 shrink-0" />
                       <span>سفارش‌ها و فاکتورها</span>
-                    </Link>
-
-                    <Link
-                      href="/account/bookmarks"
-                      role="menuitem"
-                      onClick={() => setProfileOpen(false)}
-                      className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-950 transition-colors"
-                    >
-                      <Bookmark className="h-4 w-4 text-gray-400 shrink-0" />
-                      <span>نشان‌شده‌ها</span>
-                    </Link>
-
-                    <Link
-                      href="/account/notes"
-                      role="menuitem"
-                      onClick={() => setProfileOpen(false)}
-                      className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-950 transition-colors"
-                    >
-                      <StickyNote className="h-4 w-4 text-gray-400 shrink-0" />
-                      <span>یادداشت‌های من</span>
-                    </Link>
-
-                    <Link
-                      href="/account/security"
-                      role="menuitem"
-                      onClick={() => setProfileOpen(false)}
-                      className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-950 transition-colors"
-                    >
-                      <Shield className="h-4 w-4 text-gray-400 shrink-0" />
-                      <span>امنیت و نشست‌ها</span>
                     </Link>
                   </div>
 
@@ -499,7 +466,7 @@ export default function Header() {
                       className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-white/90 text-xs font-semibold"
                     >
                       <LayoutDashboard className="h-3.5 w-3.5 text-[#7AE36A] shrink-0" />
-                      <span className="truncate">داشبورد</span>
+                      <span className="truncate">حساب کاربری</span>
                     </Link>
                     <Link
                       href="/account/courses"
@@ -508,22 +475,6 @@ export default function Header() {
                     >
                       <BookOpen className="h-3.5 w-3.5 text-[#7AE36A] shrink-0" />
                       <span className="truncate">دوره‌های من</span>
-                    </Link>
-                    <Link
-                      href="/account/bookmarks"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-white/90 text-xs font-semibold"
-                    >
-                      <Bookmark className="h-3.5 w-3.5 text-[#7AE36A] shrink-0" />
-                      <span className="truncate">نشان‌شده‌ها</span>
-                    </Link>
-                    <Link
-                      href="/account/notes"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-white/90 text-xs font-semibold"
-                    >
-                      <StickyNote className="h-3.5 w-3.5 text-[#7AE36A] shrink-0" />
-                      <span className="truncate">یادداشت‌ها</span>
                     </Link>
                     <Link
                       href="/account/orders"

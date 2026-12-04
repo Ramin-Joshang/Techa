@@ -15,6 +15,8 @@ import {
 import {
   getPublishedCourses,
   searchPublicContent,
+  getServerProgressSummary,
+  getServerContinueLearning,
   isServiceUnavailable,
   isNetworkError,
   type PublicCoursesPage,
@@ -76,25 +78,37 @@ export default async function DocsPage({ searchParams }: DocsPageProps) {
   let fetchErrorKind: 'network' | 'service' | 'server' | null = null;
   let fetchErrorMessage: string | null = null;
 
+  let serverProgressResolved = false;
+  let serverProgressMap: Record<string, import('@techa/shared').CourseProgressSummaryItemDto> = {};
+  let serverContinueResolved = false;
+  let serverContinueItem: import('@techa/shared').ContinueLearningItemDto | null = null;
+
   try {
-    const [coursesRes, catalogForTagsRes, searchRes] = await Promise.all([
-      getPublishedCourses({
-        page,
-        limit: 12,
-        level: validLevel,
-        tag,
-        q: searchQuery,
-        sort: validSort,
-        noStore: true,
-      }),
-      getPublishedCourses({ limit: 50, noStore: true }).catch(() => null),
-      searchQuery && searchQuery.length >= 2
-        ? searchPublicContent({ q: searchQuery, type: 'lessons', limit: 6 }).catch(() => null)
-        : Promise.resolve(null),
-    ]);
+    const [coursesRes, catalogForTagsRes, searchRes, progressSummaryRes, continueRes] =
+      await Promise.all([
+        getPublishedCourses({
+          page,
+          limit: 12,
+          level: validLevel,
+          tag,
+          q: searchQuery,
+          sort: validSort,
+          noStore: true,
+        }),
+        getPublishedCourses({ limit: 50, noStore: true }).catch(() => null),
+        searchQuery && searchQuery.length >= 2
+          ? searchPublicContent({ q: searchQuery, type: 'lessons', limit: 6 }).catch(() => null)
+          : Promise.resolve(null),
+        getServerProgressSummary(),
+        getServerContinueLearning(1),
+      ]);
 
     coursesResult = coursesRes;
     unfilteredCatalog = catalogForTagsRes;
+    serverProgressResolved = progressSummaryRes.resolved;
+    serverProgressMap = progressSummaryRes.summary;
+    serverContinueResolved = continueRes.resolved;
+    serverContinueItem = continueRes.items[0] ?? null;
 
     if (searchRes?.results) {
       lessonMatches = searchRes.results
@@ -204,7 +218,10 @@ export default async function DocsPage({ searchParams }: DocsPageProps) {
         </header>
 
         {/* Continue Learning Strip (renders ONLY when authenticated with active enrolled courses) */}
-        <ContinueLearningBanner />
+        <ContinueLearningBanner
+          initialItem={serverContinueItem}
+          serverResolved={serverContinueResolved}
+        />
 
         {/* Filter & Search Bar */}
         <Suspense fallback={<div className="h-16 rounded-2xl bg-white border border-slate-200 animate-pulse" />}>
@@ -360,7 +377,11 @@ export default async function DocsPage({ searchParams }: DocsPageProps) {
             )}
           </div>
         ) : (
-          <CoursesProgressGrid courses={courses} />
+          <CoursesProgressGrid
+            courses={courses}
+            initialProgressMap={serverProgressMap}
+            serverResolved={serverProgressResolved}
+          />
         )}
 
         {/* Pagination Controls */}

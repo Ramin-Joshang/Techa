@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { CourseOutlinePublicDto } from '@techa/shared';
+import type { CourseOutlinePublicDto, LessonUserStateDto } from '@techa/shared';
 import {
   PanelRightOpen,
   PanelRightClose,
@@ -20,6 +20,8 @@ interface LessonWorkspaceClientProps {
   courseTitle?: string;
   lessonId?: string;
   lessonTitle?: string;
+  initialUserState?: LessonUserStateDto | null;
+  serverResolved?: boolean;
   headings: LessonHeadingItem[];
   children: React.ReactNode;
 }
@@ -30,7 +32,10 @@ function LessonWorkspaceShell({
   courseTitle,
   headings,
   children,
-}: Omit<LessonWorkspaceClientProps, 'lessonId' | 'lessonTitle'>) {
+}: Omit<
+  LessonWorkspaceClientProps,
+  'lessonId' | 'lessonTitle' | 'initialUserState' | 'serverResolved'
+>) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [tocCollapsed, setTocCollapsed] = useState(false);
   const learning = useLessonLearning();
@@ -130,6 +135,8 @@ export default function LessonWorkspaceClient({
   courseTitle,
   lessonId,
   lessonTitle,
+  initialUserState = null,
+  serverResolved = false,
   headings,
   children,
 }: LessonWorkspaceClientProps) {
@@ -139,6 +146,8 @@ export default function LessonWorkspaceClient({
         lessonId={lessonId}
         courseSlug={courseSlug}
         lessonTitle={lessonTitle || ''}
+        initialUserState={initialUserState}
+        serverResolved={serverResolved}
       >
         <LessonWorkspaceShell
           outline={outline}

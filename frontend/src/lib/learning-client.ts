@@ -69,7 +69,8 @@ export interface ToggleLessonProgressResult {
   lessonId: string;
   courseId: string;
   isCompleted: boolean;
-  progress: CourseProgressDto;
+  courseProgress: CourseProgressDto;
+  progress?: CourseProgressDto;
 }
 
 export interface ToggleBookmarkResult {

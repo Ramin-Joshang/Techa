@@ -65,6 +65,7 @@ function ChapterDetailContent() {
   const [lessonsOrderDirty, setLessonsOrderDirty] = useState(false);
   const [savingLessonsOrder, setSavingLessonsOrder] = useState(false);
   const [dragIdx, setDragIdx] = useState<number | null>(null);
+  const [dragHandleIdx, setDragHandleIdx] = useState<number | null>(null);
 
   // Create lesson modal
   const [createLessonOpen, setCreateLessonOpen] = useState(false);
@@ -450,21 +451,51 @@ function ChapterDetailContent() {
             {lessons.map((lesson, idx) => (
               <div
                 key={lesson.id}
-                draggable={hasPermission('lessons:reorder')}
-                onDragStart={() => setDragIdx(idx)}
-                onDragOver={(e) => e.preventDefault()}
-                onDrop={() => {
-                  if (dragIdx !== null && dragIdx !== idx) moveLesson(dragIdx, idx);
-                  setDragIdx(null);
+                draggable={hasPermission('lessons:reorder') && dragHandleIdx === idx}
+                onDragStart={(e) => {
+                  if (dragHandleIdx !== idx) {
+                    e.preventDefault();
+                    return;
+                  }
+                  setDragIdx(idx);
+                  e.dataTransfer.effectAllowed = 'move';
+                  e.dataTransfer.setData('text/plain', String(idx));
                 }}
-                onDragEnd={() => setDragIdx(null)}
+                onDragOver={(e) => {
+                  if (dragIdx === null) return;
+                  e.preventDefault();
+                }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  const fromStr = e.dataTransfer.getData('text/plain');
+                  const parsedFrom = fromStr !== '' ? Number(fromStr) : dragIdx;
+                  const from =
+                    typeof parsedFrom === 'number' && !Number.isNaN(parsedFrom)
+                      ? parsedFrom
+                      : dragIdx;
+                  if (from !== null && from !== idx) moveLesson(from, idx);
+                  setDragIdx(null);
+                  setDragHandleIdx(null);
+                }}
+                onDragEnd={() => {
+                  setDragIdx(null);
+                  setDragHandleIdx(null);
+                }}
                 className={`bg-white border rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
                   dragIdx === idx ? 'border-emerald-600 opacity-75' : 'border-slate-200'
                 }`}
               >
                 <div className="flex items-start gap-3 min-w-0">
                   {hasPermission('lessons:reorder') && (
-                    <span className="text-slate-400 cursor-grab pt-1">
+                    <span
+                      onMouseDown={() => setDragHandleIdx(idx)}
+                      onMouseUp={() => setDragHandleIdx(null)}
+                      onMouseLeave={() => {
+                        if (dragIdx === null) setDragHandleIdx(null);
+                      }}
+                      className="text-slate-400 hover:text-slate-600 cursor-grab active:cursor-grabbing pt-1 select-none"
+                      title="جابجایی با کشیدن و رها کردن"
+                    >
                       <GripVertical className="w-4 h-4" />
                     </span>
                   )}
@@ -499,16 +530,24 @@ function ChapterDetailContent() {
                       <button
                         type="button"
                         disabled={idx === 0}
-                        onClick={() => moveLesson(idx, idx - 1)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          moveLesson(idx, idx - 1);
+                        }}
                         className="p-2 rounded-md border border-slate-200 text-slate-600 hover:bg-slate-100 disabled:opacity-40"
+                        title="انتقال به بالا"
                       >
                         <ArrowUp className="w-3.5 h-3.5" />
                       </button>
                       <button
                         type="button"
                         disabled={idx === lessons.length - 1}
-                        onClick={() => moveLesson(idx, idx + 1)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          moveLesson(idx, idx + 1);
+                        }}
                         className="p-2 rounded-md border border-slate-200 text-slate-600 hover:bg-slate-100 disabled:opacity-40"
+                        title="انتقال به پایین"
                       >
                         <ArrowDown className="w-3.5 h-3.5" />
                       </button>

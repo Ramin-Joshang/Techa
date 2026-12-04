@@ -27,6 +27,7 @@ export interface LessonLearningContextValue {
   isAuthenticated: boolean;
   authLoading: boolean;
   stateLoading: boolean;
+  isResolving: boolean;
   isPurchased: boolean;
   isCompleted: boolean;
   isBookmarked: boolean;
@@ -58,11 +59,15 @@ export function LessonLearningProvider({
   lessonId,
   courseSlug,
   lessonTitle,
+  initialUserState = null,
+  serverResolved = false,
   children,
 }: {
   lessonId: string;
   courseSlug: string;
   lessonTitle: string;
+  initialUserState?: LessonUserStateDto | null;
+  serverResolved?: boolean;
   children: React.ReactNode;
 }) {
   const { isAuthenticated, isLoading: authLoading } = useAuth();
@@ -70,23 +75,66 @@ export function LessonLearningProvider({
   const router = useRouter();
   const toast = useToast();
 
+  const hasInitialForLesson = Boolean(
+    serverResolved && initialUserState && initialUserState.lessonId === lessonId
+  );
+
   const [stateLoading, setStateLoading] = useState(false);
-  const [userState, setUserState] = useState<LessonUserStateDto | null>(null);
+  const [userState, setUserState] = useState<LessonUserStateDto | null>(
+    hasInitialForLesson ? initialUserState : null
+  );
+  const [resolvedLessonId, setResolvedLessonId] = useState<string | null>(
+    hasInitialForLesson ? lessonId : null
+  );
   const [togglingComplete, setTogglingComplete] = useState(false);
   const [togglingBookmark, setTogglingBookmark] = useState(false);
   const [noteDrawerOpen, setNoteDrawerOpen] = useState(false);
   const [guestModalReason, setGuestModalReason] = useState<'bookmark' | 'note' | null>(null);
 
-  const [noteTitle, setNoteTitle] = useState('');
-  const [noteContent, setNoteContent] = useState('');
-  const [noteUpdatedAt, setNoteUpdatedAt] = useState<string | null>(null);
-  const [hasSavedNote, setHasSavedNote] = useState(false);
+  const [noteTitle, setNoteTitle] = useState(
+    hasInitialForLesson ? initialUserState?.note?.title || '' : ''
+  );
+  const [noteContent, setNoteContent] = useState(
+    hasInitialForLesson ? initialUserState?.note?.content || '' : ''
+  );
+  const [noteUpdatedAt, setNoteUpdatedAt] = useState<string | null>(
+    hasInitialForLesson ? initialUserState?.note?.updatedAt || null : null
+  );
+  const [hasSavedNote, setHasSavedNote] = useState(
+    hasInitialForLesson
+      ? Boolean(initialUserState?.note && initialUserState.note.content.trim().length > 0)
+      : false
+  );
   const [noteSaveStatus, setNoteSaveStatus] = useState<NoteSaveStatus>('idle');
   const [deletingNote, setDeletingNote] = useState(false);
 
   const visitedLessonRef = useRef<string | null>(null);
   const autosaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const latestDraftRef = useRef({ title: '', content: '' });
+  const latestDraftRef = useRef({
+    title: hasInitialForLesson ? initialUserState?.note?.title || '' : '',
+    content: hasInitialForLesson ? initialUserState?.note?.content || '' : '',
+  });
+  const serverHydratedLessonIdRef = useRef<string | null>(
+    hasInitialForLesson ? lessonId : null
+  );
+
+  // Sync SSR initialUserState when navigating between lessons via Next.js router
+  useEffect(() => {
+    if (serverResolved && initialUserState && initialUserState.lessonId === lessonId) {
+      serverHydratedLessonIdRef.current = lessonId;
+      setUserState(initialUserState);
+      setResolvedLessonId(lessonId);
+      const nextTitle = initialUserState.note?.title || '';
+      const nextContent = initialUserState.note?.content || '';
+      setNoteTitle(nextTitle);
+      setNoteContent(nextContent);
+      latestDraftRef.current = { title: nextTitle, content: nextContent };
+      setNoteUpdatedAt(initialUserState.note?.updatedAt || null);
+      setHasSavedNote(Boolean(initialUserState.note && initialUserState.note.content.trim().length > 0));
+      setNoteSaveStatus('idle');
+      setStateLoading(false);
+    }
+  }, [lessonId, initialUserState, serverResolved]);
 
   // Reset and fetch combined lesson state whenever lessonId or auth status changes
   useEffect(() => {
@@ -100,12 +148,28 @@ export function LessonLearningProvider({
     if (authLoading) return;
 
     if (!isAuthenticated || !lessonId) {
+      serverHydratedLessonIdRef.current = null;
       setUserState(null);
+      setResolvedLessonId(lessonId || null);
       setNoteTitle('');
       setNoteContent('');
       setNoteUpdatedAt(null);
       setHasSavedNote(false);
       setNoteSaveStatus('idle');
+      setStateLoading(false);
+      return;
+    }
+
+    // If SSR already hydrated the exact state for this authenticated user & lesson,
+    // record the visit in background without re-showing a loading state or flashing UI.
+    if (serverHydratedLessonIdRef.current === lessonId && userState?.lessonId === lessonId) {
+      if (userState.isPurchased && visitedLessonRef.current !== lessonId) {
+        visitedLessonRef.current = lessonId;
+        learningClient.recordLessonVisit(lessonId).catch(() => {
+          // Silent fail — never interrupt lesson reading
+        });
+      }
+      setResolvedLessonId(lessonId);
       setStateLoading(false);
       return;
     }
@@ -117,6 +181,7 @@ export function LessonLearningProvider({
       .then((state) => {
         if (cancelled) return;
         setUserState(state);
+        setResolvedLessonId(lessonId);
         const initialTitle = state.note?.title || '';
         const initialContent = state.note?.content || '';
         setNoteTitle(initialTitle);
@@ -137,6 +202,7 @@ export function LessonLearningProvider({
       .catch(() => {
         if (!cancelled) {
           setUserState(null);
+          setResolvedLessonId(lessonId);
         }
       })
       .finally(() => {
@@ -266,23 +332,28 @@ export function LessonLearningProvider({
     }
   }, [isAuthenticated, lessonId, toast]);
 
+  const effectiveAuthenticated = isAuthenticated || Boolean(userState);
+
   const handleToggleComplete = useCallback(async () => {
-    if (!isAuthenticated || !userState?.isPurchased || togglingComplete) return;
+    if (!effectiveAuthenticated || !userState?.isPurchased || togglingComplete) return;
     setTogglingComplete(true);
     try {
       const result = await learningClient.toggleLessonProgress(lessonId);
+      const nextProgress = result.courseProgress ?? result.progress ?? null;
       setUserState((prev) =>
         prev
           ? {
               ...prev,
               isCompleted: result.isCompleted,
-              courseProgress: {
-                completedCount: result.progress.completedCount,
-                totalLessonsCount: result.progress.totalLessonsCount,
-                progressPercent: result.progress.progressPercent,
-                completedLessonIds: result.progress.completedLessonIds,
-                completedAt: result.progress.completedAt,
-              },
+              courseProgress: nextProgress
+                ? {
+                    completedCount: nextProgress.completedCount,
+                    totalLessonsCount: nextProgress.totalLessonsCount,
+                    progressPercent: nextProgress.progressPercent,
+                    completedLessonIds: nextProgress.completedLessonIds,
+                    completedAt: nextProgress.completedAt,
+                  }
+                : prev.courseProgress,
             }
           : prev
       );
@@ -300,10 +371,10 @@ export function LessonLearningProvider({
     } finally {
       setTogglingComplete(false);
     }
-  }, [isAuthenticated, userState?.isPurchased, togglingComplete, lessonId, toast]);
+  }, [effectiveAuthenticated, userState?.isPurchased, togglingComplete, lessonId, toast]);
 
   const handleToggleBookmark = useCallback(async () => {
-    if (!isAuthenticated) {
+    if (!effectiveAuthenticated) {
       setGuestModalReason('bookmark');
       return;
     }
@@ -335,15 +406,15 @@ export function LessonLearningProvider({
     } finally {
       setTogglingBookmark(false);
     }
-  }, [isAuthenticated, togglingBookmark, lessonId, toast]);
+  }, [effectiveAuthenticated, togglingBookmark, lessonId, toast]);
 
   const handleOpenNotes = useCallback(() => {
-    if (!isAuthenticated) {
+    if (!effectiveAuthenticated) {
       setGuestModalReason('note');
       return;
     }
     setNoteDrawerOpen(true);
-  }, [isAuthenticated]);
+  }, [effectiveAuthenticated]);
 
   const goToLoginWithRedirect = useCallback(() => {
     const redirectTarget = pathname || `/docs/${courseSlug}`;
@@ -351,14 +422,23 @@ export function LessonLearningProvider({
     router.push(`/login?redirect=${encodeURIComponent(redirectTarget)}`);
   }, [pathname, courseSlug, router]);
 
+  const isHydratedForLesson =
+    (hasInitialForLesson || serverResolved || resolvedLessonId === lessonId) &&
+    (serverResolved || !authLoading);
+
+  const isResolving =
+    !isHydratedForLesson &&
+    (authLoading || stateLoading || (isAuthenticated && resolvedLessonId !== lessonId));
+
   const value = useMemo<LessonLearningContextValue>(
     () => ({
       lessonId,
       courseSlug,
       lessonTitle,
-      isAuthenticated,
+      isAuthenticated: effectiveAuthenticated,
       authLoading,
       stateLoading,
+      isResolving,
       isPurchased: Boolean(userState?.isPurchased),
       isCompleted: Boolean(userState?.isCompleted),
       isBookmarked: Boolean(userState?.isBookmarked),
@@ -387,9 +467,10 @@ export function LessonLearningProvider({
       lessonId,
       courseSlug,
       lessonTitle,
-      isAuthenticated,
+      effectiveAuthenticated,
       authLoading,
       stateLoading,
+      isResolving,
       userState,
       togglingComplete,
       togglingBookmark,

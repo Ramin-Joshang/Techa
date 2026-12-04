@@ -15,12 +15,14 @@ import CourseOutlineList from './CourseOutlineList';
 interface CourseProgressContextValue {
   progress: CourseProgressDto | null;
   isLoading: boolean;
+  hasResolved: boolean;
   refreshProgress: () => Promise<CourseProgressDto | null>;
 }
 
 const CourseProgressContext = createContext<CourseProgressContextValue>({
   progress: null,
   isLoading: false,
+  hasResolved: false,
   refreshProgress: async () => null,
 });
 
@@ -30,24 +32,46 @@ export function useCourseProgress(): CourseProgressContextValue {
 
 export function CourseProgressProvider({
   courseId,
+  initialProgress = null,
+  serverResolved = false,
   children,
 }: {
   courseId: string;
+  initialProgress?: CourseProgressDto | null;
+  serverResolved?: boolean;
   children: React.ReactNode;
 }) {
   const { isAuthenticated, isLoading: authLoading } = useAuth();
-  const [progress, setProgress] = useState<CourseProgressDto | null>(null);
+  const [progress, setProgress] = useState<CourseProgressDto | null>(
+    serverResolved ? initialProgress : null
+  );
   const [isLoading, setIsLoading] = useState(false);
+  const [hasResolved, setHasResolved] = useState(serverResolved);
+  const [hydratedCourseId, setHydratedCourseId] = useState<string | null>(
+    serverResolved ? courseId : null
+  );
+
+  useEffect(() => {
+    if (serverResolved) {
+      setProgress(initialProgress);
+      setHasResolved(true);
+      setHydratedCourseId(courseId);
+      setIsLoading(false);
+    }
+  }, [courseId, initialProgress, serverResolved]);
 
   const refreshProgress = useCallback(async (): Promise<CourseProgressDto | null> => {
     if (!isAuthenticated || !courseId) {
       setProgress(null);
+      setHasResolved(true);
       return null;
     }
     setIsLoading(true);
     try {
       const data = await learningClient.getCourseProgress(courseId);
       setProgress(data);
+      setHasResolved(true);
+      setHydratedCourseId(courseId);
       return data;
     } catch (err) {
       // Silently ignore 403 COURSE_NOT_PURCHASED — user simply hasn't enrolled yet
@@ -56,6 +80,7 @@ export function CourseProgressProvider({
       } else {
         setProgress(null);
       }
+      setHasResolved(true);
       return null;
     } finally {
       setIsLoading(false);
@@ -69,6 +94,14 @@ export function CourseProgressProvider({
     if (!isAuthenticated || !courseId) {
       setProgress(null);
       setIsLoading(false);
+      setHasResolved(true);
+      return;
+    }
+
+    // If SSR already resolved this course's enrollment/progress for this user, skip redundant refetch flash
+    if (serverResolved && hydratedCourseId === courseId) {
+      setHasResolved(true);
+      setIsLoading(false);
       return;
     }
 
@@ -76,7 +109,11 @@ export function CourseProgressProvider({
     learningClient
       .getCourseProgress(courseId)
       .then((data) => {
-        if (!cancelled) setProgress(data);
+        if (!cancelled) {
+          setProgress(data);
+          setHydratedCourseId(courseId);
+          setHasResolved(true);
+        }
       })
       .catch((err) => {
         if (!cancelled) {
@@ -85,6 +122,8 @@ export function CourseProgressProvider({
           } else {
             setProgress(null);
           }
+          setHydratedCourseId(courseId);
+          setHasResolved(true);
         }
       })
       .finally(() => {
@@ -94,11 +133,11 @@ export function CourseProgressProvider({
     return () => {
       cancelled = true;
     };
-  }, [courseId, isAuthenticated, authLoading]);
+  }, [courseId, isAuthenticated, authLoading, serverResolved, hydratedCourseId]);
 
   const value = useMemo(
-    () => ({ progress, isLoading, refreshProgress }),
-    [progress, isLoading, refreshProgress]
+    () => ({ progress, isLoading, hasResolved, refreshProgress }),
+    [progress, isLoading, hasResolved, refreshProgress]
   );
 
   return (

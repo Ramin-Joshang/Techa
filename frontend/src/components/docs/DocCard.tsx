@@ -20,9 +20,10 @@ const LEVEL_MAP: Record<string, { label: string; dot: string; text: string }> = 
 interface DocCardProps {
   course: CoursePublicDto;
   progress?: CourseProgressSummaryItemDto;
+  progressLoading?: boolean;
 }
 
-export default function DocCard({ course, progress }: DocCardProps) {
+export default function DocCard({ course, progress, progressLoading = false }: DocCardProps) {
   const levelInfo = LEVEL_MAP[course.level] || {
     label: course.level,
     dot: 'bg-slate-400',
@@ -125,7 +126,9 @@ export default function DocCard({ course, progress }: DocCardProps) {
         <div className="mt-5 pt-4 border-t border-slate-100 flex flex-col gap-3">
           {/* Pricing Row */}
           <div className="flex items-baseline justify-between gap-2 tabular-nums">
-            {isEnrolled ? (
+            {progressLoading ? (
+              <div className="h-5 w-28 rounded-md bg-slate-200/80 animate-pulse" />
+            ) : isEnrolled ? (
               <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700">
                 <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
                 <span>ثبت‌نام شده</span>

@@ -300,6 +300,18 @@ adminRoutes.get(
   asyncHandler(adminController.getUserDetail)
 );
 adminRoutes.patch(
+  '/users/:userId',
+  adminWriteRateLimiter,
+  requirePermission('users:manage_status'),
+  asyncHandler(adminController.updateUserProfile)
+);
+adminRoutes.delete(
+  '/users/:userId',
+  adminWriteRateLimiter,
+  requirePermission('users:manage_status'),
+  asyncHandler(adminController.deleteUser)
+);
+adminRoutes.patch(
   '/users/:userId/status',
   adminWriteRateLimiter,
   requirePermission('users:manage_status'),
@@ -315,6 +327,12 @@ adminRoutes.get(
   '/users/:userId/sessions',
   requirePermission('users:read'),
   asyncHandler(adminController.getUserSessions)
+);
+adminRoutes.delete(
+  '/users/:userId/sessions/:sessionId',
+  adminWriteRateLimiter,
+  requirePermission('users:revoke_sessions'),
+  asyncHandler(adminController.revokeSingleUserSession)
 );
 adminRoutes.post(
   '/users/:userId/revoke-sessions',

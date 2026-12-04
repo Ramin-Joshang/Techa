@@ -31,6 +31,9 @@ import {
   AdminUserListQuerySchema,
   AdminUpdateUserStatusDtoSchema,
   AdminUpdateUserRolesDtoSchema,
+  AdminUpdateUserProfileDtoSchema,
+  AdminDeleteUserDtoSchema,
+  AdminUserSessionIdParamSchema,
   AdminRevokeSessionsDtoSchema,
   AdminRestoreRevisionDtoSchema,
   AdminAuditLogQuerySchema,
@@ -570,7 +573,8 @@ export class AdminController {
   // ---------------------------------------------------------------------------
   public listUsers = async (req: Request, res: Response) => {
     const query = AdminUserListQuerySchema.parse(req.query);
-    const result = await adminUsersService.listUsers(query);
+    const actor = extractAdminActor(req);
+    const result = await adminUsersService.listUsers(query, actor);
     return sendSuccess(res, result.items, 200, undefined, {
       pagination: {
         page: result.page,
@@ -585,8 +589,35 @@ export class AdminController {
 
   public getUserDetail = async (req: Request, res: Response) => {
     const { userId } = UserIdParamSchema.parse(req.params);
-    const detail = await adminUsersService.getUserDetail(userId);
+    const actor = extractAdminActor(req);
+    const detail = await adminUsersService.getUserDetail(userId, actor);
     return sendSuccess(res, detail);
+  };
+
+  public updateUserProfile = async (req: Request, res: Response) => {
+    const { userId } = UserIdParamSchema.parse(req.params);
+    const dto = AdminUpdateUserProfileDtoSchema.parse(req.body);
+    const actor = extractAdminActor(req);
+    const user = await adminUsersService.updateUserProfile(
+      userId,
+      dto,
+      actor,
+      buildAuditContext(req)
+    );
+    return sendSuccess(res, user, 200, 'اطلاعات کاربری با موفقیت بروزرسانی شد');
+  };
+
+  public deleteUser = async (req: Request, res: Response) => {
+    const { userId } = UserIdParamSchema.parse(req.params);
+    const dto = AdminDeleteUserDtoSchema.parse(req.body);
+    const actor = extractAdminActor(req);
+    const result = await adminUsersService.deleteUser(
+      userId,
+      dto,
+      actor,
+      buildAuditContext(req)
+    );
+    return sendSuccess(res, result, 200, 'حساب کاربری با موفقیت حذف شد');
   };
 
   public updateUserStatus = async (req: Request, res: Response) => {
@@ -621,6 +652,20 @@ export class AdminController {
     return sendSuccess(res, sessions);
   };
 
+  public revokeSingleUserSession = async (req: Request, res: Response) => {
+    const { userId, sessionId } = AdminUserSessionIdParamSchema.parse(req.params);
+    const dto = AdminRevokeSessionsDtoSchema.parse(req.body || {});
+    const actor = extractAdminActor(req);
+    const result = await adminUsersService.revokeSingleUserSession(
+      userId,
+      sessionId,
+      dto.reason,
+      actor,
+      buildAuditContext(req)
+    );
+    return sendSuccess(res, result, 200, 'نشست انتخاب‌شده با موفقیت لغو شد');
+  };
+
   public revokeUserSessions = async (req: Request, res: Response) => {
     const { userId } = UserIdParamSchema.parse(req.params);
     const dto = AdminRevokeSessionsDtoSchema.parse(req.body || {});
@@ -644,6 +689,7 @@ export class AdminController {
     const { userId } = UserIdParamSchema.parse(req.params);
     const dto = GrantEnrollmentRequestSchema.parse(req.body);
     const actor = extractAdminActor(req);
+    const ctx = buildAuditContext(req);
     const enrollment = await enrollmentService.grantEnrollment({
       userId,
       courseId: dto.courseId,
@@ -653,13 +699,41 @@ export class AdminController {
       expiresAt: dto.expiresAt ? new Date(dto.expiresAt) : null,
       grantedBy: actor.objectId,
     });
+    await adminAuditService.record({
+      actorUserId: actor.objectId,
+      actorRole: actor.primaryRole,
+      action: 'create',
+      resourceType: 'course_enrollment',
+      resourceId: `${userId}:${dto.courseId}`,
+      result: 'success',
+      requestId: ctx.requestId,
+      changedFields: ['status', 'source'],
+      changeSummary: `اعطای دسترسی دوره ${dto.courseId} به کاربر ${userId} (منبع: ${dto.source})`,
+      ipHash: ctx.ipHash,
+      userAgent: ctx.userAgent,
+    });
     return sendSuccess(res, enrollment, 200, 'دسترسی دوره برای کاربر با موفقیت ثبت شد');
   };
 
   public revokeUserEnrollment = async (req: Request, res: Response) => {
     const { userId } = UserIdParamSchema.parse(req.params);
     const { courseId } = CourseIdParamSchema.parse({ courseId: req.params.courseId });
+    const actor = extractAdminActor(req);
+    const ctx = buildAuditContext(req);
     const revoked = await enrollmentService.revokeEnrollment(userId, courseId);
+    await adminAuditService.record({
+      actorUserId: actor.objectId,
+      actorRole: actor.primaryRole,
+      action: 'delete',
+      resourceType: 'course_enrollment',
+      resourceId: `${userId}:${courseId}`,
+      result: 'success',
+      requestId: ctx.requestId,
+      changedFields: ['status', 'revokedAt'],
+      changeSummary: `لغو دسترسی دوره ${courseId} برای کاربر ${userId}`,
+      ipHash: ctx.ipHash,
+      userAgent: ctx.userAgent,
+    });
     return sendSuccess(res, { revoked }, 200, 'دسترسی دوره برای کاربر لغو شد');
   };
 

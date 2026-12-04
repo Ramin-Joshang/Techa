@@ -494,15 +494,42 @@ export const AdminRevokeSessionsDtoSchema = z.object({
   reason: z.string().trim().min(3).max(500).default('admin_session_revocation'),
 });
 
+export const AdminUpdateUserProfileDtoSchema = z.object({
+  firstName: z.string().trim().max(80).nullable().optional(),
+  lastName: z.string().trim().max(80).nullable().optional(),
+  phone: z.string().trim().min(8).max(24).optional(),
+  bio: z.string().trim().max(500).nullable().optional(),
+  phoneVerified: z.boolean().optional(),
+  unlockAccount: z.boolean().optional(),
+  newPassword: z.string().min(8, 'رمز عبور باید حداقل ۸ کاراکتر باشد').max(128).optional(),
+  reason: z.string().trim().max(500).optional(),
+});
+
+export const AdminDeleteUserDtoSchema = z.object({
+  reason: z.string().trim().min(3, 'دلیل حذف کاربر باید حداقل ۳ کاراکتر باشد').max(500),
+});
+
+export const AdminUserSessionIdParamSchema = z.object({
+  userId: ObjectIdSchema,
+  sessionId: ObjectIdSchema,
+});
+
 export const AdminUserDtoSchema = z.object({
   id: ObjectIdSchema,
   maskedPhone: z.string(),
+  phoneE164: z.string().nullable().optional(),
   firstName: z.string().nullable().optional(),
   lastName: z.string().nullable().optional(),
+  bio: z.string().nullable().optional(),
+  avatarUrl: z.string().nullable().optional(),
   roles: z.array(UserRoleSchema),
   status: AccountStatusSchema,
   phoneVerifiedAt: z.string().datetime().nullable().optional(),
   lastLoginAt: z.string().datetime().nullable().optional(),
+  credentialsUpdatedAt: z.string().datetime().nullable().optional(),
+  hasPassword: z.boolean().optional(),
+  failedLoginCount: z.number().int().nonnegative().optional(),
+  lockedUntil: z.string().datetime().nullable().optional(),
   createdAt: z.string().datetime(),
   updatedAt: z.string().datetime(),
 });
@@ -595,6 +622,8 @@ export type AdminUpdateSiteSettingsDto = z.input<typeof AdminUpdateSiteSettingsD
 export type AdminUserListQuery = z.infer<typeof AdminUserListQuerySchema>;
 export type AdminUpdateUserStatusDto = z.infer<typeof AdminUpdateUserStatusDtoSchema>;
 export type AdminUpdateUserRolesDto = z.infer<typeof AdminUpdateUserRolesDtoSchema>;
+export type AdminUpdateUserProfileDto = z.infer<typeof AdminUpdateUserProfileDtoSchema>;
+export type AdminDeleteUserDto = z.infer<typeof AdminDeleteUserDtoSchema>;
 export type AdminUserDto = z.infer<typeof AdminUserDtoSchema>;
 export type AdminUserSessionDto = z.infer<typeof AdminUserSessionDtoSchema>;
 export type AdminRestoreRevisionDto = z.infer<typeof AdminRestoreRevisionDtoSchema>;

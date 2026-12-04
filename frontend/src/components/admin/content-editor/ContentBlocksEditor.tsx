@@ -68,6 +68,8 @@ export default function ContentBlocksEditor({
   const [collapsedIds, setCollapsedIds] = useState<Set<string>>(new Set());
   const [previewBlockIds, setPreviewBlockIds] = useState<Set<string>>(new Set());
   const [dragIdx, setDragIdx] = useState<number | null>(null);
+  const [dragHandleIdx, setDragHandleIdx] = useState<number | null>(null);
+  const [dragOverIdx, setDragOverIdx] = useState<number | null>(null);
 
   const validation = useMemo(() => validateBlocksWithSharedSchema(blocks), [blocks]);
 
@@ -207,29 +209,68 @@ export default function ContentBlocksEditor({
             return (
               <div
                 key={block.id}
-                draggable={!disabled}
-                onDragStart={() => setDragIdx(idx)}
-                onDragOver={(e) => e.preventDefault()}
-                onDrop={() => {
-                  if (dragIdx !== null && dragIdx !== idx) {
-                    moveBlock(dragIdx, idx);
+                draggable={!disabled && dragHandleIdx === idx}
+                onDragStart={(e) => {
+                  const target = e.target as HTMLElement | null;
+                  if (
+                    dragHandleIdx !== idx ||
+                    target?.closest('input, textarea, select, button, a, [contenteditable="true"]')
+                  ) {
+                    e.preventDefault();
+                    return;
+                  }
+                  setDragIdx(idx);
+                  e.dataTransfer.effectAllowed = 'move';
+                  e.dataTransfer.setData('text/plain', String(idx));
+                }}
+                onDragOver={(e) => {
+                  if (dragIdx === null) return;
+                  e.preventDefault();
+                  e.dataTransfer.dropEffect = 'move';
+                  if (dragOverIdx !== idx) setDragOverIdx(idx);
+                }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  const fromStr = e.dataTransfer.getData('text/plain');
+                  const parsedFrom = fromStr !== '' ? Number(fromStr) : dragIdx;
+                  const from =
+                    typeof parsedFrom === 'number' && !Number.isNaN(parsedFrom)
+                      ? parsedFrom
+                      : dragIdx;
+                  if (from !== null && from !== idx) {
+                    moveBlock(from, idx);
                   }
                   setDragIdx(null);
+                  setDragHandleIdx(null);
+                  setDragOverIdx(null);
                 }}
-                onDragEnd={() => setDragIdx(null)}
+                onDragEnd={() => {
+                  setDragIdx(null);
+                  setDragHandleIdx(null);
+                  setDragOverIdx(null);
+                }}
                 className={`bg-white border rounded-lg transition-colors ${
                   blockErrors.length > 0
                     ? 'border-red-300'
                     : dragIdx === idx
                       ? 'border-emerald-500 opacity-75'
-                      : 'border-slate-200'
+                      : dragOverIdx === idx && dragIdx !== null && dragIdx !== idx
+                        ? 'border-emerald-500 ring-2 ring-emerald-500/20'
+                        : 'border-slate-200'
                 }`}
               >
                 {/* Block Card Header */}
                 <div className="px-4 py-2.5 bg-slate-50/80 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
                     <span
-                      className="text-slate-400 cursor-grab active:cursor-grabbing"
+                      onMouseDown={() => {
+                        if (!disabled) setDragHandleIdx(idx);
+                      }}
+                      onMouseUp={() => setDragHandleIdx(null)}
+                      onMouseLeave={() => {
+                        if (dragIdx === null) setDragHandleIdx(null);
+                      }}
+                      className="text-slate-400 hover:text-slate-600 cursor-grab active:cursor-grabbing p-0.5 rounded select-none"
                       title="جابجایی با کشیدن و رها کردن"
                     >
                       <GripVertical className="w-4 h-4" />
@@ -248,7 +289,10 @@ export default function ContentBlocksEditor({
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
-                      onClick={() => toggleBlockPreview(block.id)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleBlockPreview(block.id);
+                      }}
                       className={`p-1.5 rounded border text-xs transition-colors ${
                         isPreviewing
                           ? 'bg-emerald-700 text-white border-emerald-700'
@@ -261,7 +305,10 @@ export default function ContentBlocksEditor({
                     <button
                       type="button"
                       disabled={disabled || idx === 0}
-                      onClick={() => moveBlock(idx, idx - 1)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        moveBlock(idx, idx - 1);
+                      }}
                       className="p-1.5 rounded border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40"
                       title="انتقال به بالا"
                     >
@@ -270,7 +317,10 @@ export default function ContentBlocksEditor({
                     <button
                       type="button"
                       disabled={disabled || idx === blocks.length - 1}
-                      onClick={() => moveBlock(idx, idx + 1)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        moveBlock(idx, idx + 1);
+                      }}
                       className="p-1.5 rounded border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40"
                       title="انتقال به پایین"
                     >

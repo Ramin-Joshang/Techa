@@ -18,6 +18,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { useToast } from '../../components/ui/ToastProvider';
 import CourseCoverMedia from '../../components/docs/CourseCoverMedia';
+import SepGatewayBadge from '../../components/commerce/SepGatewayBadge';
 import { formatToman } from '../../lib/commerce-client';
 import { formatPersianCount } from '../../lib/format-duration';
 
@@ -340,6 +341,8 @@ export default function CartPage() {
                   دوره قابل خرید جدیدی در سبد شما وجود ندارد.
                 </div>
               )}
+
+              <SepGatewayBadge variant="compact" />
 
               <div className="pt-2 border-t border-slate-100 flex items-start gap-2 text-[11px] text-slate-500 leading-5">
                 <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
