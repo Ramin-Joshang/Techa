@@ -45,8 +45,8 @@ const BLOCK_PICKER_CATEGORIES: Array<{
     types: ['heading', 'paragraph', 'richText', 'list', 'table', 'callout', 'quote', 'divider'],
   },
   {
-    title: 'کد و محیط تعاملی',
-    types: ['codeBlock', 'interactiveExample'],
+    title: 'کد، تعامل و آزمون',
+    types: ['codeBlock', 'interactiveExample', 'quiz'],
   },
   {
     title: 'رسانه و فایل‌ها',
@@ -187,7 +187,7 @@ export default function ContentBlocksEditor({
         <div className="bg-white border border-dashed border-slate-300 rounded-lg p-10 text-center space-y-3">
           <p className="text-sm font-semibold text-slate-800">هنوز هیچ بلوک محتوایی اضافه نشده است</p>
           <p className="text-xs text-slate-500">
-            می‌توانید از میان ۱۳ نوع بلوک (تیتر، پاراگراف، متن غنی، کد، تصویر، ویدیو، جدول، مثال تعاملی و...) ساختار درس را بسازید.
+            می‌توانید از میان ۱۴ نوع بلوک (تیتر، پاراگراف، متن غنی، کد، تصویر، ویدیو، جدول، مثال تعاملی، کوییز و...) ساختار درس را بسازید.
           </p>
           <AdminButton
             variant="primary"

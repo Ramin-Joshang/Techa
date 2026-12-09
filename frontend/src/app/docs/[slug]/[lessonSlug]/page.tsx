@@ -19,10 +19,12 @@ import { extractLessonHeadings } from '../../../../components/docs/content/headi
 import LessonTableOfContents from '../../../../components/docs/LessonTableOfContents';
 import LessonWorkspaceClient from '../../../../components/docs/LessonWorkspaceClient';
 import LessonLearningBar from '../../../../components/docs/LessonLearningBar';
+import LessonExercisesSection from '../../../../components/docs/exercises/LessonExercisesSection';
 import {
   LessonReadingProgress,
   CopyLessonLinkButton,
 } from '../../../../components/docs/LessonReadingTools';
+import ContentReportButton from '../../../../components/docs/ContentReportButton';
 import { formatPersianCount, formatReadingDuration } from '../../../../lib/format-duration';
 import { buildPageMetadata, getSiteUrl } from '../../../../lib/seo';
 
@@ -248,7 +250,15 @@ export default async function LessonPage({ params }: LessonPageProps) {
                 )}
               </div>
 
-              <CopyLessonLinkButton />
+              <div className="flex flex-wrap items-center gap-2">
+                <ContentReportButton
+                  courseId={lesson.courseId}
+                  lessonId={lesson.id}
+                  lessonTitle={lesson.title}
+                  variant="inline"
+                />
+                <CopyLessonLinkButton />
+              </div>
             </div>
 
             {/* Interactive Learning Actions (Purchase-gated completion + Free Bookmarks & Notes) */}
@@ -258,7 +268,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
             <LessonTableOfContents headings={headings} variant="inline" />
           </header>
 
-          {/* Main 13 Content Blocks */}
+          {/* Main Content Blocks (14 Blocks including Secure Quiz) */}
           <section className="prose prose-slate max-w-none">
             <ContentBlocksRenderer
               blocks={lesson.contentBlocks}
@@ -268,8 +278,24 @@ export default async function LessonPage({ params }: LessonPageProps) {
             />
           </section>
 
+          {/* Lesson Practical Exercises & Interactive Workspace */}
+          <LessonExercisesSection
+            lessonId={lesson.id}
+            courseSlug={courseSlug}
+            lessonSlug={lessonSlug}
+            courseTitle={outline?.course?.title}
+          />
+
           {/* Bottom Lesson Completion & Engagement Strip */}
           <LessonLearningBar variant="footer" />
+
+          {/* Quick 10-Second Content Feedback Card */}
+          <ContentReportButton
+            courseId={lesson.courseId}
+            lessonId={lesson.id}
+            lessonTitle={lesson.title}
+            variant="card"
+          />
 
           {/* Sequential Prev / Next Lesson Navigation */}
           <footer className="pt-8 mt-6 border-t border-slate-200 flex flex-col sm:flex-row items-stretch justify-between gap-4">

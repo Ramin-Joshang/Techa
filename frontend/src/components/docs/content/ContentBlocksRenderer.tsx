@@ -39,6 +39,7 @@ import {
 } from 'lucide-react';
 import CodeSyntaxHighlighter from './CodeSyntaxHighlighter';
 import InteractiveSandbox from './InteractiveSandbox';
+import QuizBlockCard from './QuizBlockCard';
 import { extractLessonHeadings } from './heading-utils';
 import { parseStructuredProse } from './prose-parser';
 import {
@@ -885,6 +886,8 @@ export default function ContentBlocksRenderer({
                 lessonSlug={lessonSlug}
               />
             );
+          case 'quiz':
+            return <QuizBlockCard key={key} block={block} courseSlug={courseSlug} />;
           default:
             return (
               <RenderUnsupportedBlock key={key || Math.random().toString()} block={block} />

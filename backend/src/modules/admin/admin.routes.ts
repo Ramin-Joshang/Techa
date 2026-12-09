@@ -9,6 +9,9 @@ import {
 } from './authz/permissions.middleware';
 import { adminController } from './admin.controller';
 import { commerceController } from '../commerce/commerce.controller';
+import { exercisesController } from '../exercises/exercises.controller';
+import { contentReportsController } from '../content-reports/content-reports.controller';
+import { adminSmsController } from './sms/admin-sms.controller';
 
 export const adminRoutes = Router();
 
@@ -444,4 +447,139 @@ adminRoutes.patch(
   adminWriteRateLimiter,
   requirePermission('orders:manage'),
   asyncHandler(commerceController.updateAdminOrderStatus)
+);
+
+// 11. Lesson Exercises Management
+adminRoutes.get(
+  '/lessons/:lessonId/exercises',
+  requirePermission('exercises:read'),
+  asyncHandler(exercisesController.listAdminLessonExercises)
+);
+adminRoutes.post(
+  '/lessons/:lessonId/exercises',
+  adminWriteRateLimiter,
+  requirePermission('exercises:manage'),
+  asyncHandler(exercisesController.createAdminExercise)
+);
+adminRoutes.patch(
+  '/lessons/:lessonId/exercises/reorder',
+  adminWriteRateLimiter,
+  requirePermission('exercises:manage'),
+  asyncHandler(exercisesController.reorderAdminLessonExercises)
+);
+adminRoutes.get(
+  '/exercises/:exerciseId',
+  requirePermission('exercises:read'),
+  asyncHandler(exercisesController.getAdminExercise)
+);
+adminRoutes.patch(
+  '/exercises/:exerciseId',
+  adminWriteRateLimiter,
+  requirePermission('exercises:manage'),
+  asyncHandler(exercisesController.updateAdminExercise)
+);
+adminRoutes.delete(
+  '/exercises/:exerciseId',
+  adminWriteRateLimiter,
+  requirePermission('exercises:manage'),
+  asyncHandler(exercisesController.deleteAdminExercise)
+);
+
+// 12. Exercise Review Queue (Mentor Code Review Studio)
+adminRoutes.get(
+  '/exercise-reviews/stats',
+  requirePermission('exercise_reviews:read'),
+  asyncHandler(exercisesController.getAdminReviewStats)
+);
+adminRoutes.get(
+  '/exercise-reviews',
+  requirePermission('exercise_reviews:read'),
+  asyncHandler(exercisesController.listAdminReviewQueue)
+);
+adminRoutes.get(
+  '/exercise-reviews/:submissionId',
+  requirePermission('exercise_reviews:read'),
+  asyncHandler(exercisesController.getAdminReviewDetail)
+);
+adminRoutes.post(
+  '/exercise-reviews/:submissionId/review',
+  adminWriteRateLimiter,
+  requirePermission('exercise_reviews:manage'),
+  asyncHandler(exercisesController.submitAdminReview)
+);
+
+// 13. Quick Content Reports Review Queue
+adminRoutes.get(
+  '/content-reports/stats',
+  requirePermission('content_reports:read'),
+  asyncHandler(contentReportsController.getAdminStats)
+);
+adminRoutes.get(
+  '/content-reports',
+  requirePermission('content_reports:read'),
+  asyncHandler(contentReportsController.listAdminReports)
+);
+adminRoutes.patch(
+  '/content-reports/:id',
+  adminWriteRateLimiter,
+  requirePermission('content_reports:manage'),
+  asyncHandler(contentReportsController.updateAdminReport)
+);
+adminRoutes.delete(
+  '/content-reports/:id',
+  adminWriteRateLimiter,
+  requirePermission('content_reports:manage'),
+  asyncHandler(contentReportsController.deleteAdminReport)
+);
+
+// 14. Kavenegar SMS Account & Verify Templates Management
+adminRoutes.get(
+  '/sms/account-info',
+  requirePermission('sms:read'),
+  asyncHandler(adminSmsController.getAccountInfo)
+);
+adminRoutes.get(
+  '/sms/config',
+  requirePermission('sms:read'),
+  asyncHandler(adminSmsController.getAccountConfig)
+);
+adminRoutes.put(
+  '/sms/config',
+  adminWriteRateLimiter,
+  requirePermission('sms:manage'),
+  asyncHandler(adminSmsController.updateAccountConfig)
+);
+adminRoutes.get(
+  '/sms/templates',
+  requirePermission('sms:read'),
+  asyncHandler(adminSmsController.listTemplates)
+);
+adminRoutes.post(
+  '/sms/templates',
+  adminWriteRateLimiter,
+  requirePermission('sms:manage'),
+  asyncHandler(adminSmsController.createTemplate)
+);
+adminRoutes.post(
+  '/sms/templates/clone',
+  adminWriteRateLimiter,
+  requirePermission('sms:manage'),
+  asyncHandler(adminSmsController.cloneTemplate)
+);
+adminRoutes.get(
+  '/sms/templates/:id',
+  requirePermission('sms:read'),
+  asyncHandler(adminSmsController.getTemplate)
+);
+adminRoutes.put(
+  '/sms/templates/:id',
+  adminWriteRateLimiter,
+  requirePermission('sms:manage'),
+  asyncHandler(adminSmsController.updateTemplate)
+);
+adminRoutes.delete(
+  '/sms/templates/:id',
+  adminWriteRateLimiter,
+  requirePermission('sms:manage'),
+  asyncHandler(adminSmsController.deleteTemplate)
 );

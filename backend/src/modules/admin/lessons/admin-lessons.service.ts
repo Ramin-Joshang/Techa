@@ -49,6 +49,32 @@ export function extractMediaKeysFromContentBlocks(blocks: ContentBlock[] = []): 
   return keys;
 }
 
+function assertValidQuizBlocksForAdmin(blocks: ContentBlock[] = []): void {
+  for (let i = 0; i < blocks.length; i++) {
+    const blk = blocks[i];
+    if (!blk || blk.type !== 'quiz') continue;
+    const optLen = Array.isArray(blk.data?.options) ? blk.data.options.length : 0;
+    if (optLen < 2) {
+      throw new BadRequestError(`بلوک کوییز شماره ${i + 1} باید حداقل ۲ گزینه داشته باشد`);
+    }
+    if (blk.data.multipleChoice) {
+      const ids = Array.isArray(blk.data.correctOptionIds) ? blk.data.correctOptionIds : [];
+      if (ids.length === 0 || ids.some((idx) => !Number.isInteger(idx) || idx < 0 || idx >= optLen)) {
+        throw new BadRequestError(
+          `بلوک کوییز چندگزینه‌ای شماره ${i + 1} باید حداقل یک گزینه صحیح معتبر داشته باشد`
+        );
+      }
+    } else {
+      const idx = blk.data.correctOptionIndex;
+      if (typeof idx !== 'number' || !Number.isInteger(idx) || idx < 0 || idx >= optLen) {
+        throw new BadRequestError(
+          `بلوک کوییز شماره ${i + 1} باید یک گزینه صحیح معتبر انتخاب‌شده داشته باشد`
+        );
+      }
+    }
+  }
+}
+
 export function toAdminLessonDto(doc: LessonRaw | any): AdminLessonDto {
   return {
     id: doc._id.toString(),
@@ -129,8 +155,11 @@ export class AdminLessonsService {
       throw new ConflictError(`درسی با شناسه یکتای "${dto.slug}" در این دوره وجود دارد`);
     }
 
+    const sanitizedCreateBlocks = normalizeContentBlocks((dto.contentBlocks || []) as ContentBlock[]);
+    assertValidQuizBlocksForAdmin(sanitizedCreateBlocks);
+
     const mediaKeys = [
-      ...extractMediaKeysFromContentBlocks((dto.contentBlocks || []) as ContentBlock[]),
+      ...extractMediaKeysFromContentBlocks(sanitizedCreateBlocks),
       dto.seo.ogImageStorageKey,
     ];
     await adminMediaService.assertMediaKeysExist(mediaKeys);
@@ -144,7 +173,7 @@ export class AdminLessonsService {
         order: dto.order ?? 0,
         readingTimeMinutes: dto.readingTimeMinutes ?? 1,
         contentSchemaVersion: 1 as const,
-        contentBlocks: dto.contentBlocks || [],
+        contentBlocks: sanitizedCreateBlocks,
         status: 'draft' as const,
         version: 1,
         seo: dto.seo,
@@ -262,6 +291,9 @@ export class AdminLessonsService {
       dto.contentBlocks !== undefined
         ? normalizeContentBlocks(dto.contentBlocks as ContentBlock[])
         : undefined;
+    if (sanitizedBlocks !== undefined) {
+      assertValidQuizBlocksForAdmin(sanitizedBlocks);
+    }
 
     const mediaKeys = [
       ...(sanitizedBlocks ? extractMediaKeysFromContentBlocks(sanitizedBlocks) : []),

@@ -1,27 +1,42 @@
 import {
+  AdminCloneSmsTemplateDto,
+  AdminContentReportStatsDto,
   AdminCreateChapterDto,
   AdminCreateCouponDto,
   AdminCreateCourseDto,
+  AdminCreateExerciseDto,
   AdminCreateLessonDto,
   AdminCreateSitePageDto,
+  AdminCreateSmsTemplateDto,
   AdminDeleteUserDto,
+  AdminExerciseDto,
+  AdminExerciseReviewDetailDto,
+  AdminExerciseReviewQueueItemDto,
+  AdminExerciseReviewStatsDto,
   AdminReorderChaptersDto,
+  AdminReorderExercisesDto,
   AdminReorderLessonsDto,
   AdminRestoreRevisionDto,
   AdminSalesStatsDto,
+  AdminSubmitExerciseReviewDto,
   AdminUpdateChapterDto,
+  AdminUpdateContentReportDto,
   AdminUpdateCouponDto,
   AdminUpdateCourseDto,
+  AdminUpdateExerciseDto,
   AdminUpdateLessonDto,
   AdminUpdateMediaDto,
   AdminUpdateMediaLimitsDto,
   AdminUpdateOrderStatusRequest,
   AdminUpdateSitePageDto,
   AdminUpdateSiteSettingsDto,
+  AdminUpdateSmsConfigDto,
+  AdminUpdateSmsTemplateDto,
   AdminUpdateUserProfileDto,
   AdminUpdateUserRolesDto,
   AdminUpdateUserStatusDto,
   AuthUser,
+  ContentReportItemDto,
   CouponDto,
   GrantEnrollmentRequest,
   LoginRequest,
@@ -29,6 +44,10 @@ import {
   MediaVisibility,
   OtpChallengeResponse,
   RevisionResourceType,
+  SmsAccountConfigDto,
+  SmsAccountInfoDto,
+  SmsTemplateItemDto,
+  SmsTemplateListResponseDto,
 } from '@techa/shared';
 import {
   AdminAuditLogDto,
@@ -56,6 +75,15 @@ import {
   PaginationMeta,
   ReadinessResponse,
 } from './admin-types';
+
+export function getAdminErrorMessage(
+  err: unknown,
+  fallback = 'خطا در برقراری ارتباط با سرور'
+): string {
+  if (err instanceof AdminApiError) return err.message;
+  if (err instanceof Error && err.message) return err.message;
+  return fallback;
+}
 
 export class AdminApiError extends Error {
   public readonly status: number;
@@ -1018,5 +1046,141 @@ export const adminClient = {
     requestData<AdminOrderDetailDto>(`/api/v1/admin/orders/${orderId}/status`, {
       method: 'PATCH',
       body: JSON.stringify(dto),
+    }),
+
+  // ---------------------------------------------------------------------------
+  // 10. Lesson Exercises & Mentor Code Review Queue
+  // ---------------------------------------------------------------------------
+  listLessonExercises: (lessonId: string) =>
+    requestData<AdminExerciseDto[]>(`/api/v1/admin/lessons/${lessonId}/exercises`),
+
+  getExercise: (exerciseId: string) =>
+    requestData<AdminExerciseDto>(`/api/v1/admin/exercises/${exerciseId}`),
+
+  createExercise: (lessonId: string, dto: AdminCreateExerciseDto) =>
+    requestData<AdminExerciseDto>(`/api/v1/admin/lessons/${lessonId}/exercises`, {
+      method: 'POST',
+      body: JSON.stringify(dto),
+    }),
+
+  updateExercise: (exerciseId: string, dto: AdminUpdateExerciseDto) =>
+    requestData<AdminExerciseDto>(`/api/v1/admin/exercises/${exerciseId}`, {
+      method: 'PATCH',
+      body: JSON.stringify(dto),
+    }),
+
+  reorderLessonExercises: (lessonId: string, dto: AdminReorderExercisesDto) =>
+    requestData<AdminExerciseDto[]>(`/api/v1/admin/lessons/${lessonId}/exercises/reorder`, {
+      method: 'PATCH',
+      body: JSON.stringify(dto),
+    }),
+
+  deleteExercise: (exerciseId: string) =>
+    requestData<{ deleted: boolean; exerciseId: string }>(`/api/v1/admin/exercises/${exerciseId}`, {
+      method: 'DELETE',
+    }),
+
+  getExerciseReviewStats: () =>
+    requestData<AdminExerciseReviewStatsDto>('/api/v1/admin/exercise-reviews/stats'),
+
+  listExerciseReviews: (query: {
+    status?: string;
+    courseId?: string;
+    lessonId?: string;
+    difficulty?: string;
+    q?: string;
+    page?: number;
+    limit?: number;
+    sort?: string;
+    order?: string;
+  } = {}) =>
+    requestPaginated<AdminExerciseReviewQueueItemDto>(
+      `/api/v1/admin/exercise-reviews${buildQueryString(query)}`
+    ),
+
+  getExerciseReviewDetail: (submissionId: string) =>
+    requestData<AdminExerciseReviewDetailDto>(`/api/v1/admin/exercise-reviews/${submissionId}`),
+
+  submitExerciseReview: (submissionId: string, dto: AdminSubmitExerciseReviewDto) =>
+    requestData<AdminExerciseReviewDetailDto>(
+      `/api/v1/admin/exercise-reviews/${submissionId}/review`,
+      {
+        method: 'POST',
+        body: JSON.stringify(dto),
+      }
+    ),
+
+  // ---------------------------------------------------------------------------
+  // 11. Content Reports Review Queue
+  // ---------------------------------------------------------------------------
+  getContentReportStats: () =>
+    requestData<AdminContentReportStatsDto>('/api/v1/admin/content-reports/stats'),
+
+  listContentReports: (query: {
+    status?: string;
+    category?: string;
+    courseId?: string;
+    lessonId?: string;
+    q?: string;
+    page?: number;
+    limit?: number;
+  } = {}) =>
+    requestPaginated<ContentReportItemDto>(
+      `/api/v1/admin/content-reports${buildQueryString(query)}`
+    ),
+
+  updateContentReport: (reportId: string, dto: AdminUpdateContentReportDto) =>
+    requestData<ContentReportItemDto>(`/api/v1/admin/content-reports/${reportId}`, {
+      method: 'PATCH',
+      body: JSON.stringify(dto),
+    }),
+
+  deleteContentReport: (reportId: string) =>
+    requestData<{ deleted: boolean; id: string }>(`/api/v1/admin/content-reports/${reportId}`, {
+      method: 'DELETE',
+    }),
+
+  // ---------------------------------------------------------------------------
+  // 12. Kavenegar SMS Management
+  // ---------------------------------------------------------------------------
+  getSmsAccountInfo: () =>
+    requestData<SmsAccountInfoDto>('/api/v1/admin/sms/account-info'),
+
+  getSmsConfig: () =>
+    requestData<SmsAccountConfigDto>('/api/v1/admin/sms/config'),
+
+  updateSmsConfig: (dto: AdminUpdateSmsConfigDto) =>
+    requestData<SmsAccountConfigDto>('/api/v1/admin/sms/config', {
+      method: 'PUT',
+      body: JSON.stringify(dto),
+    }),
+
+  listSmsTemplates: (page = 1) =>
+    requestData<SmsTemplateListResponseDto>(`/api/v1/admin/sms/templates${buildQueryString({ page })}`),
+
+  getSmsTemplate: (id: number) =>
+    requestData<SmsTemplateItemDto>(`/api/v1/admin/sms/templates/${id}`),
+
+  createSmsTemplate: (dto: AdminCreateSmsTemplateDto) =>
+    requestData<SmsTemplateItemDto>('/api/v1/admin/sms/templates', {
+      method: 'POST',
+      body: JSON.stringify(dto),
+    }),
+
+  updateSmsTemplate: (id: number, dto: AdminUpdateSmsTemplateDto) =>
+    requestData<SmsTemplateItemDto>(`/api/v1/admin/sms/templates/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(dto),
+    }),
+
+  cloneSmsTemplate: (dto: AdminCloneSmsTemplateDto) =>
+    requestData<SmsTemplateItemDto>('/api/v1/admin/sms/templates/clone', {
+      method: 'POST',
+      body: JSON.stringify(dto),
+    }),
+
+  deleteSmsTemplate: (id: number) =>
+    requestData<{ deleted: boolean; id: number }>(`/api/v1/admin/sms/templates/${id}`, {
+      method: 'DELETE',
     }),
 };

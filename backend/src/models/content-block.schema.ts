@@ -279,8 +279,32 @@ export const InteractiveExampleBlockSchema = new Schema(
   { _id: false }
 );
 
+// 14. Quiz
+const QuizBlockDataSchema = new Schema(
+  {
+    question: { type: String, required: true, trim: true, minlength: 1, maxlength: 1000 },
+    options: {
+      type: [String],
+      required: true,
+      validate: {
+        validator: (v: string[]) => Array.isArray(v) && v.length >= 2 && v.length <= 6,
+        message: 'Quiz options must contain between 2 and 6 items',
+      },
+    },
+    multipleChoice: { type: Boolean, default: false },
+    correctOptionIndex: { type: Number, min: 0, max: 5 },
+    correctOptionIds: { type: [Number], default: undefined },
+    explanation: { type: String, trim: true, maxlength: 2000 },
+  },
+  { _id: false }
+);
+export const QuizBlockSchema = new Schema(
+  { data: { type: QuizBlockDataSchema, required: true } },
+  { _id: false }
+);
+
 /**
- * Register all 13 subdocument discriminators onto a document array schema
+ * Register all 14 subdocument discriminators onto a document array schema
  */
 export function registerContentBlockDiscriminators(
   contentBlocksArray: Schema.Types.DocumentArray
@@ -298,4 +322,5 @@ export function registerContentBlockDiscriminators(
   contentBlocksArray.discriminator('downloadableFile', DownloadableFileBlockSchema);
   contentBlocksArray.discriminator('list', ListBlockSchema);
   contentBlocksArray.discriminator('interactiveExample', InteractiveExampleBlockSchema);
+  contentBlocksArray.discriminator('quiz', QuizBlockSchema);
 }

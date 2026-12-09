@@ -42,6 +42,14 @@ export const ADMIN_PERMISSIONS = [
   'coupons:manage',
   'orders:read',
   'orders:manage',
+  'exercises:read',
+  'exercises:manage',
+  'exercise_reviews:read',
+  'exercise_reviews:manage',
+  'content_reports:read',
+  'content_reports:manage',
+  'sms:read',
+  'sms:manage',
 ] as const;
 
 export type AdminPermission = (typeof ADMIN_PERMISSIONS)[number];
@@ -65,6 +73,12 @@ export const CONTENT_EDITOR_PERMISSIONS: readonly AdminPermission[] = [
   'revisions:read',
   'preview:read',
   'dashboard:read',
+  'exercises:read',
+  'exercises:manage',
+  'exercise_reviews:read',
+  'exercise_reviews:manage',
+  'content_reports:read',
+  'content_reports:manage',
 ];
 
 export const CONTENT_MANAGER_PERMISSIONS: readonly AdminPermission[] = [
@@ -96,6 +110,8 @@ export const ADMIN_ROLE_PERMISSIONS: readonly AdminPermission[] = [
   'coupons:manage',
   'orders:read',
   'orders:manage',
+  'sms:read',
+  'sms:manage',
 ];
 
 export const SUPER_ADMIN_PERMISSIONS: readonly AdminPermission[] = [...ADMIN_PERMISSIONS];

@@ -24,7 +24,12 @@ import { siteSettingsRepository } from '../site-settings/site-settings.repositor
 import { searchService } from '../search/search.service';
 import { NotFoundError, DatabaseUnavailableError, AppError } from '../../core/errors/app-error';
 import { isDatabaseConnected } from '../../core/database/database-status';
-import { normalizeContentBlocks, normalizeCourseIcon, normalizeSiteHeader } from '../../core/utils/dto-normalizer';
+import {
+  normalizeContentBlocks,
+  normalizeCourseIcon,
+  normalizeSiteHeader,
+  stripQuizAnswersFromBlocks,
+} from '../../core/utils/dto-normalizer';
 
 export interface PaginatedCoursesResult {
   courses: CoursePublicDto[];
@@ -367,7 +372,7 @@ export class PublicService {
         order: lesson.order,
         readingTimeMinutes: lesson.readingTimeMinutes,
         contentSchemaVersion: lesson.contentSchemaVersion,
-        contentBlocks: normalizeContentBlocks(lesson.contentBlocks || []),
+        contentBlocks: stripQuizAnswersFromBlocks(normalizeContentBlocks(lesson.contentBlocks || [])),
         seo: lesson.seo,
         navigation,
         publishedAt: lesson.publishedAt ? new Date(lesson.publishedAt).toISOString() : null,
@@ -433,7 +438,7 @@ export class PublicService {
       return {
         pageKey: page.pageKey,
         title: page.title,
-        contentBlocks: normalizeContentBlocks(page.contentBlocks || []),
+        contentBlocks: stripQuizAnswersFromBlocks(normalizeContentBlocks(page.contentBlocks || [])),
         seo: page.seo,
         publishedAt: page.publishedAt
           ? new Date(page.publishedAt).toISOString()

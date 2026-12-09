@@ -4,6 +4,7 @@ import { asyncHandler } from '../../core/utils/async-handler';
 import { requireAuth, validateCsrf, authRateLimiter } from '../auth/auth.middleware';
 import { accountController } from './account.controller';
 import { commerceController } from '../commerce/commerce.controller';
+import { exercisesController } from '../exercises/exercises.controller';
 
 const avatarUploadRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -42,3 +43,6 @@ accountRoutes.delete('/sessions', asyncHandler(accountController.revokeOtherSess
 // Orders & Receipts (Anti-IDOR protected)
 accountRoutes.get('/orders', asyncHandler(commerceController.listStudentOrders));
 accountRoutes.get('/orders/:orderId', asyncHandler(commerceController.getStudentOrderDetail));
+
+// Student Exercises & Mentor Feedback
+accountRoutes.get('/exercises', asyncHandler(exercisesController.getAccountExercises));

@@ -106,6 +106,49 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
 }
 
 /**
+ * Optional Authentication Middleware:
+ * Attempts to verify the user's session if a cookie or Bearer token is present.
+ * Never rejects unauthenticated or expired requests — simply leaves req.user undefined.
+ */
+export async function optionalAuth(req: Request, _res: Response, next: NextFunction): Promise<void> {
+  try {
+    const cookies = getCookies(req);
+    let token = cookies.accessToken;
+
+    if (!token && req.headers.authorization?.startsWith('Bearer ')) {
+      token = req.headers.authorization.split(' ')[1];
+    }
+
+    if (!token) {
+      return next();
+    }
+
+    let decoded;
+    try {
+      decoded = verifyAccessToken(token);
+    } catch {
+      return next();
+    }
+
+    const session = await authRepository.findSessionById(decoded.sessionId);
+    if (!session || session.revokedAt !== null || new Date(session.expiresAt) <= new Date()) {
+      return next();
+    }
+
+    const user = await authRepository.findUserById(decoded.userId);
+    if (!user || user.status !== 'active') {
+      return next();
+    }
+
+    req.user = user;
+    req.session = session;
+    next();
+  } catch {
+    next();
+  }
+}
+
+/**
  * Role-Based Authorization Middleware:
  * Ensures the authenticated user possesses at least one of the required roles.
  */

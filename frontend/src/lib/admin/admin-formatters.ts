@@ -106,6 +106,7 @@ export const CONTENT_BLOCK_LABELS: Record<ContentBlockType, string> = {
   downloadableFile: 'فایل دانلودی (Downloadable)',
   list: 'فهرست (List)',
   interactiveExample: 'مثال تعاملی زنده (Sandbox)',
+  quiz: 'کوییز تعاملی (Quiz)',
 };
 
 export function formatPersianNumber(value: number | null | undefined): string {

@@ -26,6 +26,7 @@ import {
 import { hasAnyAdminAccess } from '@techa/shared';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
+import GlobalSearchModal from '../search/GlobalSearchModal';
 
 const ROLE_LABELS: Record<string, string> = {
   super_admin: 'مدیر ارشد سیستم',
@@ -50,12 +51,11 @@ export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
   const [loggingOut, setLoggingOut] = useState(false);
   const [avatarFailed, setAvatarFailed] = useState(false);
+  const [isMac, setIsMac] = useState(false);
 
   const profileRef = useRef<HTMLDivElement>(null);
-  const searchInputRef = useRef<HTMLInputElement>(null);
 
   const pathname = usePathname();
   const router = useRouter();
@@ -97,10 +97,10 @@ export default function Header() {
   }, []);
 
   useEffect(() => {
-    if (searchOpen) {
-      searchInputRef.current?.focus();
+    if (typeof navigator !== 'undefined') {
+      setIsMac(/Mac|iPod|iPhone|iPad/i.test(navigator.platform || navigator.userAgent));
     }
-  }, [searchOpen]);
+  }, []);
 
   if (pathname?.startsWith('/admin')) {
     return null;
@@ -113,16 +113,10 @@ export default function Header() {
   const primaryRole = user?.roles?.[0] ? ROLE_LABELS[user.roles[0]] || user.roles[0] : 'کاربر';
   const avatarInitial = displayName ? displayName.trim().charAt(0) : 'ت';
 
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const query = searchQuery.trim();
+  const openGlobalSearch = () => {
     setMobileMenuOpen(false);
-    setSearchOpen(false);
-    if (query) {
-      router.push(`/docs?q=${encodeURIComponent(query)}`);
-    } else {
-      router.push('/docs');
-    }
+    setProfileOpen(false);
+    setSearchOpen(true);
   };
 
   const handleLogout = async () => {
@@ -185,19 +179,30 @@ export default function Header() {
 
         {/* Zone 3 (End/Left): Compact Search Trigger + Unified Auth / Profile Dropdown + Mobile Trigger */}
         <div className="flex items-center gap-2 shrink-0">
-          {/* Desktop Search Toggle */}
+          {/* Instant Search Trigger (Desktop with Ctrl+K / ⌘K badge + Mobile icon) */}
           <button
             type="button"
-            onClick={() => setSearchOpen((prev) => !prev)}
-            className={`hidden md:inline-flex items-center justify-center h-9 w-9 rounded-lg border transition-colors ${
-              searchOpen
-                ? 'bg-[#7AE36A]/15 border-[#7AE36A]/50 text-[#7AE36A]'
-                : 'bg-white/5 border-white/10 text-white/80 hover:text-[#7AE36A] hover:border-[#7AE36A]/35'
-            }`}
-            aria-label="جستجو در دوره‌ها"
-            aria-expanded={searchOpen}
+            onClick={openGlobalSearch}
+            className="hidden md:inline-flex items-center gap-2.5 h-9 px-3 rounded-xl border bg-white/5 border-white/15 text-white/80 hover:text-white hover:bg-white/10 hover:border-[#7AE36A]/45 transition-colors"
+            aria-label="جستجوی سریع (Ctrl+K)"
           >
-            {searchOpen ? <X className="h-4 w-4" /> : <Search className="h-4 w-4" />}
+            <Search className="h-3.5 w-3.5 text-[#7AE36A] shrink-0" />
+            <span className="text-xs font-medium text-white/75 whitespace-nowrap">جستجو...</span>
+            <kbd
+              dir="ltr"
+              className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-[#053723] border border-[#7AE36A]/30 text-[10px] font-mono font-bold text-[#7AE36A]"
+            >
+              {isMac ? '⌘K' : 'Ctrl K'}
+            </kbd>
+          </button>
+
+          <button
+            type="button"
+            onClick={openGlobalSearch}
+            className="md:hidden inline-flex items-center justify-center h-9 w-9 rounded-lg border bg-white/5 border-white/10 text-white/80 hover:text-[#7AE36A] hover:border-[#7AE36A]/35 transition-colors"
+            aria-label="جستجوی سریع"
+          >
+            <Search className="h-4 w-4" />
           </button>
 
           {/* Shopping Cart Trigger */}
@@ -360,54 +365,28 @@ export default function Header() {
         </div>
       </div>
 
-      {/* Expandable Desktop Search Bar */}
-      {searchOpen && (
-        <div className="hidden md:block bg-[#053723] border-t border-[#7AE36A]/20">
-          <div className="mx-auto max-w-3xl px-4 py-3">
-            <form onSubmit={handleSearchSubmit} className="flex items-center gap-2">
-              <div className="relative flex-1">
-                <Search className="h-4 w-4 text-[#7AE36A] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
-                  ref={searchInputRef}
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="جستجو در دوره‌ها، فصول و مباحث فنی (مثال: React، TypeScript)..."
-                  className="w-full bg-[#042A1B] text-white text-xs sm:text-sm pr-10 pl-4 py-2.5 rounded-xl border border-[#7AE36A]/30 focus:outline-none focus:border-[#7AE36A] placeholder-white/50"
-                />
-              </div>
-              <button
-                type="submit"
-                className="px-5 py-2.5 rounded-xl bg-[#7AE36A] text-[#042A1B] font-bold text-xs hover:bg-[#6acf5a] transition-colors shrink-0"
-              >
-                جستجو
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
+      {/* Global Instant Search Modal (Ctrl + K / Cmd + K) */}
+      <GlobalSearchModal
+        open={searchOpen}
+        onOpen={openGlobalSearch}
+        onClose={() => setSearchOpen(false)}
+      />
 
       {/* Responsive Mobile Navigation Drawer */}
       {mobileMenuOpen && (
         <div className="lg:hidden bg-[#042A1B] border-t border-[#7AE36A]/20 max-h-[calc(100dvh-4rem)] overflow-y-auto shadow-2xl">
           <div className="mx-auto max-w-7xl px-4 py-4 space-y-4">
-            {/* Mobile Search */}
-            <form onSubmit={handleSearchSubmit} className="relative">
-              <Search className="h-4 w-4 text-[#7AE36A] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="جستجو در دوره‌ها و مستندات..."
-                className="w-full bg-[#053723] text-white text-sm placeholder-white/50 pr-10 pl-16 py-2.5 rounded-xl border border-[#7AE36A]/30 focus:outline-none focus:border-[#7AE36A]"
-              />
-              <button
-                type="submit"
-                className="absolute left-1.5 top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-lg bg-[#7AE36A]/15 text-[#7AE36A] text-xs font-bold"
-              >
-                بگرد
-              </button>
-            </form>
+            {/* Mobile Instant Search Trigger */}
+            <button
+              type="button"
+              onClick={openGlobalSearch}
+              className="w-full flex items-center justify-between gap-2 bg-[#053723] text-white/75 text-sm px-3.5 py-2.5 rounded-xl border border-[#7AE36A]/30 hover:border-[#7AE36A] transition-colors text-right"
+            >
+              <span className="inline-flex items-center gap-2 truncate">
+                <Search className="h-4 w-4 text-[#7AE36A] shrink-0" />
+                <span className="truncate">جستجوی آنی در دوره‌ها، درس‌ها و تگ‌ها...</span>
+              </span>
+            </button>
 
             {/* Mobile Nav Grid */}
             <nav aria-label="منوی موبایل" className="grid grid-cols-2 gap-2">

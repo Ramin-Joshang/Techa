@@ -5,11 +5,15 @@ import {
   ArrowDown,
   ArrowUp,
   Bold,
+  CheckCircle2,
+  CheckSquare,
+  Circle,
   Code,
   Image as ImageIcon,
   Italic,
   Link2,
   Plus,
+  Square,
   Strikethrough,
   Trash2,
   Underline,
@@ -985,5 +989,268 @@ export function BlockFormBody({
           onChange={(nextData) => onChange({ ...block, data: nextData })}
         />
       );
+
+    // 14. Secure Quiz Block
+    case 'quiz': {
+      const options = Array.isArray(block.data.options) ? block.data.options : ['گزینه ۱', 'گزینه ۲'];
+      const isMultiple = Boolean(block.data.multipleChoice);
+      const selectedCorrectIndices: number[] = isMultiple
+        ? Array.isArray(block.data.correctOptionIds) && block.data.correctOptionIds.length > 0
+          ? block.data.correctOptionIds
+          : [0]
+        : [typeof block.data.correctOptionIndex === 'number' ? block.data.correctOptionIndex : 0];
+
+      const handleModeSwitch = (nextMultiple: boolean) => {
+        if (nextMultiple === isMultiple) return;
+        if (nextMultiple) {
+          const baseIdx =
+            typeof block.data.correctOptionIndex === 'number' ? block.data.correctOptionIndex : 0;
+          onChange({
+            ...block,
+            data: {
+              ...block.data,
+              multipleChoice: true,
+              correctOptionIds: [Math.min(baseIdx, Math.max(0, options.length - 1))],
+              correctOptionIndex: undefined,
+            },
+          });
+        } else {
+          const firstIdx = selectedCorrectIndices[0] ?? 0;
+          onChange({
+            ...block,
+            data: {
+              ...block.data,
+              multipleChoice: false,
+              correctOptionIndex: Math.min(firstIdx, Math.max(0, options.length - 1)),
+              correctOptionIds: undefined,
+            },
+          });
+        }
+      };
+
+      const toggleCorrectOption = (optIdx: number) => {
+        if (!isMultiple) {
+          onChange({
+            ...block,
+            data: {
+              ...block.data,
+              correctOptionIndex: optIdx,
+              correctOptionIds: undefined,
+            },
+          });
+          return;
+        }
+        const exists = selectedCorrectIndices.includes(optIdx);
+        let nextIndices = exists
+          ? selectedCorrectIndices.filter((i) => i !== optIdx)
+          : [...selectedCorrectIndices, optIdx].sort((a, b) => a - b);
+        if (nextIndices.length === 0) {
+          nextIndices = [optIdx];
+        }
+        onChange({
+          ...block,
+          data: {
+            ...block.data,
+            correctOptionIds: nextIndices,
+            correctOptionIndex: undefined,
+          },
+        });
+      };
+
+      const addOption = () => {
+        if (options.length >= 6) return;
+        onChange({
+          ...block,
+          data: {
+            ...block.data,
+            options: [...options, `گزینه ${options.length + 1}`],
+          },
+        });
+      };
+
+      const removeOption = (optIdx: number) => {
+        if (options.length <= 2) return;
+        const nextOptions = options.filter((_, i) => i !== optIdx);
+        const remap = (i: number) => (i > optIdx ? i - 1 : i);
+        if (isMultiple) {
+          const remapped = Array.from(
+            new Set(selectedCorrectIndices.filter((i) => i !== optIdx).map(remap))
+          ).sort((a, b) => a - b);
+          onChange({
+            ...block,
+            data: {
+              ...block.data,
+              options: nextOptions,
+              correctOptionIds: remapped.length > 0 ? remapped : [0],
+            },
+          });
+        } else {
+          const current = selectedCorrectIndices[0] ?? 0;
+          const nextCorrect = current === optIdx ? 0 : remap(current);
+          onChange({
+            ...block,
+            data: {
+              ...block.data,
+              options: nextOptions,
+              correctOptionIndex: Math.min(nextCorrect, nextOptions.length - 1),
+            },
+          });
+        }
+      };
+
+      return (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50/50 px-3 py-2 text-xs text-emerald-900">
+            <span>
+              پاسخ صحیح و توضیح تشریحی به‌صورت خودکار در خروجی عمومی درس مخفی شده و صرفاً پس از پاسخ‌دهی کاربر روی سرور بررسی می‌شوند.
+            </span>
+          </div>
+
+          <AdminField
+            label="متن سوال کوییز"
+            required
+            counter={`${(block.data.question || '').length}/1000`}
+          >
+            <AdminTextarea
+              rows={2}
+              maxLength={1000}
+              value={block.data.question || ''}
+              onChange={(e) =>
+                onChange({ ...block, data: { ...block.data, question: e.target.value } })
+              }
+              placeholder="مثال: کدام متد آرایه در جاوااسکریپت یک آرایه جدید برمی‌گرداند؟"
+            />
+          </AdminField>
+
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 p-1">
+              <button
+                type="button"
+                onClick={() => handleModeSwitch(false)}
+                className={`rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
+                  !isMultiple
+                    ? 'bg-[#042A1B] text-white'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                تک‌گزینه‌ای
+              </button>
+              <button
+                type="button"
+                onClick={() => handleModeSwitch(true)}
+                className={`rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
+                  isMultiple
+                    ? 'bg-[#042A1B] text-white'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                چندگزینه‌ای
+              </button>
+            </div>
+
+            <AdminButton
+              variant="outline"
+              size="sm"
+              disabled={options.length >= 6}
+              onClick={addOption}
+              icon={<Plus className="w-3.5 h-3.5" />}
+            >
+              افزودن گزینه ({options.length}/6)
+            </AdminButton>
+          </div>
+
+          <div className="space-y-2">
+            <div className="text-[11px] font-semibold text-slate-500">
+              {isMultiple
+                ? 'گزینه‌های صحیح را تیک بزنید (حداقل یک گزینه):'
+                : 'گزینه صحیح را انتخاب کنید:'}
+            </div>
+            {options.map((opt, optIdx) => {
+              const isCorrect = selectedCorrectIndices.includes(optIdx);
+              return (
+                <div
+                  key={optIdx}
+                  className={`flex items-center gap-2 rounded-lg border p-2 transition-colors ${
+                    isCorrect
+                      ? 'border-emerald-300 bg-emerald-50/50'
+                      : 'border-slate-200 bg-white'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => toggleCorrectOption(optIdx)}
+                    title={isCorrect ? 'گزینه صحیح' : 'انتخاب به‌عنوان گزینه صحیح'}
+                    className={`p-1.5 rounded-md transition-colors shrink-0 ${
+                      isCorrect
+                        ? 'text-emerald-700 bg-emerald-100'
+                        : 'text-slate-400 hover:text-slate-700 hover:bg-slate-100'
+                    }`}
+                  >
+                    {isMultiple ? (
+                      isCorrect ? (
+                        <CheckSquare className="w-4 h-4" />
+                      ) : (
+                        <Square className="w-4 h-4" />
+                      )
+                    ) : isCorrect ? (
+                      <CheckCircle2 className="w-4 h-4" />
+                    ) : (
+                      <Circle className="w-4 h-4" />
+                    )}
+                  </button>
+
+                  <span className="text-xs font-bold text-slate-500 w-6 text-center tabular-nums shrink-0">
+                    {optIdx + 1}
+                  </span>
+
+                  <AdminInput
+                    value={opt}
+                    maxLength={500}
+                    onChange={(e) => {
+                      const nextOpts = [...options];
+                      nextOpts[optIdx] = e.target.value;
+                      onChange({ ...block, data: { ...block.data, options: nextOpts } });
+                    }}
+                    placeholder={`متن گزینه ${optIdx + 1}...`}
+                  />
+
+                  {isCorrect && (
+                    <span className="hidden sm:inline text-[11px] font-bold text-emerald-700 shrink-0 px-1.5">
+                      صحیح ✓
+                    </span>
+                  )}
+
+                  {options.length > 2 && (
+                    <button
+                      type="button"
+                      onClick={() => removeOption(optIdx)}
+                      title="حذف گزینه"
+                      className="p-2 rounded border border-slate-200 bg-white text-red-600 hover:bg-red-50 shrink-0"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          <AdminField
+            label="توضیح تشریحی پاسخ (اختیاری — پس از ثبت پاسخ نمایش داده می‌شود)"
+            counter={`${(block.data.explanation || '').length}/3000`}
+          >
+            <AdminTextarea
+              rows={2}
+              maxLength={3000}
+              value={block.data.explanation || ''}
+              onChange={(e) =>
+                onChange({ ...block, data: { ...block.data, explanation: e.target.value } })
+              }
+              placeholder="چرا این گزینه پاسخ صحیح است..."
+            />
+          </AdminField>
+        </div>
+      );
+    }
   }
 }

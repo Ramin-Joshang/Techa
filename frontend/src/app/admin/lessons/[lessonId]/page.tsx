@@ -7,6 +7,7 @@ import dynamic from 'next/dynamic';
 import {
   Archive,
   CheckCircle2,
+  Code2,
   Eye,
   History,
   Layers,
@@ -21,6 +22,7 @@ import {
 } from '@techa/shared';
 import AdminGuard, { AdminGuardLoadingSkeleton } from '../../../../components/admin/auth/AdminGuard';
 import ContentBlocksEditor from '../../../../components/admin/content-editor/ContentBlocksEditor';
+import LessonExercisesManager from '../../../../components/admin/exercises/LessonExercisesManager';
 import {
   cleanBlockBeforeSubmit,
   sanitizeBlocksArrayForEditor,
@@ -103,7 +105,8 @@ function LessonEditorContent() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [activeTab, setActiveTab] = useState<'editor' | 'metadata' | 'preview'>('editor');
+  const [activeTab, setActiveTab] = useState<'editor' | 'exercises' | 'metadata' | 'preview'>('editor');
+  const [exercisesCount, setExercisesCount] = useState<number | null>(null);
 
   // Form states
   const [title, setTitle] = useState('');
@@ -182,6 +185,14 @@ function LessonEditorContent() {
   useEffect(() => {
     void loadLesson();
   }, [loadLesson]);
+
+  useEffect(() => {
+    if (!lessonId || !hasPermission('exercises:read')) return;
+    adminClient
+      .listLessonExercises(lessonId)
+      .then((list) => setExercisesCount(list.length))
+      .catch(() => {});
+  }, [lessonId, hasPermission]);
 
   const executeSave = useCallback(
     async (isAutoSave = false) => {
@@ -444,6 +455,24 @@ function LessonEditorContent() {
           <span>محتوای درس ({formatPersianNumber(contentBlocks.length)} بلوک)</span>
         </button>
 
+        {hasPermission('exercises:read') && (
+          <button
+            type="button"
+            onClick={() => setActiveTab('exercises')}
+            className={`px-4 py-2 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-colors ${
+              activeTab === 'exercises'
+                ? 'bg-[#042A1B] text-white'
+                : 'text-slate-600 hover:bg-slate-100'
+            }`}
+          >
+            <Code2 className="w-4 h-4" />
+            <span>
+              تمرین‌های درس
+              {exercisesCount !== null ? ` (${formatPersianNumber(exercisesCount)})` : ''}
+            </span>
+          </button>
+        )}
+
         <button
           type="button"
           onClick={() => setActiveTab('metadata')}
@@ -505,6 +534,14 @@ function LessonEditorContent() {
             </div>
           )}
         </div>
+      )}
+
+      {activeTab === 'exercises' && hasPermission('exercises:read') && (
+        <LessonExercisesManager
+          lessonId={lesson.id}
+          canManage={hasPermission('exercises:manage')}
+          onCountChange={setExercisesCount}
+        />
       )}
 
       {activeTab === 'metadata' && (

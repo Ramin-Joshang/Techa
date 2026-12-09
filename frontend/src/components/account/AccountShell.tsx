@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   Bookmark,
   BookOpen,
+  Code2,
   LayoutDashboard,
   Loader2,
   LogOut,
@@ -16,11 +17,13 @@ import {
   User as UserIcon,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { exercisesClient } from '../../lib/exercises-client';
 import { useToast } from '../ui/ToastProvider';
 
 const ACCOUNT_NAV = [
   { href: '/account', label: 'داشبورد', icon: LayoutDashboard, exact: true },
   { href: '/account/courses', label: 'دوره‌های من', icon: BookOpen, exact: false },
+  { href: '/account/exercises', label: 'تمرین‌ها و بازخوردها', icon: Code2, exact: false },
   { href: '/account/orders', label: 'سفارش‌ها و فاکتورها', icon: ReceiptText, exact: false },
   { href: '/account/bookmarks', label: 'نشان‌شده‌ها', icon: Bookmark, exact: false },
   { href: '/account/notes', label: 'یادداشت‌های من', icon: StickyNote, exact: false },
@@ -82,6 +85,7 @@ export default function AccountShell({ children }: { children: React.ReactNode }
   const { user, isLoading, isAuthenticated, logout } = useAuth();
   const toast = useToast();
   const [loggingOut, setLoggingOut] = useState(false);
+  const [unreadExerciseFeedback, setUnreadExerciseFeedback] = useState(0);
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -89,6 +93,24 @@ export default function AccountShell({ children }: { children: React.ReactNode }
       router.replace(`/login?redirect=${encodeURIComponent(target)}`);
     }
   }, [isLoading, isAuthenticated, pathname, router]);
+
+  useEffect(() => {
+    if (isLoading || !isAuthenticated) return;
+    let cancelled = false;
+    exercisesClient
+      .getAccountExercises({ limit: 1 })
+      .then((res) => {
+        if (!cancelled) {
+          setUnreadExerciseFeedback(res.unreadFeedbackCount || 0);
+        }
+      })
+      .catch(() => {
+        // Non-critical badge fetch; ignore quietly
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isLoading, isAuthenticated, pathname]);
 
   if (isLoading || !isAuthenticated || !user) {
     return (
@@ -169,6 +191,15 @@ export default function AccountShell({ children }: { children: React.ReactNode }
                 >
                   <Icon className={`h-3.5 w-3.5 ${active ? 'text-[#7AE36A]' : 'text-slate-400'}`} />
                   <span>{item.label}</span>
+                  {item.href === '/account/exercises' && unreadExerciseFeedback > 0 && (
+                    <span
+                      className={`inline-flex min-w-4 items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums ${
+                        active ? 'bg-[#7AE36A] text-[#042A1B]' : 'bg-rose-600 text-white'
+                      }`}
+                    >
+                      {unreadExerciseFeedback.toLocaleString('fa-IR')}
+                    </span>
+                  )}
                 </Link>
               );
             })}
@@ -217,7 +248,16 @@ export default function AccountShell({ children }: { children: React.ReactNode }
                     <Icon
                       className={`h-4 w-4 shrink-0 ${active ? 'text-[#7AE36A]' : 'text-slate-400'}`}
                     />
-                    <span>{item.label}</span>
+                    <span className="flex-1 truncate">{item.label}</span>
+                    {item.href === '/account/exercises' && unreadExerciseFeedback > 0 && (
+                      <span
+                        className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums ${
+                          active ? 'bg-[#7AE36A] text-[#042A1B]' : 'bg-rose-600 text-white'
+                        }`}
+                      >
+                        {unreadExerciseFeedback.toLocaleString('fa-IR')}
+                      </span>
+                    )}
                   </Link>
                 );
               })}

@@ -1,7 +1,8 @@
 import { Router } from 'express';
 import { asyncHandler } from '../../core/utils/async-handler';
-import { requireAuth, validateCsrf } from '../auth/auth.middleware';
+import { requireAuth, optionalAuth, validateCsrf } from '../auth/auth.middleware';
 import { learningController } from './learning.controller';
+import { exercisesController } from '../exercises/exercises.controller';
 
 // 1. Progress Routes (mounted at /api/v1/progress and /api/progress)
 export const progressRoutes = Router();
@@ -31,8 +32,24 @@ notesRoutes.put('/lessons/:lessonId', asyncHandler(learningController.upsertLess
 notesRoutes.delete('/lessons/:lessonId', asyncHandler(learningController.deleteLessonNote));
 notesRoutes.delete('/:noteId', asyncHandler(learningController.deleteNoteById));
 
-// 4. Lesson User State Routes (mounted at /api/v1/lessons and /api/lessons)
+// 4. Lesson User State, Quiz Attempts & Exercises Routes (mounted at /api/v1/lessons and /api/lessons)
 export const lessonStateRoutes = Router();
-lessonStateRoutes.use(requireAuth, validateCsrf);
 
-lessonStateRoutes.get('/:lessonId/user-state', asyncHandler(learningController.getLessonUserState));
+// Safe teaser metadata for guests & full access status for authenticated/enrolled students
+lessonStateRoutes.get(
+  '/:lessonId/exercises',
+  optionalAuth,
+  asyncHandler(exercisesController.getLessonExercises)
+);
+
+// Authenticated lesson routes
+lessonStateRoutes.get(
+  '/:lessonId/quiz-attempts',
+  requireAuth,
+  asyncHandler(exercisesController.getLessonQuizAttempts)
+);
+lessonStateRoutes.get(
+  '/:lessonId/user-state',
+  requireAuth,
+  asyncHandler(learningController.getLessonUserState)
+);

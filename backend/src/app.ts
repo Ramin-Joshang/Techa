@@ -25,6 +25,12 @@ import {
   paymentRoutes,
   orderRoutes,
 } from './modules/commerce/commerce.routes';
+import {
+  quizRoutes,
+  exerciseRoutes,
+} from './modules/exercises/exercises.routes';
+import { contentReportsRoutes } from './modules/content-reports/content-reports.routes';
+import { quickSearchRoutes } from './modules/search/quick-search.routes';
 import { openApiDocument } from './core/docs/openapi';
 import { getLandingPageHtml } from './core/docs/landing-page';
 
@@ -98,8 +104,13 @@ export function createApp(): Express {
   app.use('/api/v1/checkout', checkoutRoutes);
   app.use('/api/v1/payments', paymentRoutes);
   app.use('/api/v1/orders', orderRoutes);
+  app.use('/api/v1/quizzes', quizRoutes);
+  app.use('/api/v1/exercises', exerciseRoutes);
+  app.use('/api/v1/content-reports', contentReportsRoutes);
+  app.use('/api/v1/search', quickSearchRoutes);
 
-  // Compatibility aliases under /api/* for direct account/learning/commerce calls
+  // Compatibility aliases under /api/* for direct account/learning/commerce/exercise/admin calls
+  app.use('/api/admin', adminRoutes);
   app.use('/api/account', accountRoutes);
   app.use('/api/progress', progressRoutes);
   app.use('/api/bookmarks', bookmarksRoutes);
@@ -109,6 +120,10 @@ export function createApp(): Express {
   app.use('/api/checkout', checkoutRoutes);
   app.use('/api/payments', paymentRoutes);
   app.use('/api/orders', orderRoutes);
+  app.use('/api/quizzes', quizRoutes);
+  app.use('/api/exercises', exerciseRoutes);
+  app.use('/api/content-reports', contentReportsRoutes);
+  app.use('/api/search', quickSearchRoutes);
 
   // 4. 404 Fallback
   app.use(notFoundHandler);

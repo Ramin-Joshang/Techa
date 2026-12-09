@@ -22,10 +22,13 @@ import {
   User as UserIcon,
   ReceiptText,
   Tag,
+  ClipboardCheck,
+  Flag,
+  MessageSquareText,
 } from 'lucide-react';
 import { useAdminAuth } from '../../../context/AdminAuthContext';
 import { adminClient } from '../../../lib/admin/admin-client';
-import { USER_ROLE_LABELS } from '../../../lib/admin/admin-formatters';
+import { formatPersianNumber, USER_ROLE_LABELS } from '../../../lib/admin/admin-formatters';
 import { ReadinessResponse } from '../../../lib/admin/admin-types';
 import { ADMIN_NAV_SECTIONS, AdminNavItem, isAdminNavItemActive } from './admin-nav';
 
@@ -35,6 +38,10 @@ function NavIcon({ name, className }: { name: AdminNavItem['iconName']; classNam
       return <LayoutDashboard className={className} />;
     case 'courses':
       return <BookOpen className={className} />;
+    case 'exerciseReviews':
+      return <ClipboardCheck className={className} />;
+    case 'contentReports':
+      return <Flag className={className} />;
     case 'orders':
       return <ReceiptText className={className} />;
     case 'coupons':
@@ -45,6 +52,8 @@ function NavIcon({ name, className }: { name: AdminNavItem['iconName']; classNam
       return <FileText className={className} />;
     case 'settings':
       return <Settings className={className} />;
+    case 'sms':
+      return <MessageSquareText className={className} />;
     case 'users':
       return <Users className={className} />;
     case 'revisions':
@@ -63,6 +72,8 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [readiness, setReadiness] = useState<ReadinessResponse | null>(null);
+  const [pendingReviewsCount, setPendingReviewsCount] = useState(0);
+  const [openReportsCount, setOpenReportsCount] = useState(0);
 
   const isLoginRoute = pathname === '/admin/login';
 
@@ -81,6 +92,48 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
       active = false;
     };
   }, [isLoginRoute, pathname]);
+
+  useEffect(() => {
+    if (isLoginRoute || !user || !hasPermission('exercise_reviews:read')) return;
+    let active = true;
+    const fetchPendingCount = () => {
+      adminClient
+        .getExerciseReviewStats()
+        .then((stats) => {
+          if (active) setPendingReviewsCount(stats.pendingCount || 0);
+        })
+        .catch(() => {
+          // Non-critical sidebar badge
+        });
+    };
+    fetchPendingCount();
+    window.addEventListener('techa:admin-review-stats-updated', fetchPendingCount);
+    return () => {
+      active = false;
+      window.removeEventListener('techa:admin-review-stats-updated', fetchPendingCount);
+    };
+  }, [isLoginRoute, user, hasPermission, pathname]);
+
+  useEffect(() => {
+    if (isLoginRoute || !user || !hasPermission('content_reports:read')) return;
+    let active = true;
+    const fetchOpenReports = () => {
+      adminClient
+        .getContentReportStats()
+        .then((stats) => {
+          if (active) setOpenReportsCount(stats.openCount || 0);
+        })
+        .catch(() => {
+          // Non-critical sidebar badge
+        });
+    };
+    fetchOpenReports();
+    window.addEventListener('techa:admin-content-reports-updated', fetchOpenReports);
+    return () => {
+      active = false;
+      window.removeEventListener('techa:admin-content-reports-updated', fetchOpenReports);
+    };
+  }, [isLoginRoute, user, hasPermission, pathname]);
 
   if (isLoginRoute) {
     return <div className="min-h-screen bg-[#F8FAFC] text-slate-900">{children}</div>;
@@ -131,7 +184,27 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
                   name={item.iconName}
                   className={`w-4 h-4 shrink-0 ${active ? 'text-[#7AE36A]' : 'text-slate-500'}`}
                 />
-                {(!sidebarCollapsed || isMobile) && <span className="truncate">{item.label}</span>}
+                {(!sidebarCollapsed || isMobile) && (
+                  <span className="flex-1 truncate">{item.label}</span>
+                )}
+                {item.key === 'exercise-reviews' && pendingReviewsCount > 0 && (!sidebarCollapsed || isMobile) && (
+                  <span
+                    className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums ${
+                      active ? 'bg-[#7AE36A] text-[#042A1B]' : 'bg-amber-500 text-white'
+                    }`}
+                  >
+                    {formatPersianNumber(pendingReviewsCount)}
+                  </span>
+                )}
+                {item.key === 'content-reports' && openReportsCount > 0 && (!sidebarCollapsed || isMobile) && (
+                  <span
+                    className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums ${
+                      active ? 'bg-[#7AE36A] text-[#042A1B]' : 'bg-rose-600 text-white'
+                    }`}
+                  >
+                    {formatPersianNumber(openReportsCount)}
+                  </span>
+                )}
               </Link>
             );
           })}

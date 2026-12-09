@@ -22,6 +22,8 @@ export * from './schemas/import-package.schema';
 export * from './schemas/auth.schema';
 export * from './schemas/learning.schema';
 export * from './schemas/commerce.schema';
+export * from './schemas/exercise.schema';
+export * from './schemas/platform-features.schema';
 export * from './schemas/admin.schema';
 export * from './types/api.types';
 export * from './types/common.types';

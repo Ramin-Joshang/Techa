@@ -19,6 +19,8 @@ import { CartModel } from '../../../models/cart.model';
 import { LessonBookmarkModel } from '../../../models/lesson-bookmark.model';
 import { LessonNoteModel } from '../../../models/lesson-note.model';
 import { OtpChallengeModel } from '../../../models/otp-challenge.model';
+import { QuizAttemptModel } from '../../../models/quiz-attempt.model';
+import { ExerciseSubmissionModel } from '../../../models/exercise-submission.model';
 import {
   BadRequestError,
   ConflictError,
@@ -434,6 +436,8 @@ export class AdminUsersService {
         LessonNoteModel.deleteMany({ userId: targetObjectId }, { session }),
         UserCourseProgressModel.deleteMany({ userId: targetObjectId }, { session }),
         CourseEnrollmentModel.deleteMany({ userId: targetObjectId }, { session }),
+        QuizAttemptModel.deleteMany({ userId: targetObjectId }, { session }),
+        ExerciseSubmissionModel.deleteMany({ userId: targetObjectId }, { session }),
         targetUser.phoneE164
           ? OtpChallengeModel.deleteMany({ phoneE164: targetUser.phoneE164 }, { session })
           : Promise.resolve(),

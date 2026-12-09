@@ -22,8 +22,17 @@ describe('Phase 7 Admin RBAC, Navigation Filtering & Return URL Security', () =>
     const editorVisibleKeys = allItems
       .filter((item) => hasAdminPermission(['content_editor'], item.permission))
       .map((item) => item.key);
-    expect(editorVisibleKeys).toEqual(['dashboard', 'courses', 'media', 'pages', 'revisions']);
+    expect(editorVisibleKeys).toEqual([
+      'dashboard',
+      'courses',
+      'exercise-reviews',
+      'content-reports',
+      'media',
+      'pages',
+      'revisions',
+    ]);
     expect(editorVisibleKeys).not.toContain('settings');
+    expect(editorVisibleKeys).not.toContain('sms');
     expect(editorVisibleKeys).not.toContain('users');
     expect(editorVisibleKeys).not.toContain('audit-logs');
 
@@ -31,6 +40,8 @@ describe('Phase 7 Admin RBAC, Navigation Filtering & Return URL Security', () =>
       .filter((item) => hasAdminPermission(['admin'], item.permission))
       .map((item) => item.key);
     expect(adminVisibleKeys).toContain('settings');
+    expect(adminVisibleKeys).toContain('sms');
+    expect(adminVisibleKeys).toContain('content-reports');
     expect(adminVisibleKeys).toContain('users');
     expect(adminVisibleKeys).toContain('audit-logs');
     expect(adminVisibleKeys).toContain('revisions');

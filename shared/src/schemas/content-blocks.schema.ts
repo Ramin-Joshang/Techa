@@ -257,6 +257,66 @@ export const InteractiveExampleBlockSchema = z.object({
   data: InteractiveExampleDataSchema,
 });
 
+// 14. Quiz Block (correctOptionIndex, correctOptionIds & explanation are stripped on public responses)
+export const QuizBlockDataSchema = z
+  .object({
+    question: z
+      .string()
+      .trim()
+      .min(1, 'Quiz question cannot be empty')
+      .max(1000, 'Quiz question cannot exceed 1000 characters'),
+    options: z
+      .array(
+        z
+          .string()
+          .trim()
+          .min(1, 'Quiz option cannot be empty')
+          .max(500, 'Quiz option cannot exceed 500 characters')
+      )
+      .min(2, 'Quiz must contain at least 2 options')
+      .max(6, 'Quiz cannot exceed 6 options'),
+    multipleChoice: z.boolean().optional().default(false),
+    correctOptionIndex: z.number().int().min(0).max(5).optional(),
+    correctOptionIds: z.array(z.number().int().min(0).max(5)).max(6).optional(),
+    explanation: z
+      .string()
+      .trim()
+      .max(2000, 'Quiz explanation cannot exceed 2000 characters')
+      .optional(),
+  })
+  .superRefine((data, ctx) => {
+    const optLen = data.options.length;
+    if (
+      typeof data.correctOptionIndex === 'number' &&
+      (data.correctOptionIndex < 0 || data.correctOptionIndex >= optLen)
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['correctOptionIndex'],
+        message: 'correctOptionIndex must reference an existing option',
+      });
+    }
+    if (Array.isArray(data.correctOptionIds)) {
+      for (let i = 0; i < data.correctOptionIds.length; i++) {
+        const idx = data.correctOptionIds[i];
+        if (idx < 0 || idx >= optLen) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['correctOptionIds', i],
+            message: 'Every correctOptionIds entry must reference an existing option',
+          });
+        }
+      }
+    }
+  });
+
+export const QuizBlockSchema = z.object({
+  id: BlockIdSchema,
+  version: ContentBlockVersionSchema,
+  type: z.literal('quiz'),
+  data: QuizBlockDataSchema,
+});
+
 // Master Discriminated Union
 export const ContentBlockSchema = z.discriminatedUnion('type', [
   HeadingBlockSchema,
@@ -272,6 +332,7 @@ export const ContentBlockSchema = z.discriminatedUnion('type', [
   DownloadableFileBlockSchema,
   ListBlockSchema,
   InteractiveExampleBlockSchema,
+  QuizBlockSchema,
 ]);
 
 export type ContentBlock = z.infer<typeof ContentBlockSchema>;
@@ -288,3 +349,4 @@ export type DividerBlock = z.infer<typeof DividerBlockSchema>;
 export type DownloadableFileBlock = z.infer<typeof DownloadableFileBlockSchema>;
 export type ListBlock = z.infer<typeof ListBlockSchema>;
 export type InteractiveExampleBlock = z.infer<typeof InteractiveExampleBlockSchema>;
+export type QuizBlock = z.infer<typeof QuizBlockSchema>;

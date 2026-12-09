@@ -31,6 +31,7 @@ import {
   DownloadableFileBlockSchema,
   ListBlockSchema,
   InteractiveExampleBlockSchema,
+  QuizBlockSchema,
   CourseListQuerySchema,
   CourseSlugParamSchema,
   LessonSlugParamsSchema,
@@ -72,6 +73,7 @@ export function buildOpenApiDocument() {
   reg('DownloadableFileBlock', DownloadableFileBlockSchema);
   reg('ListBlock', ListBlockSchema);
   reg('InteractiveExampleBlock', InteractiveExampleBlockSchema);
+  reg('QuizBlock', QuizBlockSchema);
   reg('ContentBlock', ContentBlockSchema);
 
   // 4. Register Public DTOs

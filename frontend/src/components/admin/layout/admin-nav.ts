@@ -8,11 +8,14 @@ export interface AdminNavItem {
   iconName:
     | 'dashboard'
     | 'courses'
+    | 'exerciseReviews'
+    | 'contentReports'
     | 'orders'
     | 'coupons'
     | 'media'
     | 'pages'
     | 'settings'
+    | 'sms'
     | 'users'
     | 'revisions'
     | 'audit';
@@ -71,6 +74,22 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
         matchPrefixes: ['/admin/courses', '/admin/chapters', '/admin/lessons'],
       },
       {
+        key: 'exercise-reviews',
+        label: 'بازبینی تمرین‌ها',
+        href: '/admin/exercise-reviews',
+        permission: 'exercise_reviews:read',
+        iconName: 'exerciseReviews',
+        matchPrefixes: ['/admin/exercise-reviews'],
+      },
+      {
+        key: 'content-reports',
+        label: 'گزارش‌های محتوا',
+        href: '/admin/content-reports',
+        permission: 'content_reports:read',
+        iconName: 'contentReports',
+        matchPrefixes: ['/admin/content-reports'],
+      },
+      {
         key: 'media',
         label: 'کتابخانه رسانه',
         href: '/admin/media',
@@ -98,6 +117,14 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
         permission: 'settings:read',
         iconName: 'settings',
         matchPrefixes: ['/admin/settings'],
+      },
+      {
+        key: 'sms',
+        label: 'پیامک و کاوه‌نگار',
+        href: '/admin/sms',
+        permission: 'sms:read',
+        iconName: 'sms',
+        matchPrefixes: ['/admin/sms'],
       },
       {
         key: 'users',

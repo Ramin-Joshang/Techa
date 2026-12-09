@@ -187,6 +187,19 @@ export function createDefaultBlock(type: ContentBlockType): ContentBlock {
           files: getDefaultInteractiveFiles('react'),
         },
       };
+    case 'quiz':
+      return {
+        id,
+        version: 1,
+        type: 'quiz',
+        data: {
+          question: 'کدام گزینه صحیح است؟',
+          options: ['گزینه اول', 'گزینه دوم', 'گزینه سوم', 'گزینه چهارم'],
+          multipleChoice: false,
+          correctOptionIndex: 0,
+          explanation: 'توضیح تشریحی پاسخ صحیح...',
+        },
+      };
   }
 }
 
@@ -316,6 +329,46 @@ export function cleanBlockBeforeSubmit(block: ContentBlock): ContentBlock {
         }
         return next;
       });
+  }
+  if (copy.type === 'quiz' && copy.data) {
+    const rawOptions = Array.isArray(copy.data.options) ? copy.data.options : [];
+    const options = rawOptions
+      .map((opt: unknown) => (typeof opt === 'string' ? opt.trim() : ''))
+      .filter((opt: string) => opt.length > 0)
+      .slice(0, 6);
+    copy.data.options = options.length >= 2 ? options : ['گزینه اول', 'گزینه دوم'];
+    const maxIndex = copy.data.options.length - 1;
+    copy.data.multipleChoice = Boolean(copy.data.multipleChoice);
+    if (copy.data.multipleChoice) {
+      const rawIndices = Array.isArray(copy.data.correctOptionIds)
+        ? copy.data.correctOptionIds
+        : typeof copy.data.correctOptionIndex === 'number'
+          ? [copy.data.correctOptionIndex]
+          : [0];
+      const validIndices = Array.from(
+        new Set<number>(
+          rawIndices.filter(
+            (n: unknown): n is number =>
+              typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= maxIndex
+          )
+        )
+      ).sort((a, b) => a - b);
+      copy.data.correctOptionIds = validIndices.length > 0 ? validIndices : [0];
+      delete copy.data.correctOptionIndex;
+    } else {
+      const idx =
+        typeof copy.data.correctOptionIndex === 'number' &&
+        Number.isInteger(copy.data.correctOptionIndex) &&
+        copy.data.correctOptionIndex >= 0 &&
+        copy.data.correctOptionIndex <= maxIndex
+          ? copy.data.correctOptionIndex
+          : 0;
+      copy.data.correctOptionIndex = idx;
+      delete copy.data.correctOptionIds;
+    }
+    if (!copy.data.explanation?.trim()) {
+      delete copy.data.explanation;
+    }
   }
   return copy as ContentBlock;
 }

@@ -10,9 +10,9 @@ import {
   validateBlocksWithSharedSchema,
 } from '../../src/components/admin/content-editor/block-factories';
 
-describe('Phase 7 13-Block Content Editor Factories & Shared Schema Validation', () => {
-  it('creates valid default blocks for every one of the 13 content block types', () => {
-    expect(CONTENT_BLOCK_TYPES).toHaveLength(13);
+describe('Phase 7 14-Block Content Editor Factories & Shared Schema Validation', () => {
+  it('creates valid default blocks for every one of the 14 content block types', () => {
+    expect(CONTENT_BLOCK_TYPES).toHaveLength(14);
 
     const blocks: ContentBlock[] = CONTENT_BLOCK_TYPES.map((type) => {
       const block = createDefaultBlock(type);

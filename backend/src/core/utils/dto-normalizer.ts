@@ -276,10 +276,88 @@ export function normalizeContentBlocks(blocks: ContentBlock[] | any[] = []): Con
       continue;
     }
 
+    if (block.type === 'quiz' && block.data) {
+      const question = typeof block.data.question === 'string' ? block.data.question.trim() : '';
+      const options = Array.isArray(block.data.options)
+        ? block.data.options
+            .map((opt: unknown) => (typeof opt === 'string' ? opt.trim() : ''))
+            .filter((opt: string) => opt.length > 0)
+            .slice(0, 6)
+        : [];
+      if (!question || options.length < 2) {
+        continue;
+      }
+
+      const multipleChoice = Boolean(block.data.multipleChoice);
+      const rawCorrectIdx = block.data.correctOptionIndex;
+      const validCorrectIdx =
+        typeof rawCorrectIdx === 'number' &&
+        Number.isInteger(rawCorrectIdx) &&
+        rawCorrectIdx >= 0 &&
+        rawCorrectIdx < options.length
+          ? rawCorrectIdx
+          : undefined;
+
+      const rawCorrectIds = Array.isArray(block.data.correctOptionIds)
+        ? Array.from(
+            new Set<number>(
+              block.data.correctOptionIds.filter(
+                (idx: unknown): idx is number =>
+                  typeof idx === 'number' && Number.isInteger(idx) && idx >= 0 && idx < options.length
+              )
+            )
+          ).sort((a, b) => a - b)
+        : undefined;
+
+      const explanation =
+        typeof block.data.explanation === 'string' && block.data.explanation.trim().length > 0
+          ? block.data.explanation.trim()
+          : undefined;
+
+      normalized.push({
+        id: safeId,
+        version: 1,
+        type: 'quiz',
+        data: {
+          question,
+          options,
+          multipleChoice,
+          ...(validCorrectIdx !== undefined ? { correctOptionIndex: validCorrectIdx } : {}),
+          ...(rawCorrectIds && rawCorrectIds.length > 0 ? { correctOptionIds: rawCorrectIds } : {}),
+          ...(explanation ? { explanation } : {}),
+        },
+      } as ContentBlock);
+      continue;
+    }
+
     normalized.push(block);
   }
 
   return normalized;
+}
+
+/**
+ * Strictly strips sensitive quiz answer fields (correctOptionIndex, correctOptionIds, explanation)
+ * from any `quiz` content block before sending lesson/page data to public or student endpoints.
+ */
+export function stripQuizAnswersFromBlocks(blocks: ContentBlock[] = []): ContentBlock[] {
+  if (!Array.isArray(blocks)) return [];
+
+  return blocks.map((block) => {
+    if (!block || block.type !== 'quiz') {
+      return block;
+    }
+    return {
+      id: block.id,
+      version: block.version,
+      type: 'quiz',
+      data: {
+        question: block.data.question,
+        options: block.data.options,
+        multipleChoice: Boolean(block.data.multipleChoice),
+      },
+    } as ContentBlock;
+  });
 }
 
 /**

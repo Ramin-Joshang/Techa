@@ -18,3 +18,7 @@ export * from './cart.model';
 export * from './coupon.model';
 export * from './order.model';
 export * from './payment.model';
+export * from './quiz-attempt.model';
+export * from './exercise.model';
+export * from './exercise-submission.model';
+export * from './content-report.model';
