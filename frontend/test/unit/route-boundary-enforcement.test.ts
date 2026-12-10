@@ -270,6 +270,7 @@ describe('Phase 1 Public Route Boundary Enforcement Guard', () => {
     const allowedAccountPaths = [
       '/account',
       '/account/courses',
+      '/account/exercises',
       '/account/bookmarks',
       '/account/notes',
       '/account/profile',
@@ -284,16 +285,37 @@ describe('Phase 1 Public Route Boundary Enforcement Guard', () => {
       });
     }
 
+    const allowedAdminFeaturePaths = [
+      '/admin/exercise-reviews',
+      '/admin/content-reports',
+      '/admin/sms',
+    ];
+
+    for (const p of allowedAdminFeaturePaths) {
+      it(`allows admin feature route ${p} with X-Robots-Tag noindex`, () => {
+        const res = testAccountProxy(p);
+        expect(res.allowed).toBe(true);
+        expect(res.robotsHeader).toBe('noindex, nofollow');
+      });
+    }
+
     const allowedLearningApiPaths = [
       '/api/v1/account/overview',
       '/api/v1/progress/my-summary',
       '/api/v1/bookmarks',
       '/api/v1/notes',
       '/api/v1/lessons/507f1f77bcf86cd799439011/user-state',
+      '/api/v1/quizzes/check',
+      '/api/v1/exercises/my-submissions',
+      '/api/v1/content-reports',
+      '/api/v1/search/quick',
+      '/api/v1/admin/sms/account-info',
+      '/api/v1/admin/content-reports/stats',
+      '/api/v1/admin/exercise-reviews/stats',
     ];
 
     for (const apiPath of allowedLearningApiPaths) {
-      it(`allows student learning API proxy route ${apiPath}`, () => {
+      it(`allows student/platform API proxy route ${apiPath}`, () => {
         const res = testAccountProxy(apiPath);
         expect(res.allowed).toBe(true);
       });

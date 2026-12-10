@@ -102,6 +102,9 @@ function isAllowedAdminRoute(pathname) {
     normalized === '/admin/login' ||
     normalized === '/admin/courses' ||
     normalized === '/admin/courses/new' ||
+    normalized === '/admin/exercise-reviews' ||
+    normalized === '/admin/content-reports' ||
+    normalized === '/admin/sms' ||
     normalized === '/admin/coupons' ||
     normalized === '/admin/orders' ||
     normalized === '/admin/media' ||
@@ -161,6 +164,15 @@ function isAllowedAdminRoute(pathname) {
     return true;
   }
 
+  // /admin/exercise-reviews/:submissionId
+  if (
+    segments[0] === 'exercise-reviews' &&
+    segments.length === 2 &&
+    OBJECT_ID_REGEX.test(segments[1])
+  ) {
+    return true;
+  }
+
   return false;
 }
 
@@ -173,6 +185,7 @@ function isAllowedAccountRoute(pathname) {
   if (
     normalized === '/account' ||
     normalized === '/account/courses' ||
+    normalized === '/account/exercises' ||
     normalized === '/account/orders' ||
     normalized === '/account/bookmarks' ||
     normalized === '/account/notes' ||
@@ -230,6 +243,11 @@ export function proxy(request) {
     pathname.startsWith('/api/v1/checkout') ||
     pathname.startsWith('/api/v1/payments') ||
     pathname.startsWith('/api/v1/orders') ||
+    pathname.startsWith('/api/v1/quizzes') ||
+    pathname.startsWith('/api/v1/exercises') ||
+    pathname.startsWith('/api/v1/content-reports') ||
+    pathname.startsWith('/api/v1/search') ||
+    pathname.startsWith('/api/admin') ||
     pathname.startsWith('/api/account') ||
     pathname.startsWith('/api/progress') ||
     pathname.startsWith('/api/bookmarks') ||
@@ -239,6 +257,10 @@ export function proxy(request) {
     pathname.startsWith('/api/checkout') ||
     pathname.startsWith('/api/payments') ||
     pathname.startsWith('/api/orders') ||
+    pathname.startsWith('/api/quizzes') ||
+    pathname.startsWith('/api/exercises') ||
+    pathname.startsWith('/api/content-reports') ||
+    pathname.startsWith('/api/search') ||
     pathname === '/api/internal/revalidate' ||
     pathname.startsWith('/api-docs') ||
     pathname === '/backend' ||

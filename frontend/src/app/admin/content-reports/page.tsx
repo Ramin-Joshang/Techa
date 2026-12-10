@@ -21,6 +21,7 @@ import {
   ContentReportItemDto,
   ContentReportStatus,
 } from '@techa/shared';
+import AdminGuard from '../../../components/admin/auth/AdminGuard';
 import { useAdminAuth } from '../../../context/AdminAuthContext';
 import { adminClient, getAdminErrorMessage } from '../../../lib/admin/admin-client';
 import { formatPersianDateTime, formatPersianNumber } from '../../../lib/admin/admin-formatters';
@@ -85,7 +86,7 @@ const STATUS_LABELS: Record<
   },
 };
 
-export default function AdminContentReportsPage() {
+function AdminContentReportsContent() {
   const { hasPermission } = useAdminAuth();
   const toast = useAdminToast();
 
@@ -590,5 +591,13 @@ export default function AdminContentReportsPage() {
         message="آیا از حذف این گزارش محتوا اطمینان دارید؟ این عملیات قابل بازگشت نیست."
       />
     </div>
+  );
+}
+
+export default function AdminContentReportsPage() {
+  return (
+    <AdminGuard requiredPermission="content_reports:read">
+      <AdminContentReportsContent />
+    </AdminGuard>
   );
 }

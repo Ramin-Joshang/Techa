@@ -35,6 +35,7 @@ import {
   hasKavenegarSmsPrimaryToken,
   hasKavenegarVoicePrimaryToken,
 } from '@techa/shared';
+import AdminGuard from '../../../components/admin/auth/AdminGuard';
 import { useAdminAuth } from '../../../context/AdminAuthContext';
 import { adminClient, getAdminErrorMessage } from '../../../lib/admin/admin-client';
 import { formatPersianNumber } from '../../../lib/admin/admin-formatters';
@@ -120,7 +121,7 @@ function ApprovalStatusBadge({ status }: { status: string }) {
   );
 }
 
-export default function AdminSmsPage() {
+function AdminSmsContent() {
   const { hasPermission } = useAdminAuth();
   const toast = useAdminToast();
 
@@ -182,17 +183,36 @@ export default function AdminSmsPage() {
     setOverviewLoading(true);
     setOverviewError(null);
     try {
-      const [infoRes, cfgRes] = await Promise.all([
+      const [infoResult, cfgResult] = await Promise.allSettled([
         adminClient.getSmsAccountInfo(),
         adminClient.getSmsConfig(),
       ]);
-      setAccountInfo(infoRes);
-      setAccountConfig(cfgRes);
-      setCfgApilogs(cfgRes.apilogs);
-      setCfgDebugmode(cfgRes.debugmode);
-      setCfgDefaultSender(cfgRes.defaultsender || '');
-      setCfgMinCreditAlarmToman(cfgRes.mincreditalarmToman || 0);
-      setCfgResendFailed(cfgRes.resendfailed);
+
+      const errors: string[] = [];
+      if (infoResult.status === 'fulfilled') {
+        setAccountInfo(infoResult.value);
+      } else {
+        errors.push(getAdminErrorMessage(infoResult.reason));
+      }
+
+      if (cfgResult.status === 'fulfilled') {
+        const cfgRes = cfgResult.value;
+        setAccountConfig(cfgRes);
+        setCfgApilogs(cfgRes.apilogs);
+        setCfgDebugmode(cfgRes.debugmode);
+        setCfgDefaultSender(cfgRes.defaultsender || '');
+        setCfgMinCreditAlarmToman(cfgRes.mincreditalarmToman || 0);
+        setCfgResendFailed(cfgRes.resendfailed);
+      } else {
+        const msg = getAdminErrorMessage(cfgResult.reason);
+        if (!errors.includes(msg)) errors.push(msg);
+      }
+
+      if (errors.length > 0 && infoResult.status === 'rejected' && cfgResult.status === 'rejected') {
+        setOverviewError(errors[0]);
+      } else if (errors.length > 0) {
+        setOverviewError(errors[0]);
+      }
     } catch (err) {
       setOverviewError(getAdminErrorMessage(err));
     } finally {
@@ -1493,5 +1513,13 @@ export default function AdminSmsPage() {
         }
       />
     </div>
+  );
+}
+
+export default function AdminSmsPage() {
+  return (
+    <AdminGuard requiredPermission="sms:read">
+      <AdminSmsContent />
+    </AdminGuard>
   );
 }
