@@ -23,6 +23,7 @@ import {
   ReceiptText,
   Tag,
   ClipboardCheck,
+  Code2,
   Flag,
   MessageSquareText,
 } from 'lucide-react';
@@ -38,6 +39,8 @@ function NavIcon({ name, className }: { name: AdminNavItem['iconName']; classNam
       return <LayoutDashboard className={className} />;
     case 'courses':
       return <BookOpen className={className} />;
+    case 'exercises':
+      return <Code2 className={className} />;
     case 'exerciseReviews':
       return <ClipboardCheck className={className} />;
     case 'contentReports':

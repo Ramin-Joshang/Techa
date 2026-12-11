@@ -286,6 +286,7 @@ describe('Phase 1 Public Route Boundary Enforcement Guard', () => {
     }
 
     const allowedAdminFeaturePaths = [
+      '/admin/exercises',
       '/admin/exercise-reviews',
       '/admin/content-reports',
       '/admin/sms',
@@ -307,8 +308,10 @@ describe('Phase 1 Public Route Boundary Enforcement Guard', () => {
       '/api/v1/lessons/507f1f77bcf86cd799439011/user-state',
       '/api/v1/quizzes/check',
       '/api/v1/exercises/my-submissions',
+      '/api/v1/courses/html/exercises-summary',
       '/api/v1/content-reports',
       '/api/v1/search/quick',
+      '/api/v1/admin/exercises',
       '/api/v1/admin/sms/account-info',
       '/api/v1/admin/content-reports/stats',
       '/api/v1/admin/exercise-reviews/stats',

@@ -632,21 +632,22 @@ export default function InteractiveSandbox({
     }
 
     if (activeTab === 'split') {
-      return 'grid grid-cols-1 lg:grid-cols-2 h-[580px] lg:h-[460px] min-h-0 overflow-hidden';
+      return 'grid grid-cols-1 lg:grid-cols-2 lg:h-[420px] min-h-0 overflow-hidden';
     }
-    return 'grid grid-cols-1 h-[460px] min-h-0 overflow-hidden';
+    if (activeTab === 'code') {
+      return 'grid grid-cols-1 h-[320px] max-h-[320px] lg:h-[420px] lg:max-h-[420px] min-h-0 overflow-hidden';
+    }
+    return 'grid grid-cols-1 h-[320px] sm:h-[360px] lg:h-[420px] max-h-[420px] min-h-0 overflow-hidden';
   }, [activeTab, isExpanded]);
 
   const codePaneHeightClass = isExpanded
     ? 'h-full min-h-0 overflow-hidden'
-    : activeTab === 'split'
-      ? 'h-[290px] lg:h-full min-h-0 overflow-hidden'
-      : 'h-full min-h-0 overflow-hidden';
+    : 'h-[320px] max-h-[320px] lg:h-[420px] lg:max-h-[420px] min-h-0 overflow-hidden';
 
   const previewPaneHeightClass = isExpanded
     ? 'h-full min-h-0 overflow-hidden'
     : activeTab === 'split'
-      ? 'h-[290px] lg:h-full min-h-0 overflow-hidden'
+      ? 'h-[280px] sm:h-[340px] lg:h-[420px] lg:max-h-[420px] min-h-0 overflow-hidden'
       : 'h-full min-h-0 overflow-hidden';
 
   const previewFrameWidthClass =
@@ -818,13 +819,19 @@ export default function InteractiveSandbox({
               <button
                 type="button"
                 onClick={() => setIsFullscreen((v) => !v)}
-                title={isFullscreen ? 'خروج از تمام‌صفحه' : 'نمایش تمام‌صفحه'}
-                className="px-2 py-1.5 rounded-lg bg-slate-800/70 hover:bg-slate-800 text-slate-300 hover:text-white transition-colors border border-slate-700/80 inline-flex items-center gap-1 text-xs"
+                title={isFullscreen ? 'خروج از تمام‌صفحه' : 'بزرگ‌نمایی تمام‌صفحه'}
+                className="px-2 sm:px-2.5 py-1.5 rounded-lg bg-slate-800/70 hover:bg-slate-800 text-slate-300 hover:text-white transition-colors border border-slate-700/80 inline-flex items-center gap-1.5 text-[11px] font-sans font-medium"
               >
                 {isFullscreen ? (
-                  <Minimize2 className="w-3.5 h-3.5 text-emerald-400" />
+                  <>
+                    <Minimize2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                    <span className="hidden sm:inline">خروج از تمام‌صفحه</span>
+                  </>
                 ) : (
-                  <Maximize2 className="w-3.5 h-3.5" />
+                  <>
+                    <Maximize2 className="w-3.5 h-3.5 shrink-0" />
+                    <span className="hidden sm:inline">بزرگ‌نمایی</span>
+                  </>
                 )}
               </button>
 
@@ -1033,7 +1040,7 @@ export default function InteractiveSandbox({
                 />
               ) : (
                 <pre
-                  className="h-full w-full overflow-auto p-4 font-mono text-[13px] leading-6 text-slate-100 bg-[#0d131a] m-0 text-left"
+                  className="h-full w-full overflow-auto techa-dark-scrollbar p-4 font-mono text-[13px] leading-6 text-slate-100 bg-[#0d131a] m-0 text-left"
                   dir="ltr"
                 >
                   <code>{currentCode}</code>
@@ -1272,7 +1279,7 @@ export default function InteractiveSandbox({
 
       {consoleOpen && (
         <div
-          className="bg-[#06090c] border-t border-slate-800/90 h-36 overflow-y-auto px-4 py-2.5 space-y-1 font-mono text-xs text-left shrink-0"
+          className="bg-[#06090c] border-t border-slate-800/90 min-h-[112px] max-h-[220px] overflow-y-auto techa-dark-scrollbar px-4 py-2.5 space-y-1 font-mono text-xs text-left shrink-0"
           dir="ltr"
         >
           {filteredConsoleEntries.length === 0 ? (

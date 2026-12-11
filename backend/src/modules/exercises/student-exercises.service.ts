@@ -6,6 +6,8 @@ import {
   AccountExercisesQuery,
   LessonExercisesResponseDto,
   LessonExerciseListItemDto,
+  CourseExercisesSummaryDto,
+  CourseExerciseSampleItemDto,
   StudentExerciseWorkspaceDto,
   ExerciseSolutionDto,
   AccountExercisesResponseDto,
@@ -240,8 +242,9 @@ export class StudentExercisesService {
     }
 
     const items: LessonExerciseListItemDto[] = exercises.map((ex) => {
-      const canAccess = isPurchased || (isAuthenticated && Boolean(ex.isFreePreview));
-      const sub = canAccess ? submissionMap.get(ex._id.toString()) : undefined;
+      const isFreePreview = Boolean(ex.isFreePreview);
+      const isUnlocked = isPurchased || isFreePreview;
+      const sub = isAuthenticated && isUnlocked ? submissionMap.get(ex._id.toString()) : undefined;
       const latestMeta = sub ? getLatestReviewMeta(sub.revisions) : null;
 
       return {
@@ -254,8 +257,8 @@ export class StudentExercisesService {
         difficulty: ex.difficulty,
         reviewMode: ex.reviewMode,
         submissionType: ex.submissionType,
-        isFreePreview: Boolean(ex.isFreePreview),
-        locked: !canAccess,
+        isFreePreview,
+        locked: !isUnlocked,
         hintsCount: Array.isArray(ex.hints) ? ex.hints.length : 0,
         checklistCount: Array.isArray(ex.checklist) ? ex.checklist.length : 0,
         submission: sub
@@ -284,6 +287,121 @@ export class StudentExercisesService {
       isAuthenticated,
       totalCount: items.length,
       exercises: items,
+    };
+  }
+
+  /**
+   * GET /api/v1/public/courses/:courseSlug/exercises-summary (optionalAuth)
+   * Returns aggregate exercise counts across a course, breakdown by difficulty,
+   * up to 6 sample exercises (prioritizing free previews), and completion count for enrolled buyers.
+   */
+  public async getCourseExercisesSummary(
+    courseSlug: string,
+    userId?: string
+  ): Promise<CourseExercisesSummaryDto> {
+    const cleanSlug = (courseSlug || '').trim().toLowerCase();
+    if (!cleanSlug) {
+      throw new NotFoundError('دوره مورد نظر یافت نشد');
+    }
+
+    const course = await CourseModel.findOne({
+      slug: cleanSlug,
+      status: 'published',
+    })
+      .select({ _id: 1, slug: 1 })
+      .lean<CourseRaw | null>();
+
+    if (!course) {
+      throw new NotFoundError('دوره مورد نظر یافت نشد');
+    }
+
+    const publishedLessons = await LessonModel.find({
+      courseId: course._id,
+      status: 'published',
+    })
+      .select({ _id: 1, slug: 1, title: 1 })
+      .lean<LessonRaw[]>();
+
+    const lessonMap = new Map(publishedLessons.map((l) => [l._id.toString(), l]));
+    const publishedLessonIds = publishedLessons.map((l) => l._id);
+
+    const exercises =
+      publishedLessonIds.length > 0
+        ? await ExerciseModel.find({
+            courseId: course._id,
+            lessonId: { $in: publishedLessonIds },
+            isPublished: true,
+          })
+            .select({
+              _id: 1,
+              lessonId: 1,
+              order: 1,
+              title: 1,
+              summary: 1,
+              difficulty: 1,
+              reviewMode: 1,
+              isFreePreview: 1,
+            })
+            .sort({ isFreePreview: -1, order: 1, _id: 1 })
+            .lean<ExerciseRaw[]>()
+        : [];
+
+    const byDifficulty = {
+      easy: 0,
+      medium: 0,
+      hard: 0,
+      challenge: 0,
+    };
+    let freePreviewCount = 0;
+
+    for (const ex of exercises) {
+      if (ex.isFreePreview) freePreviewCount++;
+      if (ex.difficulty === 'easy') byDifficulty.easy++;
+      else if (ex.difficulty === 'medium') byDifficulty.medium++;
+      else if (ex.difficulty === 'hard') byDifficulty.hard++;
+      else if (ex.difficulty === 'challenge') byDifficulty.challenge++;
+    }
+
+    const sampleExercises: CourseExerciseSampleItemDto[] = [];
+    for (const ex of exercises.slice(0, 6)) {
+      const lesson = lessonMap.get(ex.lessonId.toString());
+      if (!lesson) continue;
+      sampleExercises.push({
+        id: ex._id.toString(),
+        title: ex.title,
+        summary: ex.summary,
+        difficulty: ex.difficulty,
+        reviewMode: ex.reviewMode,
+        isFreePreview: Boolean(ex.isFreePreview),
+        lessonId: lesson._id.toString(),
+        lessonSlug: lesson.slug,
+        lessonTitle: lesson.title,
+      });
+    }
+
+    const isAuthenticated = Boolean(userId && Types.ObjectId.isValid(userId));
+    const isPurchased = isAuthenticated
+      ? await enrollmentService.hasActiveCoursePurchase(userId!, course._id)
+      : false;
+
+    let completedCount = 0;
+    if (isPurchased && exercises.length > 0) {
+      completedCount = await ExerciseSubmissionModel.countDocuments({
+        userId: new Types.ObjectId(userId!),
+        exerciseId: { $in: exercises.map((e) => e._id) },
+        status: { $in: ['completed', 'approved'] },
+      });
+    }
+
+    return {
+      courseId: course._id.toString(),
+      courseSlug: course.slug,
+      totalCount: exercises.length,
+      freePreviewCount,
+      byDifficulty,
+      sampleExercises,
+      isPurchased,
+      completedCount,
     };
   }
 
@@ -889,6 +1007,8 @@ export class StudentExercisesService {
         exerciseSummary: ex.summary,
         difficulty: ex.difficulty,
         reviewMode: ex.reviewMode,
+        isFreePreview: Boolean(ex.isFreePreview),
+        isCoursePurchased: enrolledCourseIds.has(course._id.toString()),
         courseId: course._id.toString(),
         courseSlug: course.slug,
         courseTitle: course.title,

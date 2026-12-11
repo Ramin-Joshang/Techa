@@ -1,6 +1,7 @@
 import type {
   AccountExercisesQuery,
   AccountExercisesResponseDto,
+  CourseExercisesSummaryDto,
   ExerciseCodeBundle,
   ExerciseDifficulty,
   ExerciseReviewMode,
@@ -251,6 +252,29 @@ export const exercisesClient = {
       throw err;
     }
     return json.data as LessonExercisesResponseDto;
+  },
+
+  async getCourseExercisesSummary(courseSlug: string): Promise<CourseExercisesSummaryDto> {
+    const res = await fetch(
+      `${API_BASE_URL}/api/v1/public/courses/${encodeURIComponent(courseSlug)}/exercises-summary`,
+      {
+        method: 'GET',
+        credentials: 'include',
+        headers: { Accept: 'application/json' },
+        cache: 'no-store',
+      }
+    );
+    const json = await res.json().catch(() => null);
+    if (!res.ok || !json?.success) {
+      const err = new Error(json?.error?.message || 'خطا در دریافت خلاصه تمرین‌های دوره') as Error & {
+        status?: number;
+        code?: string;
+      };
+      err.status = res.status;
+      err.code = json?.error?.code;
+      throw err;
+    }
+    return json.data as CourseExercisesSummaryDto;
   },
 
   async getWorkspace(exerciseId: string): Promise<StudentExerciseWorkspaceDto> {

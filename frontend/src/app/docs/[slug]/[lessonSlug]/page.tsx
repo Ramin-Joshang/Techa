@@ -20,6 +20,7 @@ import LessonTableOfContents from '../../../../components/docs/LessonTableOfCont
 import LessonWorkspaceClient from '../../../../components/docs/LessonWorkspaceClient';
 import LessonLearningBar from '../../../../components/docs/LessonLearningBar';
 import LessonExercisesSection from '../../../../components/docs/exercises/LessonExercisesSection';
+import LessonExercisesQuickJump from '../../../../components/docs/exercises/LessonExercisesQuickJump';
 import {
   LessonReadingProgress,
   CopyLessonLinkButton,
@@ -251,6 +252,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
+                <LessonExercisesQuickJump lessonId={lesson.id} />
                 <ContentReportButton
                   courseId={lesson.courseId}
                   lessonId={lesson.id}

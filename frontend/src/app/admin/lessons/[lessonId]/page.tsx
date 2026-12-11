@@ -467,7 +467,7 @@ function LessonEditorContent() {
           >
             <Code2 className="w-4 h-4" />
             <span>
-              تمرین‌های درس
+              تمرین‌های این درس
               {exercisesCount !== null ? ` (${formatPersianNumber(exercisesCount)})` : ''}
             </span>
           </button>

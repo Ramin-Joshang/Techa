@@ -266,8 +266,14 @@ export const AdminCreateExerciseDtoSchema = z
   })
   .strict();
 
+export const AdminCreateStandaloneExerciseDtoSchema = AdminCreateExerciseDtoSchema.extend({
+  lessonId: ObjectIdSchema,
+  courseId: ObjectIdSchema.optional(),
+}).strict();
+
 export const AdminUpdateExerciseDtoSchema = z
   .object({
+    lessonId: ObjectIdSchema.optional(),
     title: z.string().trim().min(2).max(180).optional(),
     summary: z.string().trim().min(2).max(400).optional(),
     description: z.string().trim().min(5).max(15000).optional(),
@@ -286,6 +292,19 @@ export const AdminUpdateExerciseDtoSchema = z
     solutionExplanation: z.string().trim().max(15000).optional().nullable(),
   })
   .strict();
+
+export const AdminExerciseListQuerySchema = z.object({
+  courseId: ObjectIdSchema.optional(),
+  lessonId: ObjectIdSchema.optional(),
+  difficulty: z.enum(['all', ...EXERCISE_DIFFICULTIES]).optional().default('all'),
+  reviewMode: z.enum(['all', ...EXERCISE_REVIEW_MODES]).optional().default('all'),
+  isFreePreview: z.enum(['all', 'true', 'false']).optional().default('all'),
+  isPublished: z.enum(['all', 'true', 'false']).optional().default('all'),
+  search: z.string().trim().max(100).optional(),
+  q: z.string().trim().max(100).optional(),
+  page: z.coerce.number().int().min(1).optional().default(1),
+  limit: z.coerce.number().int().min(1).max(100).optional().default(20),
+});
 
 export const AdminReorderExercisesDtoSchema = z
   .object({
@@ -336,7 +355,9 @@ export const AdminSubmitExerciseReviewDtoSchema = z
   .strict();
 
 export type AdminCreateExerciseDto = z.infer<typeof AdminCreateExerciseDtoSchema>;
+export type AdminCreateStandaloneExerciseDto = z.infer<typeof AdminCreateStandaloneExerciseDtoSchema>;
 export type AdminUpdateExerciseDto = z.infer<typeof AdminUpdateExerciseDtoSchema>;
+export type AdminExerciseListQuery = z.infer<typeof AdminExerciseListQuerySchema>;
 export type AdminReorderExercisesDto = z.infer<typeof AdminReorderExercisesDtoSchema>;
 export type AdminExerciseReviewListQuery = z.infer<typeof AdminExerciseReviewListQuerySchema>;
 export type AdminSubmitExerciseReviewDto = z.infer<typeof AdminSubmitExerciseReviewDtoSchema>;
@@ -457,6 +478,34 @@ export interface ExerciseSolutionDto {
   solutionExplanation: string | null;
 }
 
+export interface CourseExerciseSampleItemDto {
+  id: string;
+  title: string;
+  summary: string;
+  difficulty: ExerciseDifficulty;
+  reviewMode: ExerciseReviewMode;
+  isFreePreview: boolean;
+  lessonId: string;
+  lessonSlug: string;
+  lessonTitle: string;
+}
+
+export interface CourseExercisesSummaryDto {
+  courseId: string;
+  courseSlug: string;
+  totalCount: number;
+  freePreviewCount: number;
+  byDifficulty: {
+    easy: number;
+    medium: number;
+    hard: number;
+    challenge: number;
+  };
+  sampleExercises: CourseExerciseSampleItemDto[];
+  isPurchased: boolean;
+  completedCount: number;
+}
+
 export interface AccountExerciseItemDto {
   submissionId: string;
   exerciseId: string;
@@ -464,6 +513,8 @@ export interface AccountExerciseItemDto {
   exerciseSummary: string;
   difficulty: ExerciseDifficulty;
   reviewMode: ExerciseReviewMode;
+  isFreePreview?: boolean;
+  isCoursePurchased?: boolean;
   courseId: string;
   courseSlug: string;
   courseTitle: string;
@@ -504,7 +555,11 @@ export interface AccountExercisesResponseDto {
 export interface AdminExerciseDto {
   id: string;
   courseId: string;
+  courseTitle?: string;
+  courseSlug?: string;
   lessonId: string;
+  lessonTitle?: string;
+  lessonSlug?: string;
   order: number;
   isPublished: boolean;
   title: string;

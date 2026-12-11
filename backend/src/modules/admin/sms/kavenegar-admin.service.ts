@@ -73,37 +73,201 @@ export function normalizeApiLogsMode(value: unknown): KavenegarApiLogsMode {
   return 'justfaults';
 }
 
-function normalizeTemplateItem(raw: Record<string, unknown>): SmsTemplateItemDto {
-  const idNum = Number(raw.id ?? raw.templateId ?? 0);
-  const switchTtlRaw = raw.switchTTL ?? raw.switchTtl ?? raw.switch_ttl;
-  const switchTTL =
-    switchTtlRaw !== undefined && switchTtlRaw !== null && switchTtlRaw !== ''
-      ? Number(switchTtlRaw)
-      : null;
+function buildLowercaseMap(raw: unknown): Record<string, unknown> {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return {};
+  }
+  const map: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
+    map[key.toLowerCase()] = value;
+  }
+  return map;
+}
+
+function pickFirst(map: Record<string, unknown>, keys: string[]): unknown {
+  for (const key of keys) {
+    const val = map[key.toLowerCase()];
+    if (val !== undefined && val !== null) {
+      return val;
+    }
+  }
+  return undefined;
+}
+
+function pickString(map: Record<string, unknown>, keys: string[], fallback = ''): string {
+  for (const key of keys) {
+    const val = map[key.toLowerCase()];
+    if (val !== undefined && val !== null && String(val).length > 0) {
+      return String(val);
+    }
+  }
+  return fallback;
+}
+
+function pickNumber(map: Record<string, unknown>, keys: string[]): number | null {
+  for (const key of keys) {
+    const val = map[key.toLowerCase()];
+    if (val !== undefined && val !== null && val !== '') {
+      const parsed = Number(val);
+      if (Number.isFinite(parsed)) {
+        return parsed;
+      }
+    }
+  }
+  return null;
+}
+
+export function normalizeApprovalStatus(value: unknown): {
+  approvalStatus: 'Approved' | 'PendingReview' | 'Rejected' | 'Unknown';
+  rawApprovalStatus: string;
+} {
+  const rawStr = value !== undefined && value !== null ? String(value).trim() : '';
+  if (!rawStr) {
+    return { approvalStatus: 'Unknown', rawApprovalStatus: '' };
+  }
+
+  const compact = rawStr.toLowerCase().replace(/[\s_-]+/g, '');
+  if (compact === 'approved' || compact === 'accepted' || compact === 'confirmed' || compact === 'active' || compact === '1') {
+    return { approvalStatus: 'Approved', rawApprovalStatus: rawStr };
+  }
+  if (
+    compact === 'pendingreview' ||
+    compact === 'pending' ||
+    compact === 'inreview' ||
+    compact === 'waiting' ||
+    compact === 'underreview' ||
+    compact === '0'
+  ) {
+    return { approvalStatus: 'PendingReview', rawApprovalStatus: rawStr };
+  }
+  if (
+    compact === 'rejected' ||
+    compact === 'denied' ||
+    compact === 'disapproved' ||
+    compact === 'declined' ||
+    compact === '2'
+  ) {
+    return { approvalStatus: 'Rejected', rawApprovalStatus: rawStr };
+  }
+
+  return { approvalStatus: 'Unknown', rawApprovalStatus: rawStr };
+}
+
+export function normalizeSendPriority(
+  priorityRaw: unknown,
+  sendMethodRaw: unknown
+): { sendPriority: 'SMS' | 'Call'; sendMethod: 1 | 2 } {
+  if (priorityRaw !== undefined && priorityRaw !== null && String(priorityRaw).trim() !== '') {
+    const normalized = String(priorityRaw).trim().toLowerCase();
+    if (normalized === 'call' || normalized === 'voice' || normalized === '2') {
+      return { sendPriority: 'Call', sendMethod: 2 };
+    }
+    if (normalized === 'sms' || normalized === 'text' || normalized === '1') {
+      return { sendPriority: 'SMS', sendMethod: 1 };
+    }
+  }
+
+  if (sendMethodRaw !== undefined && sendMethodRaw !== null && String(sendMethodRaw).trim() !== '') {
+    const num = Number(sendMethodRaw);
+    if (num === 2 || String(sendMethodRaw).trim().toLowerCase() === 'call') {
+      return { sendPriority: 'Call', sendMethod: 2 };
+    }
+  }
+
+  return { sendPriority: 'SMS', sendMethod: 1 };
+}
+
+export function extractKavenegarEntries(entries: unknown): Record<string, unknown>[] {
+  if (!entries) return [];
+  if (Array.isArray(entries)) {
+    return entries.filter(
+      (item): item is Record<string, unknown> =>
+        Boolean(item) && typeof item === 'object' && !Array.isArray(item)
+    );
+  }
+  if (typeof entries === 'object') {
+    return [entries as Record<string, unknown>];
+  }
+  return [];
+}
+
+export function normalizeKavenegarTemplate(raw: Record<string, unknown>): SmsTemplateItemDto {
+  const map = buildLowercaseMap(raw);
+
+  const idNum = pickNumber(map, ['id', 'templateid']) ?? 0;
+  const name = pickString(map, ['name', 'templatename'], '');
+  const smsMessage = pickString(map, ['smsmessage', 'textmessage', 'message', 'body'], '');
+  const callMessage = pickString(map, ['callmessage', 'voicemessage', 'callbody'], '');
+  const primaryLineNumber = pickString(map, ['primarylinenumber', 'primaryline', 'sender'], '');
+  const secondaryLineNumber = pickString(map, ['secondarylinenumber', 'secondaryline'], '');
+
+  const sendPriorityRaw = pickFirst(map, ['sendpriority']);
+  const sendMethodRaw = pickFirst(map, ['sendmethod']);
+  const { sendPriority, sendMethod } = normalizeSendPriority(sendPriorityRaw, sendMethodRaw);
+
+  const fallbackRaw = pickNumber(map, ['fallbackmethod', 'fall_back_method']);
+  const fallBackMethod =
+    fallbackRaw !== null && [0, 1, 2, 3].includes(fallbackRaw) ? fallbackRaw : 3;
+
+  const sourceTypeRaw = pickNumber(map, ['sourcetype', 'source_type']);
+  const sourceType = sourceTypeRaw !== null && [0, 1].includes(sourceTypeRaw) ? sourceTypeRaw : 0;
+
+  const sourceUrl = pickString(map, ['sourceurl', 'source_url'], '');
+  const sourceName = pickString(map, ['sourcename', 'source_name'], '');
+
+  const switchTtlNum = pickNumber(map, ['switchttl', 'switch_ttl']);
+  const switchTTL = switchTtlNum !== null ? switchTtlNum : 0;
+
+  const approvalRaw = pickFirst(map, ['approvalstatus', 'approval_status', 'status']);
+  const { approvalStatus, rawApprovalStatus } = normalizeApprovalStatus(approvalRaw);
 
   return {
     id: Number.isFinite(idNum) ? idNum : 0,
-    name: String(raw.name ?? ''),
-    smsMessage: String(raw.smsMessage ?? raw.textMessage ?? ''),
-    callMessage: String(raw.callMessage ?? raw.voiceMessage ?? ''),
-    primaryLineNumber: String(raw.primaryLineNumber ?? ''),
-    secondaryLineNumber: String(raw.secondaryLineNumber ?? ''),
-    sendPriority:
-      raw.sendPriority !== undefined && raw.sendPriority !== null
-        ? (raw.sendPriority as number | string)
-        : null,
-    switchTTL: switchTTL !== null && Number.isFinite(switchTTL) ? switchTTL : null,
-    approvalStatus: String(raw.approvalStatus ?? 'PendingReview'),
-    sourceType:
-      raw.sourceType !== undefined && raw.sourceType !== null ? Number(raw.sourceType) : null,
-    sendMethod:
-      raw.sendMethod !== undefined && raw.sendMethod !== null ? Number(raw.sendMethod) : null,
-    fallBackMethod:
-      raw.fallBackMethod !== undefined && raw.fallBackMethod !== null
-        ? Number(raw.fallBackMethod)
-        : null,
-    sourceUrl: raw.sourceUrl ? String(raw.sourceUrl) : undefined,
-    sourceName: raw.sourceName ? String(raw.sourceName) : undefined,
+    name,
+    smsMessage,
+    callMessage,
+    primaryLineNumber,
+    secondaryLineNumber,
+    sendPriority,
+    sendMethod,
+    fallBackMethod,
+    sourceType,
+    sourceUrl,
+    sourceName,
+    switchTTL,
+    approvalStatus,
+    rawApprovalStatus,
+  };
+}
+
+export function normalizeKavenegarMetadata(
+  metadata: unknown,
+  fallbackCount: number,
+  fallbackPage: number
+): {
+  totalCount: number;
+  currentPage: number;
+  totalPages: number;
+  pageSize: number;
+} {
+  const map = buildLowercaseMap(metadata);
+  const totalCount = pickNumber(map, ['totalcount', 'total_count', 'total']) ?? fallbackCount;
+  const currentPage = pickNumber(map, ['currentpage', 'current_page', 'page']) ?? fallbackPage;
+  const pageSizeRaw = pickNumber(map, ['pagesize', 'page_size', 'limit']);
+  const pageSize = pageSizeRaw && pageSizeRaw > 0 ? pageSizeRaw : fallbackCount || 20;
+  const totalPagesRaw = pickNumber(map, ['totalpages', 'total_pages']);
+  const totalPages =
+    totalPagesRaw && totalPagesRaw > 0
+      ? totalPagesRaw
+      : pageSize > 0
+        ? Math.max(1, Math.ceil(totalCount / pageSize))
+        : 1;
+
+  return {
+    totalCount: Math.max(0, totalCount),
+    currentPage: Math.max(1, currentPage),
+    totalPages: Math.max(1, totalPages),
+    pageSize: Math.max(1, pageSize),
   };
 }
 
@@ -334,21 +498,20 @@ export class KavenegarAdminService {
   // ---------------------------------------------------------------------------
   public async getAccountInfo(): Promise<SmsAccountInfoDto> {
     const res = await this.requestKavenegar('GET', 'account/info.json');
-    const raw = (Array.isArray(res.entries) ? res.entries[0] : res.entries) as
-      | Record<string, unknown>
-      | undefined;
+    const raw = extractKavenegarEntries(res.entries)[0];
+    const map = buildLowercaseMap(raw);
 
-    const remainCreditRial = Number(raw?.remaincredit ?? 0);
-    const safeRial = Number.isFinite(remainCreditRial) ? Math.max(0, Math.floor(remainCreditRial)) : 0;
-    const expireUnixRaw = raw?.expiredate !== undefined && raw?.expiredate !== null ? Number(raw.expiredate) : null;
-    const expireDateUnix = expireUnixRaw && Number.isFinite(expireUnixRaw) && expireUnixRaw > 0 ? expireUnixRaw : null;
+    const remainCreditRial = pickNumber(map, ['remaincredit']) ?? 0;
+    const safeRial = Math.max(0, Math.floor(remainCreditRial));
+    const expireUnixRaw = pickNumber(map, ['expiredate']);
+    const expireDateUnix = expireUnixRaw && expireUnixRaw > 0 ? expireUnixRaw : null;
 
     return {
       remainCreditRial: safeRial,
       remainCreditToman: Math.floor(safeRial / 10),
       expireDateUnix,
       expireDateIso: expireDateUnix ? new Date(expireDateUnix * 1000).toISOString() : null,
-      type: String(raw?.type ?? 'master'),
+      type: pickString(map, ['type'], 'master'),
     };
   }
 
@@ -357,20 +520,19 @@ export class KavenegarAdminService {
   // ---------------------------------------------------------------------------
   public async getAccountConfig(): Promise<SmsAccountConfigDto> {
     const res = await this.requestKavenegar('GET', 'account/config.json');
-    const raw = (Array.isArray(res.entries) ? res.entries[0] : res.entries) as
-      | Record<string, unknown>
-      | undefined;
+    const raw = extractKavenegarEntries(res.entries)[0];
+    const map = buildLowercaseMap(raw);
 
-    const alarmRial = Number(raw?.mincreditalarm ?? 0);
-    const safeAlarmRial = Number.isFinite(alarmRial) ? Math.max(0, Math.floor(alarmRial)) : 0;
+    const alarmRial = pickNumber(map, ['mincreditalarm']) ?? 0;
+    const safeAlarmRial = Math.max(0, Math.floor(alarmRial));
 
     return {
-      apilogs: normalizeApiLogsMode(raw?.apilogs),
-      debugmode: normalizeToggleMode(raw?.debugmode),
-      defaultsender: String(raw?.defaultsender ?? ''),
+      apilogs: normalizeApiLogsMode(pickFirst(map, ['apilogs'])),
+      debugmode: normalizeToggleMode(pickFirst(map, ['debugmode'])),
+      defaultsender: pickString(map, ['defaultsender'], ''),
       mincreditalarmRial: safeAlarmRial,
       mincreditalarmToman: Math.floor(safeAlarmRial / 10),
-      resendfailed: normalizeResendFailed(raw?.resendfailed),
+      resendfailed: normalizeResendFailed(pickFirst(map, ['resendfailed'])),
     };
   }
 
@@ -387,9 +549,8 @@ export class KavenegarAdminService {
     if (dto.resendfailed !== undefined) payload.resendfailed = dto.resendfailed;
 
     const res = await this.requestKavenegar('POST', 'account/config.json', payload);
-    const raw = (Array.isArray(res.entries) ? res.entries[0] : res.entries) as
-      | Record<string, unknown>
-      | undefined;
+    const raw = extractKavenegarEntries(res.entries)[0];
+    const map = buildLowercaseMap(raw);
 
     await this.safeRecordAudit(
       actor,
@@ -400,16 +561,16 @@ export class KavenegarAdminService {
       `Updated Kavenegar account config (${Object.keys(payload).join(', ')})`
     );
 
-    const alarmRial = Number(raw?.mincreditalarm ?? dto.mincreditalarm ?? 0);
-    const safeAlarmRial = Number.isFinite(alarmRial) ? Math.max(0, Math.floor(alarmRial)) : 0;
+    const alarmRial = pickNumber(map, ['mincreditalarm']) ?? dto.mincreditalarm ?? 0;
+    const safeAlarmRial = Math.max(0, Math.floor(alarmRial));
 
     return {
-      apilogs: normalizeApiLogsMode(raw?.apilogs ?? dto.apilogs),
-      debugmode: normalizeToggleMode(raw?.debugmode ?? dto.debugmode),
-      defaultsender: String(raw?.defaultsender ?? dto.defaultsender ?? ''),
+      apilogs: normalizeApiLogsMode(pickFirst(map, ['apilogs']) ?? dto.apilogs),
+      debugmode: normalizeToggleMode(pickFirst(map, ['debugmode']) ?? dto.debugmode),
+      defaultsender: pickString(map, ['defaultsender'], dto.defaultsender ?? ''),
       mincreditalarmRial: safeAlarmRial,
       mincreditalarmToman: Math.floor(safeAlarmRial / 10),
-      resendfailed: normalizeResendFailed(raw?.resendfailed ?? dto.resendfailed),
+      resendfailed: normalizeResendFailed(pickFirst(map, ['resendfailed']) ?? dto.resendfailed),
     };
   }
 
@@ -422,27 +583,13 @@ export class KavenegarAdminService {
       page: safePage,
     });
 
-    const rawEntries = Array.isArray(res.entries)
-      ? (res.entries as Record<string, unknown>[])
-      : [];
-    const entries = rawEntries.map(normalizeTemplateItem);
-
-    const meta = (res.metadata || {}) as Record<string, unknown>;
-    const totalCount = Number(meta.TotalCount ?? meta.totalCount ?? entries.length);
-    const currentPage = Number(meta.CurrentPage ?? meta.currentPage ?? safePage);
-    const pageSize = Number(meta.PageSize ?? meta.pageSize ?? (entries.length || 20));
-    const totalPages = Number(
-      meta.TotalPages ?? meta.totalPages ?? (pageSize > 0 ? Math.max(1, Math.ceil(totalCount / pageSize)) : 1)
-    );
+    const rawEntries = extractKavenegarEntries(res.entries);
+    const entries = rawEntries.map(normalizeKavenegarTemplate);
+    const metadata = normalizeKavenegarMetadata(res.metadata, entries.length, safePage);
 
     return {
       entries,
-      metadata: {
-        totalCount: Number.isFinite(totalCount) ? totalCount : entries.length,
-        currentPage: Number.isFinite(currentPage) ? currentPage : safePage,
-        totalPages: Number.isFinite(totalPages) ? Math.max(1, totalPages) : 1,
-        pageSize: Number.isFinite(pageSize) && pageSize > 0 ? pageSize : 20,
-      },
+      metadata,
     };
   }
 
@@ -450,15 +597,13 @@ export class KavenegarAdminService {
     const res = await this.requestKavenegar('GET', 'verify/gettemplate.json', {
       id: templateId,
     });
-    const raw = (Array.isArray(res.entries) ? res.entries[0] : res.entries) as
-      | Record<string, unknown>
-      | undefined;
+    const raw = extractKavenegarEntries(res.entries)[0];
 
     if (!raw) {
       throw new AppError('الگوی درخواستی در کاوه‌نگار یافت نشد.', 404, 'KAVENEGAR_NOT_FOUND');
     }
 
-    return normalizeTemplateItem(raw);
+    return normalizeKavenegarTemplate(raw);
   }
 
   public async createTemplate(
@@ -484,37 +629,51 @@ export class KavenegarAdminService {
     if (dto.voiceMessage) params.voiceMessage = dto.voiceMessage;
 
     const res = await this.requestKavenegar('POST', 'verify/addtemplate.json', params);
-    const raw = (Array.isArray(res.entries) ? res.entries[0] : res.entries) as
-      | Record<string, unknown>
-      | undefined;
+    const raw = extractKavenegarEntries(res.entries)[0];
+    const normalized = raw ? normalizeKavenegarTemplate(raw) : null;
 
     await this.safeRecordAudit(
       actor,
       auditCtx,
       'create',
-      String(raw?.id ?? dto.name),
+      String(normalized?.id || dto.name),
       ['name', 'sendMethod', 'fallBackMethod'],
       `Created Kavenegar verify template "${dto.name}"`
     );
 
-    return raw
-      ? normalizeTemplateItem(raw)
-      : {
-          id: 0,
-          name: dto.name,
-          smsMessage: dto.textMessage || '',
-          callMessage: dto.voiceMessage || '',
-          primaryLineNumber: dto.primaryLineNumber || '',
-          secondaryLineNumber: dto.secondaryLineNumber || '',
-          sendPriority: dto.sendMethod,
-          switchTTL: dto.fallBackMethod !== 3 ? (dto.switchTTL ?? null) : null,
-          approvalStatus: 'PendingReview',
-          sourceType: dto.sourceType,
-          sendMethod: dto.sendMethod,
-          fallBackMethod: dto.fallBackMethod,
-          sourceUrl: dto.sourceUrl,
-          sourceName: dto.sourceName,
-        };
+    if (normalized) {
+      return {
+        ...normalized,
+        name: normalized.name || dto.name,
+        smsMessage: normalized.smsMessage || dto.textMessage || '',
+        callMessage: normalized.callMessage || dto.voiceMessage || '',
+        primaryLineNumber: normalized.primaryLineNumber || dto.primaryLineNumber || '',
+        secondaryLineNumber: normalized.secondaryLineNumber || dto.secondaryLineNumber || '',
+        sourceType: normalized.sourceType ?? dto.sourceType,
+        sendMethod: normalized.sendMethod ?? dto.sendMethod,
+        fallBackMethod: normalized.fallBackMethod ?? dto.fallBackMethod,
+        sourceUrl: normalized.sourceUrl || dto.sourceUrl,
+        sourceName: normalized.sourceName || dto.sourceName,
+      };
+    }
+
+    return {
+      id: 0,
+      name: dto.name,
+      smsMessage: dto.textMessage || '',
+      callMessage: dto.voiceMessage || '',
+      primaryLineNumber: dto.primaryLineNumber || '',
+      secondaryLineNumber: dto.secondaryLineNumber || '',
+      sendPriority: dto.sendMethod === 2 ? 'Call' : 'SMS',
+      switchTTL: dto.fallBackMethod !== 3 ? (dto.switchTTL ?? 0) : 0,
+      approvalStatus: 'PendingReview',
+      rawApprovalStatus: 'PendingReview',
+      sourceType: dto.sourceType,
+      sendMethod: dto.sendMethod,
+      fallBackMethod: dto.fallBackMethod,
+      sourceUrl: dto.sourceUrl,
+      sourceName: dto.sourceName,
+    };
   }
 
   public async updateTemplate(
@@ -542,9 +701,8 @@ export class KavenegarAdminService {
     if (dto.voiceMessage) params.voiceMessage = dto.voiceMessage;
 
     const res = await this.requestKavenegar('POST', 'verify/updatetemplate.json', params);
-    const raw = (Array.isArray(res.entries) ? res.entries[0] : res.entries) as
-      | Record<string, unknown>
-      | undefined;
+    const raw = extractKavenegarEntries(res.entries)[0];
+    const normalized = raw ? normalizeKavenegarTemplate(raw) : null;
 
     await this.safeRecordAudit(
       actor,
@@ -555,19 +713,40 @@ export class KavenegarAdminService {
       `Updated Kavenegar verify template #${templateId} ("${dto.name}")`
     );
 
-    return raw
-      ? normalizeTemplateItem(raw)
-      : {
-          id: templateId,
-          name: dto.name,
-          smsMessage: dto.textMessage || '',
-          callMessage: dto.voiceMessage || '',
-          primaryLineNumber: dto.primaryLineNumber || '',
-          secondaryLineNumber: dto.secondaryLineNumber || '',
-          sendPriority: dto.sendMethod,
-          switchTTL: dto.fallBackMethod !== 3 ? (dto.switchTTL ?? null) : null,
-          approvalStatus: 'PendingReview',
-        };
+    if (normalized) {
+      return {
+        ...normalized,
+        id: normalized.id || templateId,
+        name: normalized.name || dto.name,
+        smsMessage: normalized.smsMessage || dto.textMessage || '',
+        callMessage: normalized.callMessage || dto.voiceMessage || '',
+        primaryLineNumber: normalized.primaryLineNumber || dto.primaryLineNumber || '',
+        secondaryLineNumber: normalized.secondaryLineNumber || dto.secondaryLineNumber || '',
+        sourceType: normalized.sourceType ?? dto.sourceType,
+        sendMethod: normalized.sendMethod ?? dto.sendMethod,
+        fallBackMethod: normalized.fallBackMethod ?? dto.fallBackMethod,
+        sourceUrl: normalized.sourceUrl || dto.sourceUrl,
+        sourceName: normalized.sourceName || dto.sourceName,
+      };
+    }
+
+    return {
+      id: templateId,
+      name: dto.name,
+      smsMessage: dto.textMessage || '',
+      callMessage: dto.voiceMessage || '',
+      primaryLineNumber: dto.primaryLineNumber || '',
+      secondaryLineNumber: dto.secondaryLineNumber || '',
+      sendPriority: dto.sendMethod === 2 ? 'Call' : 'SMS',
+      switchTTL: dto.fallBackMethod !== 3 ? (dto.switchTTL ?? 0) : 0,
+      approvalStatus: 'PendingReview',
+      rawApprovalStatus: 'PendingReview',
+      sourceType: dto.sourceType,
+      sendMethod: dto.sendMethod,
+      fallBackMethod: dto.fallBackMethod,
+      sourceUrl: dto.sourceUrl,
+      sourceName: dto.sourceName,
+    };
   }
 
   public async cloneTemplate(
@@ -585,32 +764,42 @@ export class KavenegarAdminService {
     }
 
     const res = await this.requestKavenegar('POST', 'verify/clonetemplate.json', params);
-    const raw = (Array.isArray(res.entries) ? res.entries[0] : res.entries) as
-      | Record<string, unknown>
-      | undefined;
+    const raw = extractKavenegarEntries(res.entries)[0];
+    const normalized = raw ? normalizeKavenegarTemplate(raw) : null;
 
     await this.safeRecordAudit(
       actor,
       auditCtx,
       'create',
-      String(raw?.id ?? dto.newTemplateName),
+      String(normalized?.id || dto.newTemplateName),
       ['sourceTemplateId', 'sourceTemplateName', 'newTemplateName'],
       `Cloned Kavenegar verify template to "${dto.newTemplateName}"`
     );
 
-    return raw
-      ? normalizeTemplateItem(raw)
-      : {
-          id: 0,
-          name: dto.newTemplateName,
-          smsMessage: '',
-          callMessage: '',
-          primaryLineNumber: '',
-          secondaryLineNumber: '',
-          sendPriority: null,
-          switchTTL: null,
-          approvalStatus: 'PendingReview',
-        };
+    if (normalized) {
+      return {
+        ...normalized,
+        name: normalized.name || dto.newTemplateName,
+      };
+    }
+
+    return {
+      id: 0,
+      name: dto.newTemplateName,
+      smsMessage: '',
+      callMessage: '',
+      primaryLineNumber: '',
+      secondaryLineNumber: '',
+      sendPriority: 'SMS',
+      sendMethod: 1,
+      fallBackMethod: 3,
+      sourceType: 0,
+      sourceUrl: '',
+      sourceName: '',
+      switchTTL: 0,
+      approvalStatus: 'PendingReview',
+      rawApprovalStatus: 'PendingReview',
+    };
   }
 
   public async deleteTemplate(

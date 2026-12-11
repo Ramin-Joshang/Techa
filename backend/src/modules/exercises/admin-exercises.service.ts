@@ -2,6 +2,7 @@ import { Types } from 'mongoose';
 import {
   AdminCreateExerciseDto,
   AdminUpdateExerciseDto,
+  AdminExerciseListQuery,
   AdminReorderExercisesDto,
   AdminExerciseDto,
   AdminExerciseReviewStatsDto,
@@ -39,11 +40,29 @@ function cloneCodeBundle(bundle?: Partial<ExerciseCodeBundle> | null): ExerciseC
   };
 }
 
-function toAdminExerciseDto(doc: ExerciseRaw, submissionsCount?: number): AdminExerciseDto {
+interface AdminExerciseEnrichment {
+  submissionsCount?: number;
+  courseTitle?: string;
+  courseSlug?: string;
+  lessonTitle?: string;
+  lessonSlug?: string;
+}
+
+function toAdminExerciseDto(
+  doc: ExerciseRaw,
+  enrichment?: number | AdminExerciseEnrichment
+): AdminExerciseDto {
+  const meta: AdminExerciseEnrichment =
+    typeof enrichment === 'number' ? { submissionsCount: enrichment } : enrichment || {};
+
   return {
     id: doc._id.toString(),
     courseId: doc.courseId.toString(),
+    ...(meta.courseTitle !== undefined ? { courseTitle: meta.courseTitle } : {}),
+    ...(meta.courseSlug !== undefined ? { courseSlug: meta.courseSlug } : {}),
     lessonId: doc.lessonId.toString(),
+    ...(meta.lessonTitle !== undefined ? { lessonTitle: meta.lessonTitle } : {}),
+    ...(meta.lessonSlug !== undefined ? { lessonSlug: meta.lessonSlug } : {}),
     order: doc.order ?? 0,
     isPublished: Boolean(doc.isPublished),
     title: doc.title,
@@ -66,7 +85,7 @@ function toAdminExerciseDto(doc: ExerciseRaw, submissionsCount?: number): AdminE
     checklist: Array.isArray(doc.checklist) ? doc.checklist : [],
     solutionCode: cloneCodeBundle(doc.solutionCode),
     solutionExplanation: doc.solutionExplanation ?? null,
-    ...(submissionsCount !== undefined ? { submissionsCount } : {}),
+    ...(meta.submissionsCount !== undefined ? { submissionsCount: meta.submissionsCount } : {}),
     createdAt: doc.createdAt ? new Date(doc.createdAt).toISOString() : new Date().toISOString(),
     updatedAt: doc.updatedAt ? new Date(doc.updatedAt).toISOString() : new Date().toISOString(),
   };
@@ -124,12 +143,117 @@ export class AdminExercisesService {
   // 1. Exercise CRUD (per lesson)
   // -------------------------------------------------------------------------
 
+  public async listAllExercises(query: AdminExerciseListQuery): Promise<{
+    items: AdminExerciseDto[];
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  }> {
+    const filter: Record<string, unknown> = {};
+
+    if (query.courseId) {
+      filter.courseId = new Types.ObjectId(query.courseId);
+    }
+    if (query.lessonId) {
+      filter.lessonId = new Types.ObjectId(query.lessonId);
+    }
+    if (query.difficulty && query.difficulty !== 'all') {
+      filter.difficulty = query.difficulty;
+    }
+    if (query.reviewMode && query.reviewMode !== 'all') {
+      filter.reviewMode = query.reviewMode;
+    }
+    if (query.isFreePreview === 'true') {
+      filter.isFreePreview = true;
+    } else if (query.isFreePreview === 'false') {
+      filter.isFreePreview = false;
+    }
+    if (query.isPublished === 'true') {
+      filter.isPublished = true;
+    } else if (query.isPublished === 'false') {
+      filter.isPublished = false;
+    }
+
+    const searchText = (query.search || query.q || '').trim().slice(0, 100);
+    if (searchText.length > 0) {
+      const safeRegex = new RegExp(escapeRegex(searchText), 'i');
+      filter.$or = [{ title: safeRegex }, { summary: safeRegex }];
+    }
+
+    const skip = (query.page - 1) * query.limit;
+    const [total, docs] = await Promise.all([
+      ExerciseModel.countDocuments(filter),
+      ExerciseModel.find(filter)
+        .sort({ updatedAt: -1, order: 1, _id: -1 })
+        .skip(skip)
+        .limit(query.limit)
+        .lean<ExerciseRaw[]>(),
+    ]);
+
+    if (docs.length === 0) {
+      return {
+        items: [],
+        total,
+        page: query.page,
+        limit: query.limit,
+        totalPages: Math.ceil(total / query.limit) || 0,
+      };
+    }
+
+    const courseIds = Array.from(new Set(docs.map((d) => d.courseId.toString()))).map(
+      (id) => new Types.ObjectId(id)
+    );
+    const lessonIds = Array.from(new Set(docs.map((d) => d.lessonId.toString()))).map(
+      (id) => new Types.ObjectId(id)
+    );
+
+    const [courses, lessons, counts] = await Promise.all([
+      CourseModel.find({ _id: { $in: courseIds } })
+        .select({ _id: 1, title: 1, slug: 1 })
+        .lean<CourseRaw[]>(),
+      LessonModel.find({ _id: { $in: lessonIds } })
+        .select({ _id: 1, title: 1, slug: 1 })
+        .lean<LessonRaw[]>(),
+      ExerciseSubmissionModel.aggregate<{ _id: Types.ObjectId; count: number }>([
+        { $match: { exerciseId: { $in: docs.map((d) => d._id) } } },
+        { $group: { _id: '$exerciseId', count: { $sum: 1 } } },
+      ]),
+    ]);
+
+    const courseMap = new Map(courses.map((c) => [c._id.toString(), c]));
+    const lessonMap = new Map(lessons.map((l) => [l._id.toString(), l]));
+    const countMap = new Map(counts.map((c) => [c._id.toString(), c.count]));
+
+    const items = docs.map((doc) => {
+      const course = courseMap.get(doc.courseId.toString());
+      const lesson = lessonMap.get(doc.lessonId.toString());
+      return toAdminExerciseDto(doc, {
+        submissionsCount: countMap.get(doc._id.toString()) ?? 0,
+        courseTitle: course?.title,
+        courseSlug: course?.slug,
+        lessonTitle: lesson?.title,
+        lessonSlug: lesson?.slug,
+      });
+    });
+
+    return {
+      items,
+      total,
+      page: query.page,
+      limit: query.limit,
+      totalPages: Math.ceil(total / query.limit) || 0,
+    };
+  }
+
   public async listLessonExercises(lessonId: string): Promise<AdminExerciseDto[]> {
     if (!Types.ObjectId.isValid(lessonId)) {
       throw new NotFoundError('درس مورد نظر یافت نشد');
     }
-    const lessonExists = await LessonModel.exists({ _id: new Types.ObjectId(lessonId) });
-    if (!lessonExists) {
+    const lesson = await LessonModel.findById(lessonId)
+      .select({ _id: 1, courseId: 1, title: 1, slug: 1 })
+      .lean<LessonRaw | null>();
+    if (!lesson) {
       throw new NotFoundError('درس مورد نظر یافت نشد');
     }
 
@@ -139,13 +263,26 @@ export class AdminExercisesService {
 
     if (docs.length === 0) return [];
 
-    const counts = await ExerciseSubmissionModel.aggregate<{ _id: Types.ObjectId; count: number }>([
-      { $match: { exerciseId: { $in: docs.map((d) => d._id) } } },
-      { $group: { _id: '$exerciseId', count: { $sum: 1 } } },
+    const [course, counts] = await Promise.all([
+      CourseModel.findById(lesson.courseId)
+        .select({ _id: 1, title: 1, slug: 1 })
+        .lean<CourseRaw | null>(),
+      ExerciseSubmissionModel.aggregate<{ _id: Types.ObjectId; count: number }>([
+        { $match: { exerciseId: { $in: docs.map((d) => d._id) } } },
+        { $group: { _id: '$exerciseId', count: { $sum: 1 } } },
+      ]),
     ]);
     const countMap = new Map(counts.map((c) => [c._id.toString(), c.count]));
 
-    return docs.map((doc) => toAdminExerciseDto(doc, countMap.get(doc._id.toString()) ?? 0));
+    return docs.map((doc) =>
+      toAdminExerciseDto(doc, {
+        submissionsCount: countMap.get(doc._id.toString()) ?? 0,
+        courseTitle: course?.title,
+        courseSlug: course?.slug,
+        lessonTitle: lesson.title,
+        lessonSlug: lesson.slug,
+      })
+    );
   }
 
   public async getExerciseById(exerciseId: string): Promise<AdminExerciseDto> {
@@ -156,10 +293,24 @@ export class AdminExercisesService {
     if (!doc) {
       throw new NotFoundError('تمرین مورد نظر یافت نشد');
     }
-    const submissionsCount = await ExerciseSubmissionModel.countDocuments({
-      exerciseId: doc._id,
+    const [course, lesson, submissionsCount] = await Promise.all([
+      CourseModel.findById(doc.courseId)
+        .select({ _id: 1, title: 1, slug: 1 })
+        .lean<CourseRaw | null>(),
+      LessonModel.findById(doc.lessonId)
+        .select({ _id: 1, title: 1, slug: 1 })
+        .lean<LessonRaw | null>(),
+      ExerciseSubmissionModel.countDocuments({
+        exerciseId: doc._id,
+      }),
+    ]);
+    return toAdminExerciseDto(doc, {
+      submissionsCount,
+      courseTitle: course?.title,
+      courseSlug: course?.slug,
+      lessonTitle: lesson?.title,
+      lessonSlug: lesson?.slug,
     });
-    return toAdminExerciseDto(doc, submissionsCount);
   }
 
   public async createExercise(
@@ -290,6 +441,18 @@ export class AdminExercisesService {
       changedFields.push('checklist');
     }
 
+    if (dto.lessonId && dto.lessonId !== existing.lessonId.toString()) {
+      const nextLesson = await LessonModel.findById(dto.lessonId)
+        .select({ _id: 1, courseId: 1 })
+        .lean<LessonRaw | null>();
+      if (!nextLesson) {
+        throw new NotFoundError('درس انتخاب‌شده یافت نشد');
+      }
+      updateSet.lessonId = nextLesson._id;
+      updateSet.courseId = nextLesson.courseId;
+      changedFields.push('lessonId', 'courseId');
+    }
+
     const updated = await ExerciseModel.findByIdAndUpdate(
       existing._id,
       { $set: updateSet },
@@ -298,6 +461,17 @@ export class AdminExercisesService {
 
     if (!updated) {
       throw new NotFoundError('تمرین مورد نظر یافت نشد');
+    }
+
+    if (
+      dto.lessonId &&
+      (updated.lessonId.toString() !== existing.lessonId.toString() ||
+        updated.courseId.toString() !== existing.courseId.toString())
+    ) {
+      await ExerciseSubmissionModel.updateMany(
+        { exerciseId: updated._id },
+        { $set: { lessonId: updated.lessonId, courseId: updated.courseId } }
+      );
     }
 
     await adminAuditService.record({
@@ -314,10 +488,25 @@ export class AdminExercisesService {
       userAgent: ctx.userAgent,
     });
 
-    const submissionsCount = await ExerciseSubmissionModel.countDocuments({
-      exerciseId: updated._id,
+    const [course, lesson, submissionsCount] = await Promise.all([
+      CourseModel.findById(updated.courseId)
+        .select({ _id: 1, title: 1, slug: 1 })
+        .lean<CourseRaw | null>(),
+      LessonModel.findById(updated.lessonId)
+        .select({ _id: 1, title: 1, slug: 1 })
+        .lean<LessonRaw | null>(),
+      ExerciseSubmissionModel.countDocuments({
+        exerciseId: updated._id,
+      }),
+    ]);
+
+    return toAdminExerciseDto(updated, {
+      submissionsCount,
+      courseTitle: course?.title,
+      courseSlug: course?.slug,
+      lessonTitle: lesson?.title,
+      lessonSlug: lesson?.slug,
     });
-    return toAdminExerciseDto(updated, submissionsCount);
   }
 
   public async reorderLessonExercises(

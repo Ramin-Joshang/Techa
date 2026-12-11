@@ -102,6 +102,7 @@ function isAllowedAdminRoute(pathname) {
     normalized === '/admin/login' ||
     normalized === '/admin/courses' ||
     normalized === '/admin/courses/new' ||
+    normalized === '/admin/exercises' ||
     normalized === '/admin/exercise-reviews' ||
     normalized === '/admin/content-reports' ||
     normalized === '/admin/sms' ||
@@ -245,6 +246,7 @@ export function proxy(request) {
     pathname.startsWith('/api/v1/orders') ||
     pathname.startsWith('/api/v1/quizzes') ||
     pathname.startsWith('/api/v1/exercises') ||
+    pathname.startsWith('/api/v1/courses') ||
     pathname.startsWith('/api/v1/content-reports') ||
     pathname.startsWith('/api/v1/search') ||
     pathname.startsWith('/api/admin') ||
@@ -259,6 +261,7 @@ export function proxy(request) {
     pathname.startsWith('/api/orders') ||
     pathname.startsWith('/api/quizzes') ||
     pathname.startsWith('/api/exercises') ||
+    pathname.startsWith('/api/courses') ||
     pathname.startsWith('/api/content-reports') ||
     pathname.startsWith('/api/search') ||
     pathname === '/api/internal/revalidate' ||

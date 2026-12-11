@@ -2,6 +2,8 @@ import { Router } from 'express';
 import { publicController } from './public.controller';
 import { asyncHandler } from '../../core/utils/async-handler';
 import { searchRateLimiter } from '../../core/middleware/rate-limiter';
+import { optionalAuth } from '../auth/auth.middleware';
+import { exercisesController } from '../exercises/exercises.controller';
 
 export const publicRoutes = Router();
 
@@ -25,6 +27,13 @@ publicRoutes.get('/courses/:courseSlug', asyncHandler(publicController.getCourse
 
 // 7. Course outline (curriculum hierarchy for sidebars)
 publicRoutes.get('/courses/:courseSlug/outline', asyncHandler(publicController.getCourseOutline));
+
+// 7b. Course exercises summary (optional auth for buyer completion stats)
+publicRoutes.get(
+  '/courses/:courseSlug/exercises-summary',
+  optionalAuth,
+  asyncHandler(exercisesController.getCourseExercisesSummary)
+);
 
 // 8. Lesson detail with cross-chapter navigation and verified content blocks
 publicRoutes.get(

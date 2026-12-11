@@ -8,6 +8,7 @@ export interface AdminNavItem {
   iconName:
     | 'dashboard'
     | 'courses'
+    | 'exercises'
     | 'exerciseReviews'
     | 'contentReports'
     | 'orders'
@@ -72,6 +73,14 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
         permission: 'courses:read',
         iconName: 'courses',
         matchPrefixes: ['/admin/courses', '/admin/chapters', '/admin/lessons'],
+      },
+      {
+        key: 'exercises',
+        label: 'طرح و مدیریت تمرین‌ها',
+        href: '/admin/exercises',
+        permission: 'exercises:read',
+        iconName: 'exercises',
+        matchPrefixes: ['/admin/exercises'],
       },
       {
         key: 'exercise-reviews',

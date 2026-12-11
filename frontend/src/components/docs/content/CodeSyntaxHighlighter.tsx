@@ -192,18 +192,20 @@ interface CodeSyntaxHighlighterProps {
   code: string;
   language?: string;
   showLineNumbers?: boolean;
+  maxHeightClass?: string;
 }
 
 export default function CodeSyntaxHighlighter({
   code,
   language = 'typescript',
   showLineNumbers = true,
+  maxHeightClass = 'max-h-[480px] overflow-auto techa-dark-scrollbar',
 }: CodeSyntaxHighlighterProps) {
   const lines = code.split('\n');
 
   return (
     <pre
-      className="p-4 overflow-x-auto text-[13.5px] leading-relaxed font-mono bg-[#0d131a] text-slate-100 m-0 text-left"
+      className={`p-4 text-[13.5px] leading-relaxed font-mono bg-[#0d131a] text-slate-100 m-0 text-left ${maxHeightClass}`}
       dir="ltr"
     >
       <code className="block w-max min-w-full text-left">

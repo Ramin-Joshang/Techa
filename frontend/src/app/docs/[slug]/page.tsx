@@ -27,6 +27,7 @@ import {
 } from '../../../components/docs/CourseProgressClient';
 import CourseCoverMedia from '../../../components/docs/CourseCoverMedia';
 import CoursePurchaseCard from '../../../components/docs/CoursePurchaseCard';
+import CourseExercisesSummarySection from '../../../components/docs/exercises/CourseExercisesSummarySection';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const resolvedParams = await params;
@@ -267,15 +268,17 @@ export default async function CourseOverviewPage({ params }: CourseOverviewPageP
                 />
               </div>
 
-              <CoursePurchaseCard
-                courseId={course.id}
-                courseSlug={course.slug}
-                courseTitle={course.title}
-                price={course.price}
-                discountPrice={course.discountPrice}
-                isFree={course.isFree}
-                firstLessonSlug={firstLesson?.slug ?? null}
-              />
+              <div id="course-purchase">
+                <CoursePurchaseCard
+                  courseId={course.id}
+                  courseSlug={course.slug}
+                  courseTitle={course.title}
+                  price={course.price}
+                  discountPrice={course.discountPrice}
+                  isFree={course.isFree}
+                  firstLessonSlug={firstLesson?.slug ?? null}
+                />
+              </div>
             </div>
           </div>
         </div>
@@ -330,6 +333,9 @@ export default async function CourseOverviewPage({ params }: CourseOverviewPageP
               )}
             </div>
           )}
+
+          {/* Practical Exercises Summary & Free Previews */}
+          <CourseExercisesSummarySection courseSlug={course.slug} courseTitle={course.title} />
 
           {/* Course Curriculum */}
           <section className="space-y-4 pt-2">

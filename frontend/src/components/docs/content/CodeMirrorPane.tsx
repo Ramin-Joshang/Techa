@@ -44,6 +44,7 @@ export default function CodeMirrorPane({
     const fixedHeightTheme = EditorView.theme({
       '&': {
         height: '100%',
+        maxHeight: '100%',
         fontSize: `${fontSize}px`,
         backgroundColor: '#0d131a',
         direction: 'ltr',
@@ -109,11 +110,12 @@ export default function CodeMirrorPane({
   }, [filePath, fontSize, onFormat, onRun, wordWrap]);
 
   return (
-    <div className="h-full w-full min-h-0 overflow-hidden text-left" dir="ltr">
+    <div className="h-full max-h-full w-full min-h-0 overflow-hidden text-left" dir="ltr">
       <CodeMirror
         value={value}
         height="100%"
-        className="h-full"
+        maxHeight="100%"
+        className="h-full max-h-full"
         theme={oneDark}
         extensions={extensions}
         editable={!readOnly}

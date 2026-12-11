@@ -5,6 +5,7 @@ import {
   AdminCreateCouponDto,
   AdminCreateCourseDto,
   AdminCreateExerciseDto,
+  AdminCreateStandaloneExerciseDto,
   AdminCreateLessonDto,
   AdminCreateSitePageDto,
   AdminCreateSmsTemplateDto,
@@ -1051,6 +1052,25 @@ export const adminClient = {
   // ---------------------------------------------------------------------------
   // 10. Lesson Exercises & Mentor Code Review Queue
   // ---------------------------------------------------------------------------
+  listAllExercises: (query: {
+    courseId?: string;
+    lessonId?: string;
+    difficulty?: string;
+    reviewMode?: string;
+    isFreePreview?: string;
+    isPublished?: string;
+    search?: string;
+    page?: number;
+    limit?: number;
+  } = {}) =>
+    requestPaginated<AdminExerciseDto>(`/api/v1/admin/exercises${buildQueryString(query)}`),
+
+  createStandaloneExercise: (dto: AdminCreateStandaloneExerciseDto) =>
+    requestData<AdminExerciseDto>('/api/v1/admin/exercises', {
+      method: 'POST',
+      body: JSON.stringify(dto),
+    }),
+
   listLessonExercises: (lessonId: string) =>
     requestData<AdminExerciseDto[]>(`/api/v1/admin/lessons/${lessonId}/exercises`),
 

@@ -245,7 +245,9 @@ describe('InteractiveSandbox Compiler, Security & Lesson Heading Utilities', () 
       })
     );
 
-    expect(html).toContain('h-[580px] lg:h-[460px]');
+    expect(html).toContain('lg:h-[420px] min-h-0 overflow-hidden');
+    expect(html).toContain('h-[320px] max-h-[320px] lg:h-[420px] lg:max-h-[420px]');
+    expect(html).toContain('techa-dark-scrollbar');
     expect(html).toContain('lg:border-r border-slate-800 text-left');
     expect(html).toContain('console.log(119);');
     expect(html).not.toContain('<iframe');

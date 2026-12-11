@@ -20,6 +20,7 @@ import {
   Code2,
   MessageSquareText,
   RefreshCw,
+  Sparkles,
   Star,
 } from 'lucide-react';
 import {
@@ -335,6 +336,12 @@ export default function AccountExercisesPage() {
                         >
                           {statusMeta.label}
                         </span>
+                        {item.isFreePreview && item.isCoursePurchased === false && (
+                          <span className="inline-flex items-center gap-1 rounded-md border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-[11px] font-extrabold text-emerald-800">
+                            <Sparkles className="h-3 w-3 text-emerald-600" />
+                            رایگان
+                          </span>
+                        )}
                         {item.hasUnreadFeedback && (
                           <span className="inline-flex items-center gap-1 rounded-md border border-rose-200 bg-rose-50 px-2 py-0.5 text-[11px] font-extrabold text-rose-700">
                             <BellDot className="h-3 w-3" />

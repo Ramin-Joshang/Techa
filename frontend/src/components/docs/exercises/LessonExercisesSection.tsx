@@ -259,9 +259,9 @@ export default function LessonExercisesSection({
                       {modeMeta.label}
                     </span>
                     {ex.isFreePreview && !data.isPurchased && (
-                      <span className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-800">
-                        <Sparkles className="h-3 w-3" />
-                        دمو رایگان
+                      <span className="inline-flex items-center gap-1 rounded-md border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-[11px] font-extrabold text-emerald-800">
+                        <Sparkles className="h-3 w-3 text-emerald-600" />
+                        رایگان
                       </span>
                     )}
                     {statusMeta && !ex.locked && (
@@ -323,17 +323,19 @@ export default function LessonExercisesSection({
                       className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-600 hover:border-emerald-300 hover:text-emerald-900 transition-colors"
                     >
                       <Lock className="h-3.5 w-3.5 text-slate-400" />
-                      <span>ویژه دانشجویان دوره</span>
+                      <span>ویژه خریداران دوره</span>
                     </Link>
                   ) : !isAuthenticated ? (
                     <Link
                       href={`/login?redirect=${encodeURIComponent(
                         `/docs/${courseSlug}/${lessonSlug}?exercise=${ex.id}`
                       )}`}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#042A1B] px-4 py-2.5 text-xs font-extrabold text-white hover:bg-[#053723] transition-colors"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-emerald-800 transition-colors"
                     >
                       <LogIn className="h-3.5 w-3.5 text-[#7AE36A]" />
-                      <span>ورود برای حل تمرین</span>
+                      <span>
+                        {ex.isFreePreview ? 'شروع تمرین رایگان' : 'ورود برای حل تمرین'}
+                      </span>
                     </Link>
                   ) : (
                     <button
@@ -342,7 +344,9 @@ export default function LessonExercisesSection({
                       className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-extrabold transition-colors ${
                         hasUnread || ex.submission?.status === 'needs_revision'
                           ? 'bg-emerald-700 text-white hover:bg-emerald-800'
-                          : 'bg-[#042A1B] text-white hover:bg-[#053723]'
+                          : ex.isFreePreview && !data.isPurchased
+                            ? 'bg-emerald-700 text-white hover:bg-emerald-800'
+                            : 'bg-[#042A1B] text-white hover:bg-[#053723]'
                       }`}
                     >
                       <span>
@@ -350,7 +354,9 @@ export default function LessonExercisesSection({
                           ? 'مشاهده بازخورد استاد'
                           : ex.submission && ex.submission.status !== 'not_started'
                             ? 'ادامه حل تمرین'
-                            : 'شروع حل تمرین'}
+                            : ex.isFreePreview && !data.isPurchased
+                              ? 'شروع تمرین رایگان'
+                              : 'شروع حل تمرین'}
                       </span>
                       <ArrowLeft className="h-3.5 w-3.5" />
                     </button>

@@ -16,7 +16,12 @@ export type KavenegarApiLogsMode = (typeof KAVENEGAR_API_LOGS_MODES)[number];
 export const KAVENEGAR_TOGGLE_MODES = ['enabled', 'disabled'] as const;
 export type KavenegarToggleMode = (typeof KAVENEGAR_TOGGLE_MODES)[number];
 
-export const KAVENEGAR_APPROVAL_STATUSES = ['Approved', 'PendingReview', 'Rejected'] as const;
+export const KAVENEGAR_APPROVAL_STATUSES = [
+  'Approved',
+  'PendingReview',
+  'Rejected',
+  'Unknown',
+] as const;
 export type KavenegarApprovalStatus = (typeof KAVENEGAR_APPROVAL_STATUSES)[number] | string;
 
 /**
@@ -231,9 +236,10 @@ export interface SmsTemplateItemDto {
   callMessage: string;
   primaryLineNumber: string;
   secondaryLineNumber: string;
-  sendPriority: number | string | null;
+  sendPriority: 'SMS' | 'Call' | number | string | null;
   switchTTL: number | null;
   approvalStatus: KavenegarApprovalStatus;
+  rawApprovalStatus?: string;
   sourceType?: number | null;
   sendMethod?: number | null;
   fallBackMethod?: number | null;

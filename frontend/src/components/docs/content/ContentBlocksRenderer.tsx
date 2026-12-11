@@ -32,6 +32,7 @@ import {
   Check,
   Hash,
   Maximize2,
+  Minimize2,
   X,
   Play,
   Code2,
@@ -297,6 +298,10 @@ function RenderCodeBlock({
   const { code, language, title, showLineNumbers } = block.data;
   const [copied, setCopied] = useState(false);
   const [interactiveOpen, setInteractiveOpen] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+
+  const lineCount = useMemo(() => code.split('\n').length, [code]);
+  const isLongCode = lineCount > 16;
 
   const normalizedLang = (language || '').trim().toLowerCase();
   const isExplicitStatic = READONLY_CODE_LANGUAGES.has(normalizedLang);
@@ -416,6 +421,27 @@ function RenderCodeBlock({
             {language}
           </span>
 
+          {isLongCode && (
+            <button
+              type="button"
+              onClick={() => setExpanded((prev) => !prev)}
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white border border-white/10 transition-colors text-[11px] font-sans"
+              aria-label={expanded ? 'کوچک‌نمایی بلوک کد' : 'بزرگ‌نمایی بلوک کد'}
+            >
+              {expanded ? (
+                <>
+                  <Minimize2 className="w-3 h-3 text-emerald-400" />
+                  <span>کوچک‌نمایی</span>
+                </>
+              ) : (
+                <>
+                  <Maximize2 className="w-3 h-3" />
+                  <span>بزرگ‌نمایی</span>
+                </>
+              )}
+            </button>
+          )}
+
           <button
             type="button"
             onClick={handleCopy}
@@ -442,6 +468,11 @@ function RenderCodeBlock({
         code={code}
         language={language}
         showLineNumbers={showLineNumbers !== false}
+        maxHeightClass={
+          expanded
+            ? 'overflow-x-auto techa-dark-scrollbar'
+            : 'max-h-[480px] overflow-auto techa-dark-scrollbar'
+        }
       />
     </div>
   );

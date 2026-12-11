@@ -25,6 +25,7 @@ describe('Phase 7 Admin RBAC, Navigation Filtering & Return URL Security', () =>
     expect(editorVisibleKeys).toEqual([
       'dashboard',
       'courses',
+      'exercises',
       'exercise-reviews',
       'content-reports',
       'media',
@@ -39,6 +40,7 @@ describe('Phase 7 Admin RBAC, Navigation Filtering & Return URL Security', () =>
     const adminVisibleKeys = allItems
       .filter((item) => hasAdminPermission(['admin'], item.permission))
       .map((item) => item.key);
+    expect(adminVisibleKeys).toContain('exercises');
     expect(adminVisibleKeys).toContain('settings');
     expect(adminVisibleKeys).toContain('sms');
     expect(adminVisibleKeys).toContain('content-reports');

@@ -8,7 +8,9 @@ import {
   SubmitExerciseRequestSchema,
   AccountExercisesQuerySchema,
   AdminCreateExerciseDtoSchema,
+  AdminCreateStandaloneExerciseDtoSchema,
   AdminUpdateExerciseDtoSchema,
+  AdminExerciseListQuerySchema,
   AdminReorderExercisesDtoSchema,
   AdminExerciseReviewListQuerySchema,
   SubmissionIdParamSchema,
@@ -25,6 +27,10 @@ import { adminExercisesService } from './admin-exercises.service';
 
 const LessonIdParamSchema = z.object({
   lessonId: ObjectIdSchema,
+});
+
+const CourseSlugParamSchema = z.object({
+  courseSlug: z.string().trim().min(1).max(160),
 });
 
 const CompleteSelfGuidedBodySchema = z
@@ -66,6 +72,15 @@ export class ExercisesController {
     const { lessonId } = LessonIdParamSchema.parse(req.params);
     const userId = req.user?._id ? req.user._id.toString() : undefined;
     const data = await studentExercisesService.getLessonExercises(lessonId, userId);
+    sendSuccess(res, data, 200);
+  };
+
+  public getCourseExercisesSummary = async (req: Request, res: Response): Promise<void> => {
+    const { courseSlug } = CourseSlugParamSchema.parse({
+      courseSlug: req.params.courseSlug || req.params.slug,
+    });
+    const userId = req.user?._id ? req.user._id.toString() : undefined;
+    const data = await studentExercisesService.getCourseExercisesSummary(courseSlug, userId);
     sendSuccess(res, data, 200);
   };
 
@@ -156,6 +171,38 @@ export class ExercisesController {
   // -------------------------------------------------------------------------
   // 3. Admin Exercise CRUD Endpoints
   // -------------------------------------------------------------------------
+
+  public listAdminExercises = async (req: Request, res: Response): Promise<void> => {
+    const query = AdminExerciseListQuerySchema.parse(req.query);
+    const result = await adminExercisesService.listAllExercises(query);
+    sendSuccess(res, result.items, 200, undefined, {
+      page: result.page,
+      limit: result.limit,
+      total: result.total,
+      pagination: {
+        page: result.page,
+        limit: result.limit,
+        totalItems: result.total,
+        totalPages: result.totalPages,
+        hasNextPage: result.page < result.totalPages,
+        hasPreviousPage: result.page > 1,
+      },
+    });
+  };
+
+  public createAdminStandaloneExercise = async (req: Request, res: Response): Promise<void> => {
+    const dto = AdminCreateStandaloneExerciseDtoSchema.parse(req.body);
+    const { lessonId, courseId: _ignoredCourseId, ...exercisePayload } = dto;
+    const actor = extractAdminActor(req);
+    const created = await adminExercisesService.createExercise(
+      lessonId,
+      exercisePayload,
+      actor,
+      getAuditContext(req)
+    );
+    const enriched = await adminExercisesService.getExerciseById(created.id);
+    sendSuccess(res, enriched, 201, 'تمرین جدید با موفقیت ایجاد شد');
+  };
 
   public listAdminLessonExercises = async (req: Request, res: Response): Promise<void> => {
     const { lessonId } = LessonIdParamSchema.parse(req.params);

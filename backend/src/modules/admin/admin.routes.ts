@@ -451,6 +451,17 @@ adminRoutes.patch(
 
 // 11. Lesson Exercises Management
 adminRoutes.get(
+  '/exercises',
+  requirePermission('exercises:read'),
+  asyncHandler(exercisesController.listAdminExercises)
+);
+adminRoutes.post(
+  '/exercises',
+  adminWriteRateLimiter,
+  requirePermission('exercises:manage'),
+  asyncHandler(exercisesController.createAdminStandaloneExercise)
+);
+adminRoutes.get(
   '/lessons/:lessonId/exercises',
   requirePermission('exercises:read'),
   asyncHandler(exercisesController.listAdminLessonExercises)
