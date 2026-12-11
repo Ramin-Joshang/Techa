@@ -35,6 +35,7 @@ import { formatBytes, resolvePreviewMediaUrl } from '../../../lib/admin/admin-fo
 import { AdminMediaDto } from '../../../lib/admin/admin-types';
 import { MediaPickerModal } from '../media/MediaPickerModal';
 import { AdminButton } from '../ui/AdminPrimitives';
+import { AdminCodeEditor } from '../ui/AdminCodeEditor';
 import { AdminField, AdminInput, AdminSelect, AdminTextarea } from '../ui/AdminFormFields';
 import { InteractiveExampleBlockEditor } from './InteractiveExampleBlockEditor';
 
@@ -326,15 +327,15 @@ export function BlockFormBody({
             required
             counter={`${formatBytes(codeBytes)} / 50 KB`}
           >
-            <AdminTextarea
-              dir="ltr"
-              rows={8}
-              spellCheck={false}
+            <AdminCodeEditor
               value={block.data.code}
-              onChange={(e) =>
-                onChange({ ...block, data: { ...block.data, code: e.target.value } })
+              language={block.data.language}
+              fileName={block.data.title || undefined}
+              heightClass="h-[270px]"
+              statusMeta={`${formatBytes(codeBytes)} / 50 KB`}
+              onChange={(nextCode) =>
+                onChange({ ...block, data: { ...block.data, code: nextCode } })
               }
-              className="font-mono text-xs bg-slate-950 text-slate-100 border-slate-800"
             />
           </AdminField>
         </div>

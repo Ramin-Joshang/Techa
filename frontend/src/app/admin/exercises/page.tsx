@@ -64,10 +64,11 @@ export default function AdminExercisesPage() {
   const toast = useAdminToast();
   const canManage = hasPermission('exercises:manage');
 
-  // Courses & dependent lessons for filter dropdowns
+  // Courses, chapters & dependent lessons for filter dropdowns
   const [courses, setCourses] = useState<AdminCourseDto[]>([]);
   const [filterCourseId, setFilterCourseId] = useState('');
   const [filterOutline, setFilterOutline] = useState<AdminCourseOutlineItem[]>([]);
+  const [filterChapterId, setFilterChapterId] = useState('');
   const [filterLessonId, setFilterLessonId] = useState('');
   const [filterDifficulty, setFilterDifficulty] = useState('all');
   const [filterReviewMode, setFilterReviewMode] = useState('all');
@@ -102,10 +103,11 @@ export default function AdminExercisesPage() {
       });
   }, []);
 
-  // Load dependent lessons when course filter changes
+  // Load dependent chapters & lessons when course filter changes
   useEffect(() => {
     if (!filterCourseId) {
       setFilterOutline([]);
+      setFilterChapterId('');
       setFilterLessonId('');
       return;
     }
@@ -122,6 +124,11 @@ export default function AdminExercisesPage() {
       active = false;
     };
   }, [filterCourseId]);
+
+  const selectedFilterChapter = filterOutline.find((ch) => ch.id === filterChapterId) || null;
+  const visibleFilterLessons = selectedFilterChapter
+    ? selectedFilterChapter.lessons
+    : filterOutline.flatMap((ch) => ch.lessons);
 
   // Debounce search text
   useEffect(() => {
@@ -171,6 +178,7 @@ export default function AdminExercisesPage() {
 
   const handleResetFilters = () => {
     setFilterCourseId('');
+    setFilterChapterId('');
     setFilterLessonId('');
     setFilterDifficulty('all');
     setFilterReviewMode('all');
@@ -183,6 +191,7 @@ export default function AdminExercisesPage() {
 
   const hasActiveFilters = Boolean(
     filterCourseId ||
+      filterChapterId ||
       filterLessonId ||
       filterDifficulty !== 'all' ||
       filterReviewMode !== 'all' ||
@@ -323,6 +332,7 @@ export default function AdminExercisesPage() {
               value={filterCourseId}
               onChange={(e) => {
                 setFilterCourseId(e.target.value);
+                setFilterChapterId('');
                 setFilterLessonId('');
                 setPage(1);
               }}
@@ -336,26 +346,64 @@ export default function AdminExercisesPage() {
               ))}
             </AdminSelect>
 
+            {/* Dependent Chapter Filter */}
+            <AdminSelect
+              value={filterChapterId}
+              disabled={!filterCourseId || filterOutline.length === 0}
+              onChange={(e) => {
+                setFilterChapterId(e.target.value);
+                setFilterLessonId('');
+                setPage(1);
+              }}
+              aria-label="فیلتر فصل"
+            >
+              <option value="">
+                {!filterCourseId
+                  ? 'ابتدا دوره انتخاب کنید'
+                  : filterOutline.length === 0
+                    ? 'فصلی ثبت نشده'
+                    : 'همه فصل‌های این دوره'}
+              </option>
+              {filterOutline.map((chapter, idx) => (
+                <option key={chapter.id} value={chapter.id}>
+                  {formatPersianNumber(chapter.order || idx + 1)}. {chapter.title} (
+                  {formatPersianNumber(chapter.lessons.length)} جلسه)
+                </option>
+              ))}
+            </AdminSelect>
+
             {/* Dependent Lesson Filter */}
             <AdminSelect
               value={filterLessonId}
-              disabled={!filterCourseId}
+              disabled={!filterCourseId || visibleFilterLessons.length === 0}
               onChange={(e) => {
                 setFilterLessonId(e.target.value);
                 setPage(1);
               }}
-              aria-label="فیلتر درس"
+              aria-label="فیلتر جلسه"
             >
-              <option value="">{filterCourseId ? 'همه درس‌های این دوره' : 'ابتدا دوره انتخاب کنید'}</option>
-              {filterOutline.map((chapter) => (
-                <optgroup key={chapter.id} label={chapter.title}>
-                  {chapter.lessons.map((lesson) => (
+              <option value="">
+                {!filterCourseId
+                  ? 'ابتدا دوره و فصل انتخاب کنید'
+                  : filterChapterId
+                    ? 'همه جلسات این فصل'
+                    : 'همه جلسات این دوره'}
+              </option>
+              {filterChapterId
+                ? visibleFilterLessons.map((lesson, idx) => (
                     <option key={lesson.id} value={lesson.id}>
-                      {lesson.title}
+                      {formatPersianNumber(lesson.order || idx + 1)}. {lesson.title}
                     </option>
+                  ))
+                : filterOutline.map((chapter) => (
+                    <optgroup key={chapter.id} label={chapter.title}>
+                      {chapter.lessons.map((lesson) => (
+                        <option key={lesson.id} value={lesson.id}>
+                          {lesson.title}
+                        </option>
+                      ))}
+                    </optgroup>
                   ))}
-                </optgroup>
-              ))}
             </AdminSelect>
 
             {/* Difficulty Filter */}

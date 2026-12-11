@@ -13,7 +13,8 @@ import {
 } from '@techa/shared';
 import { formatBytes } from '../../../lib/admin/admin-formatters';
 import { AdminButton } from '../ui/AdminPrimitives';
-import { AdminField, AdminInput, AdminSelect, AdminTextarea } from '../ui/AdminFormFields';
+import { AdminCodeEditor } from '../ui/AdminCodeEditor';
+import { AdminField, AdminInput, AdminSelect } from '../ui/AdminFormFields';
 import {
   PRESET_BY_ENVIRONMENT,
   getDefaultInteractiveFiles,
@@ -259,13 +260,14 @@ export function InteractiveExampleBlockEditor({
               )}
             </div>
 
-            <AdminTextarea
-              dir="ltr"
-              rows={8}
-              className="font-mono text-xs bg-slate-950 text-slate-100 border-slate-800"
+            <AdminCodeEditor
+              key={`${safeIdx}-${currentFile.path}-${currentFile.language}`}
               value={currentFile.content}
-              onChange={(e) => updateFile(safeIdx, { content: e.target.value })}
-              spellCheck={false}
+              language={currentFile.language}
+              fileName={currentFile.path || `file.${currentFile.language}`}
+              readOnly={Boolean(currentFile.readOnly)}
+              heightClass="h-[260px]"
+              onChange={(nextVal) => updateFile(safeIdx, { content: nextVal })}
             />
           </div>
         )}

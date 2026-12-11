@@ -40,6 +40,7 @@ import {
   EXERCISE_STATUS_META,
   buildIsolatedExerciseSrcDoc,
 } from '../../../lib/exercises-client';
+import { AdminCodeEditor } from '../ui/AdminCodeEditor';
 import { AdminField, AdminInput, AdminTextarea } from '../ui/AdminFormFields';
 import { AdminButton } from '../ui/AdminPrimitives';
 import { useAdminToast } from '../ui/ToastProvider';
@@ -928,15 +929,14 @@ export default function ExerciseReviewStudioModal({
                     </AdminField>
 
                     <AdminField label="کد پیشنهادی / اصلاح‌شده استاد (اختیاری)">
-                      <AdminTextarea
-                        dir="ltr"
-                        rows={4}
-                        spellCheck={false}
-                        disabled={!canManage}
+                      <AdminCodeEditor
                         value={suggestedCode}
-                        onChange={(e) => setSuggestedCode(e.target.value)}
+                        language="javascript"
+                        fileName="suggested-fix.js"
+                        disabled={!canManage}
+                        heightClass="h-[210px]"
                         placeholder="// قطعه کد پیشنهادی برای کمک به دانشجو..."
-                        className="font-mono text-xs bg-slate-950 text-slate-100 border-slate-800"
+                        onChange={setSuggestedCode}
                       />
                     </AdminField>
                   </div>

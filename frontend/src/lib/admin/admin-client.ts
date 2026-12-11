@@ -607,8 +607,14 @@ export const adminClient = {
   getCourseStats: (courseId: string) =>
     requestData<AdminCourseStatsDetailDto>(`/api/v1/admin/courses/${courseId}/stats`),
 
-  getCourseOutline: (courseId: string) =>
-    requestData<AdminCourseOutlineItem[]>(`/api/v1/admin/courses/${courseId}/outline`),
+  getCourseOutline: async (courseId: string): Promise<AdminCourseOutlineItem[]> => {
+    const res = await requestData<
+      AdminCourseOutlineItem[] | { chapters?: AdminCourseOutlineItem[] }
+    >(`/api/v1/admin/courses/${courseId}/outline`);
+    if (Array.isArray(res)) return res;
+    if (res && Array.isArray(res.chapters)) return res.chapters;
+    return [];
+  },
 
   // ---------------------------------------------------------------------------
   // 3. Chapters

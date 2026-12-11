@@ -1,10 +1,12 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
   BookOpenCheck,
+  Eye,
+  EyeOff,
   Image as ImageIcon,
   Loader2,
   Plus,
@@ -45,9 +47,11 @@ import {
   EXERCISE_REVIEW_MODE_META,
 } from '../../../lib/exercises-client';
 import { MediaPickerModal } from '../media/MediaPickerModal';
+import { AdminCodeEditor } from '../ui/AdminCodeEditor';
 import { AdminField, AdminInput, AdminSelect, AdminTextarea } from '../ui/AdminFormFields';
 import { AdminButton, AdminModal } from '../ui/AdminPrimitives';
 import { useAdminToast } from '../ui/ToastProvider';
+import InteractiveSandbox from '../../docs/content/InteractiveSandbox';
 
 type CodeLangKey = 'html' | 'css' | 'js';
 type ModalTabKey = 'basic' | 'starter' | 'guidance' | 'solution';
@@ -66,6 +70,7 @@ const CODE_TABS: { key: CodeLangKey; label: string }[] = [
 
 interface ExerciseFormState {
   courseId: string;
+  chapterId: string;
   lessonId: string;
   order: number;
   title: string;
@@ -88,6 +93,7 @@ interface ExerciseFormState {
 function createEmptyFormState(defaultCourseId = '', defaultLessonId = ''): ExerciseFormState {
   return {
     courseId: defaultCourseId,
+    chapterId: '',
     lessonId: defaultLessonId,
     order: 0,
     title: '',
@@ -111,6 +117,7 @@ function createEmptyFormState(defaultCourseId = '', defaultLessonId = ''): Exerc
 function formStateFromExercise(ex: AdminExerciseDto): ExerciseFormState {
   return {
     courseId: ex.courseId,
+    chapterId: '',
     lessonId: ex.lessonId,
     order: ex.order ?? 0,
     title: ex.title,
@@ -169,17 +176,28 @@ export function ExerciseEditorModal({
   const [modalTab, setModalTab] = useState<ModalTabKey>('basic');
   const [starterLang, setStarterLang] = useState<CodeLangKey>('html');
   const [solutionLang, setSolutionLang] = useState<CodeLangKey>('html');
+  const [showStarterPreview, setShowStarterPreview] = useState(false);
+  const [showSolutionPreview, setShowSolutionPreview] = useState(false);
   const [form, setForm] = useState<ExerciseFormState>(() =>
     createEmptyFormState(defaultCourseId, fixedLessonId || defaultLessonId)
   );
   const [saving, setSaving] = useState(false);
   const [mediaPickerOpen, setMediaPickerOpen] = useState(false);
 
-  // Course & dependent lesson options (standalone mode)
+  // Course -> Chapter -> Lesson cascading options (standalone mode)
   const [internalCourses, setInternalCourses] = useState<AdminCourseDto[]>([]);
   const coursesList = externalCourses && externalCourses.length > 0 ? externalCourses : internalCourses;
   const [courseOutline, setCourseOutline] = useState<AdminCourseOutlineItem[]>([]);
-  const [loadingLessons, setLoadingLessons] = useState(false);
+  const [loadingOutline, setLoadingOutline] = useState(false);
+
+  const selectedChapter = useMemo(
+    () => courseOutline.find((ch) => ch.id === form.chapterId) || null,
+    [courseOutline, form.chapterId]
+  );
+  const availableLessons = useMemo(
+    () => selectedChapter?.lessons || [],
+    [selectedChapter]
+  );
 
   // Hydrate form when modal opens
   useEffect(() => {
@@ -187,6 +205,8 @@ export function ExerciseEditorModal({
     setModalTab('basic');
     setStarterLang('html');
     setSolutionLang('html');
+    setShowStarterPreview(false);
+    setShowSolutionPreview(false);
     if (editingExercise) {
       setForm(formStateFromExercise(editingExercise));
     } else {
@@ -211,7 +231,7 @@ export function ExerciseEditorModal({
     };
   }, [open, isStandalone, externalCourses]);
 
-  // Fetch lessons whenever courseId changes in standalone mode
+  // Fetch chapters & lessons outline whenever courseId changes in standalone mode
   useEffect(() => {
     if (!open || !isStandalone) return;
     if (!form.courseId) {
@@ -219,18 +239,36 @@ export function ExerciseEditorModal({
       return;
     }
     let active = true;
-    setLoadingLessons(true);
+    setLoadingOutline(true);
     adminClient
       .getCourseOutline(form.courseId)
       .then((outline) => {
         if (!active) return;
-        setCourseOutline(Array.isArray(outline) ? outline : []);
+        const normalized = Array.isArray(outline) ? outline : [];
+        setCourseOutline(normalized);
+
+        // Auto-resolve chapterId when editing an exercise or when defaultLessonId is preset
+        setForm((prev) => {
+          if (prev.lessonId) {
+            const ownerChapter = normalized.find((ch) =>
+              ch.lessons.some((l) => l.id === prev.lessonId)
+            );
+            if (ownerChapter && ownerChapter.id !== prev.chapterId) {
+              return { ...prev, chapterId: ownerChapter.id };
+            }
+          }
+          // If current chapterId no longer belongs to this course, clear it
+          if (prev.chapterId && !normalized.some((ch) => ch.id === prev.chapterId)) {
+            return { ...prev, chapterId: '', lessonId: '' };
+          }
+          return prev;
+        });
       })
       .catch(() => {
         if (active) setCourseOutline([]);
       })
       .finally(() => {
-        if (active) setLoadingLessons(false);
+        if (active) setLoadingOutline(false);
       });
     return () => {
       active = false;
@@ -263,7 +301,7 @@ export function ExerciseEditorModal({
     const targetLessonId = fixedLessonId || form.lessonId;
     if (!targetLessonId) {
       setModalTab('basic');
-      toast.error('درس انتخاب نشده است', 'لطفاً ابتدا دوره و درس مرتبط با این تمرین را انتخاب کنید.');
+      toast.error('جلسه انتخاب نشده است', 'لطفاً ابتدا دوره، فصل و جلسه مرتبط با این تمرین را انتخاب کنید.');
       return;
     }
 
@@ -416,14 +454,15 @@ export function ExerciseEditorModal({
           {modalTab === 'basic' && (
             <div className="space-y-4">
               {isStandalone && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-lg border border-slate-200 bg-slate-50/70 p-3.5">
-                  <AdminField label="انتخاب دوره" required>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+                  <AdminField label="۱. انتخاب دوره" required>
                     <AdminSelect
                       value={form.courseId}
                       onChange={(e) =>
                         setForm((f) => ({
                           ...f,
                           courseId: e.target.value,
+                          chapterId: '',
                           lessonId: '',
                         }))
                       }
@@ -438,37 +477,79 @@ export function ExerciseEditorModal({
                   </AdminField>
 
                   <AdminField
-                    label="انتخاب درس مرتبط"
+                    label="۲. انتخاب فصل"
                     required
-                    hint={loadingLessons ? 'در حال بارگذاری درس‌ها...' : undefined}
+                    hint={
+                      loadingOutline
+                        ? 'در حال بارگذاری فصل‌ها...'
+                        : form.courseId && courseOutline.length === 0
+                          ? 'این دوره هنوز فصلی ندارد'
+                          : undefined
+                    }
                   >
                     <div className="relative">
                       <AdminSelect
-                        value={form.lessonId}
-                        disabled={!form.courseId || loadingLessons}
-                        onChange={(e) => setForm((f) => ({ ...f, lessonId: e.target.value }))}
+                        value={form.chapterId}
+                        disabled={!form.courseId || loadingOutline || courseOutline.length === 0}
+                        onChange={(e) =>
+                          setForm((f) => ({
+                            ...f,
+                            chapterId: e.target.value,
+                            lessonId: '',
+                          }))
+                        }
                       >
                         <option value="">
                           {!form.courseId
                             ? 'ابتدا دوره را انتخاب کنید'
-                            : loadingLessons
-                              ? 'در حال بارگذاری...'
-                              : '-- انتخاب درس --'}
+                            : loadingOutline
+                              ? 'در حال بارگذاری فصل‌ها...'
+                              : courseOutline.length === 0
+                                ? 'فصلی ثبت نشده است'
+                                : `-- انتخاب فصل (${formatPersianNumber(courseOutline.length)} فصل) --`}
                         </option>
-                        {courseOutline.map((chapter) => (
-                          <optgroup key={chapter.id} label={chapter.title}>
-                            {chapter.lessons.map((lesson) => (
-                              <option key={lesson.id} value={lesson.id}>
-                                {lesson.title}
-                              </option>
-                            ))}
-                          </optgroup>
+                        {courseOutline.map((chapter, idx) => (
+                          <option key={chapter.id} value={chapter.id}>
+                            {formatPersianNumber(chapter.order || idx + 1)}. {chapter.title} (
+                            {formatPersianNumber(chapter.lessons.length)} جلسه)
+                          </option>
                         ))}
                       </AdminSelect>
-                      {loadingLessons && (
+                      {loadingOutline && (
                         <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-700 absolute left-8 top-3" />
                       )}
                     </div>
+                  </AdminField>
+
+                  <AdminField
+                    label="۳. انتخاب جلسه (درس)"
+                    required
+                    hint={
+                      form.chapterId && availableLessons.length === 0
+                        ? 'در این فصل هنوز جلسه‌ای ثبت نشده است'
+                        : undefined
+                    }
+                  >
+                    <AdminSelect
+                      value={form.lessonId}
+                      disabled={!form.chapterId || availableLessons.length === 0}
+                      onChange={(e) => setForm((f) => ({ ...f, lessonId: e.target.value }))}
+                    >
+                      <option value="">
+                        {!form.courseId
+                          ? 'ابتدا دوره و فصل را انتخاب کنید'
+                          : !form.chapterId
+                            ? 'ابتدا فصل را انتخاب کنید'
+                            : availableLessons.length === 0
+                              ? 'جلسه‌ای در این فصل وجود ندارد'
+                              : `-- انتخاب جلسه (${formatPersianNumber(availableLessons.length)} جلسه) --`}
+                      </option>
+                      {availableLessons.map((lesson, idx) => (
+                        <option key={lesson.id} value={lesson.id}>
+                          {formatPersianNumber(lesson.order || idx + 1)}. {lesson.title}
+                        </option>
+                      ))}
+                    </AdminSelect>
                   </AdminField>
                 </div>
               )}
@@ -704,51 +785,100 @@ export function ExerciseEditorModal({
                 </AdminField>
               </div>
 
-              <div className="space-y-2.5">
-                <div className="flex items-center justify-between gap-2">
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-bold text-slate-900">
                     کد اولیه تمرین (Starter Code)
                   </span>
-                  <div
-                    className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5"
-                    dir="ltr"
-                  >
-                    {CODE_TABS.map((tab) => (
-                      <button
-                        key={tab.key}
-                        type="button"
-                        onClick={() => setStarterLang(tab.key)}
-                        className={`rounded-md px-2.5 py-1 text-xs font-mono font-semibold transition-colors ${
-                          starterLang === tab.key
-                            ? 'bg-[#042A1B] text-[#7AE36A]'
-                            : 'text-slate-600 hover:text-slate-900'
-                        }`}
-                      >
-                        {tab.label}
-                      </button>
-                    ))}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setShowStarterPreview((v) => !v)}
+                      className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors ${
+                        showStarterPreview
+                          ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                          : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                      }`}
+                    >
+                      {showStarterPreview ? (
+                        <>
+                          <EyeOff className="w-3.5 h-3.5" />
+                          <span>بستن پیش‌نمایش زنده</span>
+                        </>
+                      ) : (
+                        <>
+                          <Eye className="w-3.5 h-3.5" />
+                          <span>پیش‌نمایش زنده خروجی</span>
+                        </>
+                      )}
+                    </button>
+
+                    <div
+                      className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5"
+                      dir="ltr"
+                    >
+                      {CODE_TABS.map((tab) => (
+                        <button
+                          key={tab.key}
+                          type="button"
+                          onClick={() => setStarterLang(tab.key)}
+                          className={`rounded-md px-2.5 py-1 text-xs font-mono font-semibold transition-colors ${
+                            starterLang === tab.key
+                              ? 'bg-[#042A1B] text-[#7AE36A]'
+                              : 'text-slate-600 hover:text-slate-900'
+                          }`}
+                        >
+                          {tab.label}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
 
-                <AdminField
-                  label={`محتوای ${CODE_TABS.find((t) => t.key === starterLang)?.label}`}
-                  counter={`${formatBytes(getUtf8ByteLength(form.starterCode[starterLang]))} / 50 KB`}
-                >
-                  <AdminTextarea
-                    dir="ltr"
-                    rows={10}
-                    spellCheck={false}
-                    value={form.starterCode[starterLang]}
-                    onChange={(e) =>
-                      setForm((f) => ({
-                        ...f,
-                        starterCode: { ...f.starterCode, [starterLang]: e.target.value },
-                      }))
-                    }
-                    className="font-mono text-xs bg-slate-950 text-slate-100 border-slate-800"
-                    placeholder={`// کد اولیه ${starterLang.toUpperCase()}...`}
-                  />
-                </AdminField>
+                <AdminCodeEditor
+                  key={`starter-${starterLang}`}
+                  value={form.starterCode[starterLang]}
+                  language={starterLang === 'js' ? 'javascript' : starterLang}
+                  fileName={CODE_TABS.find((t) => t.key === starterLang)?.label}
+                  placeholder={`// کد اولیه ${starterLang.toUpperCase()}...`}
+                  heightClass="h-[290px]"
+                  statusMeta={`${formatBytes(getUtf8ByteLength(form.starterCode[starterLang]))} / 50 KB`}
+                  onChange={(nextVal) =>
+                    setForm((f) => ({
+                      ...f,
+                      starterCode: { ...f.starterCode, [starterLang]: nextVal },
+                    }))
+                  }
+                />
+
+                {showStarterPreview && (
+                  <div className="rounded-xl overflow-hidden border border-slate-300">
+                    <InteractiveSandbox
+                      environment="html-css-js"
+                      title={`پیش‌نمایش کد اولیه: ${form.title || 'تمرین'}`}
+                      files={[
+                        {
+                          path: 'index.html',
+                          language: 'html',
+                          content: form.starterCode.html || '<div></div>',
+                          entryPoint: true,
+                        },
+                        {
+                          path: 'styles.css',
+                          language: 'css',
+                          content: form.starterCode.css || '',
+                          entryPoint: false,
+                        },
+                        {
+                          path: 'script.js',
+                          language: 'javascript',
+                          content: form.starterCode.js || '',
+                          entryPoint: false,
+                        },
+                      ]}
+                    />
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -954,51 +1084,100 @@ export function ExerciseEditorModal({
                 </span>
               </div>
 
-              <div className="space-y-2.5">
-                <div className="flex items-center justify-between gap-2">
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-bold text-slate-900">
                     کد راه‌حل استاندارد (Solution Code)
                   </span>
-                  <div
-                    className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5"
-                    dir="ltr"
-                  >
-                    {CODE_TABS.map((tab) => (
-                      <button
-                        key={tab.key}
-                        type="button"
-                        onClick={() => setSolutionLang(tab.key)}
-                        className={`rounded-md px-2.5 py-1 text-xs font-mono font-semibold transition-colors ${
-                          solutionLang === tab.key
-                            ? 'bg-[#042A1B] text-[#7AE36A]'
-                            : 'text-slate-600 hover:text-slate-900'
-                        }`}
-                      >
-                        {tab.label}
-                      </button>
-                    ))}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setShowSolutionPreview((v) => !v)}
+                      className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors ${
+                        showSolutionPreview
+                          ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                          : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                      }`}
+                    >
+                      {showSolutionPreview ? (
+                        <>
+                          <EyeOff className="w-3.5 h-3.5" />
+                          <span>بستن پیش‌نمایش زنده</span>
+                        </>
+                      ) : (
+                        <>
+                          <Eye className="w-3.5 h-3.5" />
+                          <span>پیش‌نمایش زنده راه‌حل</span>
+                        </>
+                      )}
+                    </button>
+
+                    <div
+                      className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5"
+                      dir="ltr"
+                    >
+                      {CODE_TABS.map((tab) => (
+                        <button
+                          key={tab.key}
+                          type="button"
+                          onClick={() => setSolutionLang(tab.key)}
+                          className={`rounded-md px-2.5 py-1 text-xs font-mono font-semibold transition-colors ${
+                            solutionLang === tab.key
+                              ? 'bg-[#042A1B] text-[#7AE36A]'
+                              : 'text-slate-600 hover:text-slate-900'
+                          }`}
+                        >
+                          {tab.label}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
 
-                <AdminField
-                  label={`راه‌حل ${CODE_TABS.find((t) => t.key === solutionLang)?.label}`}
-                  counter={`${formatBytes(getUtf8ByteLength(form.solutionCode[solutionLang]))} / 50 KB`}
-                >
-                  <AdminTextarea
-                    dir="ltr"
-                    rows={10}
-                    spellCheck={false}
-                    value={form.solutionCode[solutionLang]}
-                    onChange={(e) =>
-                      setForm((f) => ({
-                        ...f,
-                        solutionCode: { ...f.solutionCode, [solutionLang]: e.target.value },
-                      }))
-                    }
-                    className="font-mono text-xs bg-slate-950 text-emerald-50 border-slate-800"
-                    placeholder={`// کد راه‌حل استاندارد ${solutionLang.toUpperCase()}...`}
-                  />
-                </AdminField>
+                <AdminCodeEditor
+                  key={`solution-${solutionLang}`}
+                  value={form.solutionCode[solutionLang]}
+                  language={solutionLang === 'js' ? 'javascript' : solutionLang}
+                  fileName={CODE_TABS.find((t) => t.key === solutionLang)?.label}
+                  placeholder={`// کد راه‌حل استاندارد ${solutionLang.toUpperCase()}...`}
+                  heightClass="h-[290px]"
+                  statusMeta={`${formatBytes(getUtf8ByteLength(form.solutionCode[solutionLang]))} / 50 KB`}
+                  onChange={(nextVal) =>
+                    setForm((f) => ({
+                      ...f,
+                      solutionCode: { ...f.solutionCode, [solutionLang]: nextVal },
+                    }))
+                  }
+                />
+
+                {showSolutionPreview && (
+                  <div className="rounded-xl overflow-hidden border border-slate-300">
+                    <InteractiveSandbox
+                      environment="html-css-js"
+                      title={`پیش‌نمایش راه‌حل استاندارد: ${form.title || 'تمرین'}`}
+                      files={[
+                        {
+                          path: 'index.html',
+                          language: 'html',
+                          content: form.solutionCode.html || '<div></div>',
+                          entryPoint: true,
+                        },
+                        {
+                          path: 'styles.css',
+                          language: 'css',
+                          content: form.solutionCode.css || '',
+                          entryPoint: false,
+                        },
+                        {
+                          path: 'script.js',
+                          language: 'javascript',
+                          content: form.solutionCode.js || '',
+                          entryPoint: false,
+                        },
+                      ]}
+                    />
+                  </div>
+                )}
               </div>
 
               <AdminField
