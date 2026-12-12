@@ -8,7 +8,6 @@ import {
   BookOpen,
   ChevronDown,
   ChevronLeft,
-  Code2,
   Compass,
   HelpCircle,
   Home,
@@ -18,11 +17,9 @@ import {
   LogOut,
   Menu,
   PhoneCall,
-  ReceiptText,
   Search,
   ShieldCheck,
   ShoppingCart,
-  User,
   X,
 } from 'lucide-react';
 import { hasAnyAdminAccess } from '@techa/shared';
@@ -31,7 +28,7 @@ import { useCart } from '../../context/CartContext';
 import GlobalSearchModal from '../search/GlobalSearchModal';
 
 const ROLE_LABELS: Record<string, string> = {
-  super_admin: 'مدیر ارشد سیستم',
+  super_admin: 'مدیر ارشد',
   admin: 'مدیر پلتفرم',
   content_manager: 'مدیر محتوا',
   content_editor: 'ویراستار محتوا',
@@ -42,9 +39,9 @@ const ROLE_LABELS: Record<string, string> = {
 
 const NAV_LINKS = [
   { href: '/', label: 'صفحه اصلی', icon: Home },
-  { href: '/docs', label: 'دوره‌ها و آموزش‌ها', icon: BookOpen },
-  { href: '/roadmap', label: 'نقشه راه یادگیری', icon: Compass },
-  { href: '/about', label: 'درباره تکا', icon: Info },
+  { href: '/docs', label: 'دوره‌ها', icon: BookOpen },
+  { href: '/roadmap', label: 'نقشه راه', icon: Compass },
+  { href: '/about', label: 'درباره ما', icon: Info },
   { href: '/faq', label: 'سوالات متداول', icon: HelpCircle },
   { href: '/contact', label: 'تماس با ما', icon: PhoneCall },
 ];
@@ -77,7 +74,7 @@ export default function Header() {
     setSearchOpen(false);
   }, [pathname]);
 
-  // Lock body scroll while right-side drawer is open
+  // Lock body scroll while mobile drawer is open
   useEffect(() => {
     if (typeof document === 'undefined') return;
     if (drawerOpen) {
@@ -163,19 +160,18 @@ export default function Header() {
   return (
     <>
       <header className="sticky top-0 z-50 w-full bg-[#042A1B]/95 backdrop-blur-md border-b border-[#7AE36A]/20 shadow-md shadow-black/15 print:hidden">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-3 sm:px-6 lg:px-8">
-          {/* Zone 1 (Right / Start): Right-Side Slide Drawer Toggle + Brand Logo */}
-          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          {/* Zone 1 (Right / Start): Mobile Drawer Toggle (< lg only) + Brand Logo */}
+          <div className="flex items-center gap-2.5 shrink-0">
             <button
               type="button"
               onClick={() => setDrawerOpen((prev) => !prev)}
-              className="inline-flex items-center justify-center gap-2 h-9 px-2.5 sm:px-3 rounded-xl border border-white/15 bg-white/5 text-white hover:bg-white/10 hover:text-[#7AE36A] hover:border-[#7AE36A]/40 transition-colors whitespace-nowrap shrink-0"
+              className="lg:hidden inline-flex items-center justify-center h-9 w-9 rounded-xl border border-white/15 bg-white/5 text-white hover:bg-white/10 hover:text-[#7AE36A] hover:border-[#7AE36A]/40 transition-colors shrink-0"
               aria-label={drawerOpen ? 'بستن منو' : 'باز کردن منو'}
               aria-expanded={drawerOpen}
               aria-controls="public-right-drawer"
             >
               {drawerOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-              <span className="hidden sm:inline text-xs font-semibold">منو</span>
             </button>
 
             <Link
@@ -195,17 +191,46 @@ export default function Header() {
             </Link>
           </div>
 
-          {/* Zone 2 (Left / End): Search Trigger + Cart + Collapsible User Profile Dropdown */}
+          {/* Zone 2 (Center): Clean Single-Line Desktop Navigation (lg+) */}
+          <nav
+            aria-label="ناوبری اصلی"
+            className="hidden lg:flex items-center gap-6 xl:gap-7 min-w-0"
+          >
+            {NAV_LINKS.map((item) => {
+              const active = isActive(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`relative py-1 text-[13px] transition-colors whitespace-nowrap shrink-0 ${
+                    active
+                      ? 'text-[#7AE36A] font-bold'
+                      : 'text-white/80 hover:text-white font-medium'
+                  }`}
+                >
+                  {item.label}
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-0 -bottom-1 h-0.5 rounded-full bg-[#7AE36A]"
+                    />
+                  )}
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* Zone 3 (Left / End): Compact Search + Cart + Auth / Minimal Profile Dropdown */}
           <div className="flex items-center gap-2 shrink-0">
-            {/* Instant Search Trigger (Ctrl+K / ⌘K) */}
+            {/* Compact Desktop Search Trigger (xl+) */}
             <button
               type="button"
               onClick={openGlobalSearch}
-              className="hidden md:inline-flex items-center gap-2.5 h-9 px-3 rounded-xl border bg-white/5 border-white/15 text-white/80 hover:text-white hover:bg-white/10 hover:border-[#7AE36A]/45 transition-colors whitespace-nowrap shrink-0"
+              className="hidden xl:inline-flex items-center gap-2 h-9 px-3 rounded-xl border bg-white/5 border-white/15 text-white/80 hover:text-white hover:bg-white/10 hover:border-[#7AE36A]/45 transition-colors whitespace-nowrap shrink-0"
               aria-label="جستجوی سریع (Ctrl+K)"
             >
               <Search className="h-3.5 w-3.5 text-[#7AE36A] shrink-0" />
-              <span className="text-xs font-medium text-white/75">جستجو در دوره‌ها و دروس...</span>
+              <span className="text-xs font-medium text-white/75">جستجو...</span>
               <kbd
                 dir="ltr"
                 className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-[#053723] border border-[#7AE36A]/30 text-[10px] font-mono font-bold text-[#7AE36A]"
@@ -214,10 +239,11 @@ export default function Header() {
               </kbd>
             </button>
 
+            {/* Icon-Only Search Trigger (< xl) */}
             <button
               type="button"
               onClick={openGlobalSearch}
-              className="md:hidden inline-flex items-center justify-center h-9 w-9 rounded-xl border bg-white/5 border-white/10 text-white/80 hover:text-[#7AE36A] hover:border-[#7AE36A]/35 transition-colors shrink-0"
+              className="xl:hidden inline-flex items-center justify-center h-9 w-9 rounded-xl border bg-white/5 border-white/10 text-white/80 hover:text-[#7AE36A] hover:border-[#7AE36A]/35 transition-colors shrink-0"
               aria-label="جستجوی سریع"
             >
               <Search className="h-4 w-4" />
@@ -248,7 +274,7 @@ export default function Header() {
               )}
             </Link>
 
-            {/* Auth / Collapsible Profile Menu */}
+            {/* Auth / Minimal Profile Dropdown */}
             {isAuthenticated && user ? (
               <div ref={profileRef} className="relative">
                 <button
@@ -272,7 +298,7 @@ export default function Header() {
                       {avatarInitial}
                     </span>
                   )}
-                  <span className="hidden sm:inline max-w-[120px] truncate">{displayName}</span>
+                  <span className="hidden sm:inline max-w-[110px] truncate">{displayName}</span>
                   <ChevronDown
                     className={`h-3.5 w-3.5 text-[#7AE36A] transition-transform duration-200 ${
                       profileOpen ? 'rotate-180' : ''
@@ -284,37 +310,25 @@ export default function Header() {
                   <div
                     role="menu"
                     aria-label="گزینه‌های حساب کاربری"
-                    className="absolute left-0 top-full mt-2 w-64 rounded-2xl bg-white text-gray-900 shadow-2xl border border-gray-200 overflow-hidden z-50"
+                    className="absolute left-0 top-full mt-2 w-56 rounded-2xl bg-white text-gray-900 shadow-2xl border border-gray-200 overflow-hidden z-50"
                   >
-                    {/* User Identity Header */}
-                    <div className="bg-slate-50 px-4 py-3 border-b border-gray-100 space-y-0.5">
+                    {/* Compact User Identity Header */}
+                    <div className="bg-slate-50 px-3.5 py-3 border-b border-gray-100">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-sm font-bold text-gray-900 truncate">
+                        <span className="text-xs font-bold text-gray-900 truncate">
                           {displayName}
                         </span>
                         <span className="text-[11px] font-semibold text-emerald-700 shrink-0">
                           {primaryRole}
                         </span>
                       </div>
-                      <p className="text-xs font-mono text-gray-500 text-right" dir="ltr">
+                      <p className="mt-0.5 text-[11px] font-mono text-gray-500 text-right" dir="ltr">
                         {user.phoneMasked}
                       </p>
                     </div>
 
-                    {/* Vertical Stacked Account Links */}
+                    {/* Essential Account Actions Only */}
                     <div className="p-1.5 flex flex-col gap-0.5">
-                      {hasAdmin && (
-                        <Link
-                          href="/admin"
-                          role="menuitem"
-                          onClick={() => setProfileOpen(false)}
-                          className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold text-emerald-900 bg-emerald-50 hover:bg-emerald-100 transition-colors"
-                        >
-                          <ShieldCheck className="h-4 w-4 text-emerald-700 shrink-0" />
-                          <span>پنل مدیریت</span>
-                        </Link>
-                      )}
-
                       <Link
                         href="/account"
                         role="menuitem"
@@ -322,38 +336,20 @@ export default function Header() {
                         className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-gray-800 hover:bg-gray-50 hover:text-emerald-800 transition-colors"
                       >
                         <LayoutDashboard className="h-4 w-4 text-emerald-700 shrink-0" />
-                        <span>ورود به پنل کاربری</span>
+                        <span>پنل کاربری</span>
                       </Link>
 
-                      <Link
-                        href="/account/courses"
-                        role="menuitem"
-                        onClick={() => setProfileOpen(false)}
-                        className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-950 transition-colors"
-                      >
-                        <BookOpen className="h-4 w-4 text-gray-400 shrink-0" />
-                        <span>دوره‌های من</span>
-                      </Link>
-
-                      <Link
-                        href="/account/exercises"
-                        role="menuitem"
-                        onClick={() => setProfileOpen(false)}
-                        className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-950 transition-colors"
-                      >
-                        <Code2 className="h-4 w-4 text-gray-400 shrink-0" />
-                        <span>تمرین‌ها و بازخوردها</span>
-                      </Link>
-
-                      <Link
-                        href="/account/orders"
-                        role="menuitem"
-                        onClick={() => setProfileOpen(false)}
-                        className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-950 transition-colors"
-                      >
-                        <ReceiptText className="h-4 w-4 text-gray-400 shrink-0" />
-                        <span>سفارش‌ها و فاکتورها</span>
-                      </Link>
+                      {hasAdmin && (
+                        <Link
+                          href="/admin"
+                          role="menuitem"
+                          onClick={() => setProfileOpen(false)}
+                          className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-emerald-900 bg-emerald-50 hover:bg-emerald-100 transition-colors"
+                        >
+                          <ShieldCheck className="h-4 w-4 text-emerald-700 shrink-0" />
+                          <span>پنل مدیریت</span>
+                        </Link>
+                      )}
                     </div>
 
                     {/* Logout Action */}
@@ -366,7 +362,7 @@ export default function Header() {
                         className="flex w-full items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-red-600 hover:bg-red-50 transition-colors disabled:opacity-50"
                       >
                         <LogOut className="h-4 w-4 shrink-0" />
-                        <span>{loggingOut ? 'در حال خروج...' : 'خروج از حساب کاربری'}</span>
+                        <span>{loggingOut ? 'در حال خروج...' : 'خروج از حساب'}</span>
                       </button>
                     </div>
                   </div>
@@ -392,21 +388,21 @@ export default function Header() {
         onClose={() => setSearchOpen(false)}
       />
 
-      {/* Right-Side Slide-Out Drawer Backdrop (rendered strictly while open so zero backdrop-blur veil ever sits over public pages) */}
+      {/* Mobile/Tablet Right-Side Slide-Out Drawer Backdrop (< lg only, rendered strictly while open) */}
       {drawerOpen && (
         <div
           aria-hidden="true"
           onClick={() => setDrawerOpen(false)}
-          className="fixed inset-0 z-[65] bg-slate-950/60 backdrop-blur-[2px] print:hidden"
+          className="lg:hidden fixed inset-0 z-[65] bg-slate-950/60 backdrop-blur-[2px] print:hidden"
         />
       )}
 
-      {/* Right-Side Slide-Out Navigation Drawer (All items stacked vertically + collapsible profile accordion) */}
+      {/* Mobile/Tablet Right-Side Slide-Out Navigation Drawer (< lg only) */}
       <aside
         id="public-right-drawer"
-        aria-label="منوی اصلی صفحات"
+        aria-label="منوی موبایل صفحات"
         aria-hidden={!drawerOpen}
-        className={`fixed inset-y-0 right-0 z-[70] w-[300px] sm:w-[320px] max-w-[86vw] bg-[#042A1B] text-white border-l border-[#7AE36A]/20 shadow-2xl flex flex-col transition-transform duration-200 ease-out print:hidden ${
+        className={`lg:hidden fixed inset-y-0 right-0 z-[70] w-[300px] sm:w-[320px] max-w-[86vw] bg-[#042A1B] text-white border-l border-[#7AE36A]/20 shadow-2xl flex flex-col transition-transform duration-200 ease-out print:hidden ${
           drawerOpen ? 'translate-x-0 pointer-events-auto' : 'translate-x-full pointer-events-none'
         }`}
       >
@@ -447,11 +443,11 @@ export default function Header() {
           >
             <span className="inline-flex items-center gap-2 truncate">
               <Search className="h-4 w-4 text-[#7AE36A] shrink-0" />
-              <span className="truncate">جستجوی آنی در دوره‌ها و درس‌ها...</span>
+              <span className="truncate">جستجو در دوره‌ها و درس‌ها...</span>
             </span>
           </button>
 
-          {/* Collapsible User Profile Accordion inside Drawer */}
+          {/* Minimal Collapsible User Profile Accordion inside Mobile Drawer */}
           <div className="rounded-xl border border-white/10 bg-[#053723]/70 overflow-hidden">
             {isAuthenticated && user ? (
               <>
@@ -497,58 +493,26 @@ export default function Header() {
                       className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-white/90 hover:bg-white/10 transition-colors"
                     >
                       <LayoutDashboard className="h-4 w-4 text-[#7AE36A] shrink-0" />
-                      <span>ورود به پنل کاربری</span>
-                    </Link>
-                    <Link
-                      href="/account/courses"
-                      onClick={() => setDrawerOpen(false)}
-                      className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-white/80 hover:bg-white/10 hover:text-white transition-colors"
-                    >
-                      <BookOpen className="h-4 w-4 text-white/55 shrink-0" />
-                      <span>دوره‌های من</span>
-                    </Link>
-                    <Link
-                      href="/account/exercises"
-                      onClick={() => setDrawerOpen(false)}
-                      className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-white/80 hover:bg-white/10 hover:text-white transition-colors"
-                    >
-                      <Code2 className="h-4 w-4 text-white/55 shrink-0" />
-                      <span>تمرین‌ها و بازخوردها</span>
-                    </Link>
-                    <Link
-                      href="/account/orders"
-                      onClick={() => setDrawerOpen(false)}
-                      className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-white/80 hover:bg-white/10 hover:text-white transition-colors"
-                    >
-                      <ReceiptText className="h-4 w-4 text-white/55 shrink-0" />
-                      <span>سفارش‌ها و فاکتورها</span>
-                    </Link>
-                    <Link
-                      href="/account/profile"
-                      onClick={() => setDrawerOpen(false)}
-                      className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-white/80 hover:bg-white/10 hover:text-white transition-colors"
-                    >
-                      <User className="h-4 w-4 text-white/55 shrink-0" />
-                      <span>تنظیمات پروفایل</span>
+                      <span>پنل کاربری</span>
                     </Link>
                     {hasAdmin && (
                       <Link
                         href="/admin"
                         onClick={() => setDrawerOpen(false)}
-                        className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-bold text-[#042A1B] bg-[#7AE36A] hover:bg-[#6acf5a] transition-colors mt-1"
+                        className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-bold text-[#042A1B] bg-[#7AE36A] hover:bg-[#6acf5a] transition-colors"
                       >
                         <ShieldCheck className="h-4 w-4 shrink-0" />
-                        <span>ورود به پنل مدیریت</span>
+                        <span>پنل مدیریت</span>
                       </Link>
                     )}
                     <button
                       type="button"
                       onClick={handleLogout}
                       disabled={loggingOut}
-                      className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-rose-300 hover:bg-rose-500/15 transition-colors mt-1 disabled:opacity-50 text-right"
+                      className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-rose-300 hover:bg-rose-500/15 transition-colors disabled:opacity-50 text-right"
                     >
                       <LogOut className="h-4 w-4 shrink-0" />
-                      <span>{loggingOut ? 'در حال خروج...' : 'خروج از حساب کاربری'}</span>
+                      <span>{loggingOut ? 'در حال خروج...' : 'خروج از حساب'}</span>
                     </button>
                   </div>
                 )}
@@ -556,7 +520,7 @@ export default function Header() {
             ) : (
               <div className="p-3 space-y-2.5">
                 <p className="text-xs text-white/75 leading-relaxed">
-                  برای ذخیره پیشرفت دوره‌ها و حل تمرین‌های کدنویسی وارد شوید.
+                  برای ذخیره پیشرفت دوره‌ها و حل تمرین‌ها وارد شوید.
                 </p>
                 <Link
                   href="/login"
@@ -573,7 +537,7 @@ export default function Header() {
           {/* Vertical Stacked Public Navigation Links */}
           <div className="space-y-1.5">
             <div className="px-2 text-[11px] font-semibold text-white/45">صفحات تکا</div>
-            <nav aria-label="ناوبری اصلی" className="flex flex-col gap-1">
+            <nav aria-label="ناوبری موبایل" className="flex flex-col gap-1">
               {NAV_LINKS.map((item) => {
                 const active = isActive(item.href);
                 const Icon = item.icon;
