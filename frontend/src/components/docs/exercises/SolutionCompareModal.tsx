@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import type { ExerciseCodeBundle, ExerciseSolutionDto } from '@techa/shared';
 import { BookOpenCheck, Check, Copy, X } from 'lucide-react';
+import ExerciseRichDescription from './ExerciseRichDescription';
 
 type CodeTabKey = 'html' | 'css' | 'js';
 
@@ -246,9 +247,7 @@ export default function SolutionCompareModal({
               <h3 className="text-xs font-extrabold text-emerald-950 mb-2">
                 توضیح تشریحی راه‌حل استاندارد
               </h3>
-              <p className="text-sm leading-7 text-slate-800 whitespace-pre-line">
-                {solution.solutionExplanation}
-              </p>
+              <ExerciseRichDescription content={solution.solutionExplanation} />
             </div>
           )}
         </div>

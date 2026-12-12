@@ -2,9 +2,9 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import type {
   ExerciseDifficulty,
-  LessonExerciseListItemDto,
   LessonExercisesResponseDto,
 } from '@techa/shared';
 import {
@@ -27,7 +27,6 @@ import {
   exercisesClient,
 } from '../../../lib/exercises-client';
 import { useToast } from '../../ui/ToastProvider';
-import ExerciseWorkspaceModal from './ExerciseWorkspaceModal';
 
 type DifficultyFilter = 'all' | ExerciseDifficulty;
 
@@ -54,11 +53,11 @@ export default function LessonExercisesSection({
 }: LessonExercisesSectionProps) {
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   const toast = useToast();
+  const router = useRouter();
 
   const [data, setData] = useState<LessonExercisesResponseDto | null>(null);
   const [loading, setLoading] = useState(true);
   const [difficultyFilter, setDifficultyFilter] = useState<DifficultyFilter>('all');
-  const [activeExerciseId, setActiveExerciseId] = useState<string | null>(null);
 
   const deepLinkHandledRef = useRef(false);
 
@@ -79,7 +78,7 @@ export default function LessonExercisesSection({
     void loadExercises();
   }, [authLoading, isAuthenticated, loadExercises]);
 
-  // Handle ?exercise=<id> deep-link once exercises are loaded
+  // Redirect legacy ?exercise=<id> deep-link straight to the dedicated /exercises/[exerciseId] page
   useEffect(() => {
     if (loading || !data || deepLinkHandledRef.current || typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
@@ -91,7 +90,7 @@ export default function LessonExercisesSection({
     if (!matched) return;
 
     if (!matched.locked && isAuthenticated) {
-      setActiveExerciseId(matched.id);
+      router.push(`/exercises/${encodeURIComponent(matched.id)}`);
     } else {
       const el = document.getElementById('lesson-exercises');
       el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -101,7 +100,7 @@ export default function LessonExercisesSection({
         toast.info('این تمرین ویژه دانشجویان ثبت‌نام‌شده در دوره است.');
       }
     }
-  }, [loading, data, isAuthenticated, toast]);
+  }, [loading, data, isAuthenticated, router, toast]);
 
   const filteredExercises = useMemo(() => {
     if (!data) return [];
@@ -130,18 +129,6 @@ export default function LessonExercisesSection({
   if (loading || !data || data.totalCount === 0) {
     return null;
   }
-
-  const handleOpenExercise = (ex: LessonExerciseListItemDto) => {
-    if (ex.locked) {
-      toast.info('برای حل این تمرین و دریافت بازخورد استاد، ثبت‌نام در دوره الزامی است.');
-      return;
-    }
-    if (!isAuthenticated) {
-      toast.info('برای ذخیره کد و حل تمرین رایگان، وارد حساب کاربری خود شوید.');
-      return;
-    }
-    setActiveExerciseId(ex.id);
-  };
 
   return (
     <section
@@ -327,9 +314,7 @@ export default function LessonExercisesSection({
                     </Link>
                   ) : !isAuthenticated ? (
                     <Link
-                      href={`/login?redirect=${encodeURIComponent(
-                        `/docs/${courseSlug}/${lessonSlug}?exercise=${ex.id}`
-                      )}`}
+                      href={`/login?redirect=${encodeURIComponent(`/exercises/${ex.id}`)}`}
                       className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-emerald-800 transition-colors"
                     >
                       <LogIn className="h-3.5 w-3.5 text-[#7AE36A]" />
@@ -338,9 +323,8 @@ export default function LessonExercisesSection({
                       </span>
                     </Link>
                   ) : (
-                    <button
-                      type="button"
-                      onClick={() => handleOpenExercise(ex)}
+                    <Link
+                      href={`/exercises/${encodeURIComponent(ex.id)}`}
                       className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-extrabold transition-colors ${
                         hasUnread || ex.submission?.status === 'needs_revision'
                           ? 'bg-emerald-700 text-white hover:bg-emerald-800'
@@ -359,7 +343,7 @@ export default function LessonExercisesSection({
                               : 'شروع حل تمرین'}
                       </span>
                       <ArrowLeft className="h-3.5 w-3.5" />
-                    </button>
+                    </Link>
                   )}
                 </div>
               </div>
@@ -406,14 +390,6 @@ export default function LessonExercisesSection({
         </div>
       )}
 
-      {/* Full-Screen Exercise Workspace Modal */}
-      {activeExerciseId && (
-        <ExerciseWorkspaceModal
-          exerciseId={activeExerciseId}
-          onClose={() => setActiveExerciseId(null)}
-          onProgressChanged={() => void loadExercises()}
-        />
-      )}
     </section>
   );
 }

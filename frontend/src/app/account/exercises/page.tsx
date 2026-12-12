@@ -303,9 +303,7 @@ export default function AccountExercisesPage() {
               const diffMeta = EXERCISE_DIFFICULTY_META[item.difficulty];
               const modeMeta = EXERCISE_REVIEW_MODE_META[item.reviewMode];
               const statusMeta = EXERCISE_STATUS_META[item.status];
-              const workspaceUrl = `/docs/${item.courseSlug}/${item.lessonSlug}?exercise=${encodeURIComponent(
-                item.exerciseId
-              )}`;
+              const workspaceUrl = `/exercises/${encodeURIComponent(item.exerciseId)}`;
 
               return (
                 <article

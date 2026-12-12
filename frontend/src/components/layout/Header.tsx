@@ -119,8 +119,12 @@ export default function Header() {
     }
   }, []);
 
-  // Dedicated Admin & Student Account shells provide their own navigation
-  if (pathname?.startsWith('/admin') || pathname?.startsWith('/account')) {
+  // Dedicated Admin, Student Account & Full-Page Exercise IDE shells provide their own navigation
+  if (
+    pathname?.startsWith('/admin') ||
+    pathname?.startsWith('/account') ||
+    pathname?.startsWith('/exercises')
+  ) {
     return null;
   }
 
@@ -388,14 +392,14 @@ export default function Header() {
         onClose={() => setSearchOpen(false)}
       />
 
-      {/* Right-Side Slide-Out Drawer Backdrop */}
-      <div
-        aria-hidden={!drawerOpen}
-        onClick={() => setDrawerOpen(false)}
-        className={`fixed inset-0 z-[65] bg-slate-950/60 backdrop-blur-[2px] transition-opacity duration-200 print:hidden ${
-          drawerOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
-        }`}
-      />
+      {/* Right-Side Slide-Out Drawer Backdrop (rendered strictly while open so zero backdrop-blur veil ever sits over public pages) */}
+      {drawerOpen && (
+        <div
+          aria-hidden="true"
+          onClick={() => setDrawerOpen(false)}
+          className="fixed inset-0 z-[65] bg-slate-950/60 backdrop-blur-[2px] print:hidden"
+        />
+      )}
 
       {/* Right-Side Slide-Out Navigation Drawer (All items stacked vertically + collapsible profile accordion) */}
       <aside

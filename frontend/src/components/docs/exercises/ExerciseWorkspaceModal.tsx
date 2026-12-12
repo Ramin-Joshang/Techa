@@ -44,6 +44,7 @@ import {
 } from '../../../lib/exercises-client';
 import { formatPersianDate } from '../../../lib/learning-client';
 import { useToast } from '../../ui/ToastProvider';
+import ExerciseRichDescription from './ExerciseRichDescription';
 import SolutionCompareModal from './SolutionCompareModal';
 
 const CodeMirrorPane = dynamic(() => import('../content/CodeMirrorPane'), {
@@ -142,6 +143,8 @@ export default function ExerciseWorkspaceModal({
   // Track hydration so initial load does not trigger an immediate draft save
   const hydratedRef = useRef(false);
   const draftDirtyRef = useRef(false);
+  const onProgressChangedRef = useRef(onProgressChanged);
+  onProgressChangedRef.current = onProgressChanged;
 
   const loadWorkspace = useCallback(async () => {
     setLoading(true);
@@ -178,7 +181,7 @@ export default function ExerciseWorkspaceModal({
 
       hydratedRef.current = true;
       // Refresh parent list in case unread feedback badge was just cleared on workspace open
-      onProgressChanged?.();
+      onProgressChangedRef.current?.();
     } catch (err) {
       setLoadError(
         err instanceof Error ? err.message : 'امکان بارگذاری فضای کاری تمرین وجود ندارد.'
@@ -186,7 +189,7 @@ export default function ExerciseWorkspaceModal({
     } finally {
       setLoading(false);
     }
-  }, [exerciseId, onProgressChanged]);
+  }, [exerciseId]);
 
   useEffect(() => {
     void loadWorkspace();
@@ -724,9 +727,7 @@ export default function ExerciseWorkspaceModal({
                   <p className="text-xs font-semibold text-emerald-900 bg-emerald-50/60 border border-emerald-100 rounded-xl px-3 py-2 leading-6">
                     {ex.summary}
                   </p>
-                  <div className="text-sm leading-7 text-slate-700 whitespace-pre-line">
-                    {ex.description}
-                  </div>
+                  <ExerciseRichDescription content={ex.description} />
                 </section>
 
                 {/* Expected Output Reference */}

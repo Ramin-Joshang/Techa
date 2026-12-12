@@ -145,9 +145,7 @@ export default function CourseExercisesSummarySection({
             const modeMeta = EXERCISE_REVIEW_MODE_META[ex.reviewMode];
             const isFreeDemo = ex.isFreePreview && !summary.isPurchased;
             const isLocked = !summary.isPurchased && !ex.isFreePreview;
-            const exerciseUrl = `/docs/${courseSlug}/${ex.lessonSlug}?exercise=${encodeURIComponent(
-              ex.id
-            )}`;
+            const exerciseUrl = `/exercises/${encodeURIComponent(ex.id)}`;
 
             return (
               <article

@@ -48,6 +48,7 @@ import {
 } from '../../../lib/exercises-client';
 import { MediaPickerModal } from '../media/MediaPickerModal';
 import { AdminCodeEditor } from '../ui/AdminCodeEditor';
+import { AdminRichTextEditor } from '../ui/AdminRichTextEditor';
 import { AdminField, AdminInput, AdminSelect, AdminTextarea } from '../ui/AdminFormFields';
 import { AdminButton, AdminModal } from '../ui/AdminPrimitives';
 import { useAdminToast } from '../ui/ToastProvider';
@@ -646,13 +647,14 @@ export function ExerciseEditorModal({
               <AdminField
                 label="شرح کامل صورت تمرین و نیازمندی‌ها"
                 required
+                hint="از نوار ابزار برای تیترها، لیست نیازمندی‌ها، نکات مهم و نمونه‌کدها استفاده کنید."
                 counter={`${form.description.length}/15000`}
               >
-                <AdminTextarea
-                  rows={6}
+                <AdminRichTextEditor
                   maxLength={15000}
+                  minHeightClass="min-h-[240px]"
                   value={form.description}
-                  onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+                  onChange={(nextHtml) => setForm((f) => ({ ...f, description: nextHtml }))}
                   placeholder="تمام جزئیات، شرایط، ورودی/خروجی و نکات مورد انتظار را بنویسید..."
                 />
               </AdminField>
@@ -1184,11 +1186,13 @@ export function ExerciseEditorModal({
                 label="توضیح تشریحی راه‌حل استاندارد (اختیاری)"
                 counter={`${form.solutionExplanation.length}/15000`}
               >
-                <AdminTextarea
-                  rows={4}
+                <AdminRichTextEditor
                   maxLength={15000}
+                  minHeightClass="min-h-[180px]"
                   value={form.solutionExplanation}
-                  onChange={(e) => setForm((f) => ({ ...f, solutionExplanation: e.target.value }))}
+                  onChange={(nextHtml) =>
+                    setForm((f) => ({ ...f, solutionExplanation: nextHtml }))
+                  }
                   placeholder="توضیح دهید چرا این پیاده‌سازی بهینه و استاندارد است..."
                 />
               </AdminField>

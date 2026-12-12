@@ -204,6 +204,14 @@ function isAllowedAccountRoute(pathname) {
     }
   }
 
+  // Dedicated full-page student Exercise IDE workspace: /exercises/:exerciseId
+  if (normalized.startsWith('/exercises/')) {
+    const subPath = normalized.slice('/exercises/'.length);
+    if (!subPath.includes('/') && OBJECT_ID_REGEX.test(subPath)) {
+      return true;
+    }
+  }
+
   return false;
 }
 

@@ -500,13 +500,13 @@ export default function AccountShell({ children }: { children: React.ReactNode }
       </header>
 
       {/* Mobile Right-Side Slide-Out Drawer (Dedicated Account Menu Only) */}
-      <div
-        aria-hidden={!mobileDrawerOpen}
-        onClick={() => setMobileDrawerOpen(false)}
-        className={`lg:hidden fixed inset-0 z-[65] bg-slate-950/50 backdrop-blur-[2px] transition-opacity duration-200 print:hidden ${
-          mobileDrawerOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
-        }`}
-      />
+      {mobileDrawerOpen && (
+        <div
+          aria-hidden="true"
+          onClick={() => setMobileDrawerOpen(false)}
+          className="lg:hidden fixed inset-0 z-[65] bg-slate-950/50 backdrop-blur-[2px] print:hidden"
+        />
+      )}
       <aside
         aria-label="منوی موبایل پنل کاربری"
         aria-hidden={!mobileDrawerOpen}
