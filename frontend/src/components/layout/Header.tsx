@@ -116,11 +116,12 @@ export default function Header() {
     }
   }, []);
 
-  // Dedicated Admin, Student Account & Full-Page Exercise IDE shells provide their own navigation
+  // Dedicated Admin, Student Account, Full-Page Exercise IDE & Distraction-Free Exam Room shells provide their own navigation
   if (
     pathname?.startsWith('/admin') ||
     pathname?.startsWith('/account') ||
-    pathname?.startsWith('/exercises')
+    pathname?.startsWith('/exercises') ||
+    pathname?.startsWith('/exams/attempts')
   ) {
     return null;
   }

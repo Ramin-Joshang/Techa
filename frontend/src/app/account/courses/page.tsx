@@ -7,6 +7,7 @@ import {
   ArrowLeft,
   BookOpen,
   CheckCircle2,
+  ClipboardCheck,
   Code2,
   RefreshCw,
   Search,
@@ -170,6 +171,15 @@ export default function AccountCoursesPage() {
                           <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 tabular-nums">
                             <Code2 className="h-3.5 w-3.5 text-emerald-600" />
                             <span>{(course.exercisesCount ?? 0).toLocaleString('fa-IR')} تمرین</span>
+                          </span>
+                        </>
+                      )}
+                      {(course.examsCount ?? 0) > 0 && (
+                        <>
+                          <span className="text-slate-300" aria-hidden="true">·</span>
+                          <span className="inline-flex items-center gap-1 font-semibold text-sky-700 tabular-nums">
+                            <ClipboardCheck className="h-3.5 w-3.5 text-sky-600" />
+                            <span>{(course.examsCount ?? 0).toLocaleString('fa-IR')} آزمون</span>
                           </span>
                         </>
                       )}

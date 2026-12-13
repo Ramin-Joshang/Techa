@@ -21,4 +21,8 @@ export * from './payment.model';
 export * from './quiz-attempt.model';
 export * from './exercise.model';
 export * from './exercise-submission.model';
+export * from './exam.model';
+export * from './exam-question.model';
+export * from './exam-attempt.model';
+export * from './exam-attempt-override.model';
 export * from './content-report.model';

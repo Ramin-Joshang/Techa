@@ -10,6 +10,7 @@ import {
 import { adminController } from './admin.controller';
 import { commerceController } from '../commerce/commerce.controller';
 import { exercisesController } from '../exercises/exercises.controller';
+import { examsController } from '../exams/exams.controller';
 import { contentReportsController } from '../content-reports/content-reports.controller';
 import { adminSmsController } from './sms/admin-sms.controller';
 
@@ -593,4 +594,74 @@ adminRoutes.delete(
   adminWriteRateLimiter,
   requirePermission('sms:manage'),
   asyncHandler(adminSmsController.deleteTemplate)
+);
+
+// 15. Paid Exams, Question Bank, Bulk JSON Import & Analytical Reporting
+adminRoutes.get(
+  '/exams',
+  requirePermission('exams:read'),
+  asyncHandler(examsController.listAdminExams)
+);
+adminRoutes.post(
+  '/exams',
+  adminWriteRateLimiter,
+  requirePermission('exams:manage'),
+  asyncHandler(examsController.createAdminExam)
+);
+adminRoutes.get(
+  '/exams/:examId',
+  requirePermission('exams:read'),
+  asyncHandler(examsController.getAdminExam)
+);
+adminRoutes.patch(
+  '/exams/:examId',
+  adminWriteRateLimiter,
+  requirePermission('exams:manage'),
+  asyncHandler(examsController.updateAdminExam)
+);
+adminRoutes.delete(
+  '/exams/:examId',
+  adminWriteRateLimiter,
+  requirePermission('exams:manage'),
+  asyncHandler(examsController.deleteAdminExam)
+);
+adminRoutes.get(
+  '/exams/:examId/questions',
+  requirePermission('exams:read'),
+  asyncHandler(examsController.listAdminExamQuestions)
+);
+adminRoutes.post(
+  '/exams/:examId/questions',
+  adminWriteRateLimiter,
+  requirePermission('exams:manage'),
+  asyncHandler(examsController.createAdminExamQuestion)
+);
+adminRoutes.post(
+  '/exams/:examId/questions/bulk-import',
+  adminWriteRateLimiter,
+  requirePermission('exams:manage'),
+  asyncHandler(examsController.bulkImportAdminExamQuestions)
+);
+adminRoutes.patch(
+  '/exam-questions/:questionId',
+  adminWriteRateLimiter,
+  requirePermission('exams:manage'),
+  asyncHandler(examsController.updateAdminExamQuestion)
+);
+adminRoutes.delete(
+  '/exam-questions/:questionId',
+  adminWriteRateLimiter,
+  requirePermission('exams:manage'),
+  asyncHandler(examsController.deleteAdminExamQuestion)
+);
+adminRoutes.get(
+  '/exams/:examId/analytics',
+  requirePermission('exams:read'),
+  asyncHandler(examsController.getAdminExamAnalytics)
+);
+adminRoutes.post(
+  '/exams/:examId/grant-attempt',
+  adminWriteRateLimiter,
+  requirePermission('exams:manage'),
+  asyncHandler(examsController.grantAdminExamAttempt)
 );

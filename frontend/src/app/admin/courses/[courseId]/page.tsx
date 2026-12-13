@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import {
   Archive,
+  Award,
   CheckCircle2,
   Eye,
   FolderTree,
@@ -203,6 +204,15 @@ function CourseDetailContent() {
               <FolderTree className="w-4 h-4 text-emerald-700" />
               <span>فصل‌ها و درس‌ها</span>
             </Link>
+            {hasPermission('exams:read') && (
+              <Link
+                href={`/admin/exams?courseId=${course.id}`}
+                className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-800"
+              >
+                <Award className="w-4 h-4 text-sky-700" />
+                <span>آزمون‌های دوره</span>
+              </Link>
+            )}
             {hasPermission('revisions:read') && (
               <Link
                 href={`/admin/revisions?resourceType=course&resourceId=${course.id}`}

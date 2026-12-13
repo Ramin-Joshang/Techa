@@ -3,6 +3,7 @@ import { CourseModel } from '../models/course.model';
 import { ChapterModel } from '../models/chapter.model';
 import { LessonModel } from '../models/lesson.model';
 import { ExerciseModel } from '../models/exercise.model';
+import { ExamModel } from '../models/exam.model';
 import { NotFoundError } from '../core/errors/app-error';
 import { isDatabaseConnected } from '../core/database/database-status';
 
@@ -168,6 +169,54 @@ export class CourseStatsService {
       }
     } catch {
       // Fail safely with empty map so course listing/detail never crashes if exercise aggregation fails
+    }
+
+    return counts;
+  }
+
+  /**
+   * Batched count of published exams for multiple courses using a single $group aggregation.
+   * Zero N+1: executes one indexed aggregation regardless of course list length.
+   */
+  public async getPublishedExamCountsByCourseIds(
+    courseIds: Array<string | Types.ObjectId>
+  ): Promise<Map<string, number>> {
+    const counts = new Map<string, number>();
+    if (!courseIds || courseIds.length === 0 || !isDatabaseConnected()) {
+      return counts;
+    }
+
+    const objectIds = courseIds
+      .filter((id) => Boolean(id) && Types.ObjectId.isValid(id))
+      .map((id) => (typeof id === 'string' ? new Types.ObjectId(id) : id));
+
+    if (objectIds.length === 0) {
+      return counts;
+    }
+
+    try {
+      const rows = await ExamModel.aggregate<{ _id: Types.ObjectId; count: number }>([
+        {
+          $match: {
+            courseId: { $in: objectIds },
+            isPublished: true,
+          },
+        },
+        {
+          $group: {
+            _id: '$courseId',
+            count: { $sum: 1 },
+          },
+        },
+      ]);
+
+      for (const row of rows || []) {
+        if (row?._id) {
+          counts.set(row._id.toString(), toNonNegativeInt(row.count));
+        }
+      }
+    } catch {
+      // Fail safely with empty map so course listing/detail never crashes if exam aggregation fails
     }
 
     return counts;

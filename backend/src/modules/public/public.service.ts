@@ -103,7 +103,8 @@ function normalizeSeoMetadata(
 function mapCourseToPublicDto(
   course: CourseRaw,
   statsOverride?: CourseRaw['stats'] | null,
-  exercisesCount = 0
+  exercisesCount = 0,
+  examsCount = 0
 ): CoursePublicDto {
   const pricing = computeCoursePricing({
     price: course.price,
@@ -136,6 +137,7 @@ function mapCourseToPublicDto(
     discountPercent: pricing.discountPercent,
     stats: normalizeCourseStats(statsOverride ?? course.stats),
     exercisesCount: toSafeNonNegativeInt(exercisesCount),
+    examsCount: toSafeNonNegativeInt(examsCount),
     seo: normalizeSeoMetadata(course.seo, course.title, course.summary),
     publishedAt: toSafeIsoDate(course.publishedAt),
   };
@@ -189,13 +191,19 @@ export class PublicService {
           };
 
           const safeFeatured = featuredRaw || [];
-          const exerciseCountsMap =
-            await courseStatsService.getPublishedExerciseCountsByCourseIds(
-              safeFeatured.map((c) => c._id)
-            );
+          const featuredIds = safeFeatured.map((c) => c._id);
+          const [exerciseCountsMap, examCountsMap] = await Promise.all([
+            courseStatsService.getPublishedExerciseCountsByCourseIds(featuredIds),
+            courseStatsService.getPublishedExamCountsByCourseIds(featuredIds),
+          ]);
 
           featuredCourses = safeFeatured.map((c) =>
-            mapCourseToPublicDto(c, c.stats, exerciseCountsMap.get(c._id.toString()) ?? 0)
+            mapCourseToPublicDto(
+              c,
+              c.stats,
+              exerciseCountsMap.get(c._id.toString()) ?? 0,
+              examCountsMap.get(c._id.toString()) ?? 0
+            )
           );
         } catch {
           // Keep defaults if database operation fails
@@ -236,15 +244,18 @@ export class PublicService {
       const totalPages = Math.ceil(total / limit) || 0;
 
       const safeCourses = courses || [];
-      const exerciseCountsMap = await courseStatsService.getPublishedExerciseCountsByCourseIds(
-        safeCourses.map((c) => c._id)
-      );
+      const courseIds = safeCourses.map((c) => c._id);
+      const [exerciseCountsMap, examCountsMap] = await Promise.all([
+        courseStatsService.getPublishedExerciseCountsByCourseIds(courseIds),
+        courseStatsService.getPublishedExamCountsByCourseIds(courseIds),
+      ]);
 
       const publicCourses: CoursePublicDto[] = safeCourses.map((course) =>
         mapCourseToPublicDto(
           course,
           course.stats,
-          exerciseCountsMap.get(course._id.toString()) ?? 0
+          exerciseCountsMap.get(course._id.toString()) ?? 0,
+          examCountsMap.get(course._id.toString()) ?? 0
         )
       );
 
@@ -278,15 +289,17 @@ export class PublicService {
         throw new NotFoundError(`Course "${courseSlug}" not found or is not published`);
       }
 
-      const [publicStats, exerciseCountsMap] = await Promise.all([
+      const [publicStats, exerciseCountsMap, examCountsMap] = await Promise.all([
         courseStatsService.getPublicCourseStats(course._id),
         courseStatsService.getPublishedExerciseCountsByCourseIds([course._id]),
+        courseStatsService.getPublishedExamCountsByCourseIds([course._id]),
       ]);
 
       return mapCourseToPublicDto(
         course,
         publicStats,
-        exerciseCountsMap.get(course._id.toString()) ?? 0
+        exerciseCountsMap.get(course._id.toString()) ?? 0,
+        examCountsMap.get(course._id.toString()) ?? 0
       );
     } catch (err: unknown) {
       if (err instanceof AppError) throw err;

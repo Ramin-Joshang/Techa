@@ -46,6 +46,8 @@ export const ADMIN_PERMISSIONS = [
   'exercises:manage',
   'exercise_reviews:read',
   'exercise_reviews:manage',
+  'exams:read',
+  'exams:manage',
   'content_reports:read',
   'content_reports:manage',
   'sms:read',
@@ -77,6 +79,8 @@ export const CONTENT_EDITOR_PERMISSIONS: readonly AdminPermission[] = [
   'exercises:manage',
   'exercise_reviews:read',
   'exercise_reviews:manage',
+  'exams:read',
+  'exams:manage',
   'content_reports:read',
   'content_reports:manage',
 ];

@@ -26,6 +26,7 @@ import {
   Code2,
   Flag,
   MessageSquareText,
+  Award,
 } from 'lucide-react';
 import { useAdminAuth } from '../../../context/AdminAuthContext';
 import { adminClient } from '../../../lib/admin/admin-client';
@@ -43,6 +44,8 @@ function NavIcon({ name, className }: { name: AdminNavItem['iconName']; classNam
       return <Code2 className={className} />;
     case 'exerciseReviews':
       return <ClipboardCheck className={className} />;
+    case 'exams':
+      return <Award className={className} />;
     case 'contentReports':
       return <Flag className={className} />;
     case 'orders':

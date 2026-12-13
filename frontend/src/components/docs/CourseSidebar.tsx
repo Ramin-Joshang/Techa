@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { CourseOutlinePublicDto } from '@techa/shared';
+import { CourseOutlinePublicDto, type CourseExamSummaryItemDto, type CourseExamsSummaryDto } from '@techa/shared';
 import {
   BookOpen,
   ChevronDown,
@@ -17,8 +17,13 @@ import {
   Clock,
   PanelRightClose,
   CheckCircle2,
+  ClipboardCheck,
+  Lock,
+  Award,
 } from 'lucide-react';
 import { formatPersianCount } from '../../lib/format-duration';
+import { useAuth } from '../../context/AuthContext';
+import { examsClient, formatPersianNumber } from '../../lib/exams-client';
 
 interface CourseSidebarProps {
   outline: CourseOutlinePublicDto;
@@ -44,9 +49,45 @@ export default function CourseSidebar({
   courseProgress,
 }: CourseSidebarProps) {
   const pathname = usePathname();
+  const { user, isLoading: authLoading } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [filterQuery, setFilterQuery] = useState('');
   const [collapsedChapters, setCollapsedChapters] = useState<Record<string, boolean>>({});
+  const [examsSummary, setExamsSummary] = useState<CourseExamsSummaryDto | null>(null);
+
+  useEffect(() => {
+    if (authLoading) return;
+    let cancelled = false;
+    examsClient
+      .getCourseExamsSummary(courseSlug)
+      .then((res) => {
+        if (!cancelled) setExamsSummary(res);
+      })
+      .catch(() => {
+        if (!cancelled) setExamsSummary(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [courseSlug, user?.id, authLoading]);
+
+  const chapterExamsMap = useMemo(() => {
+    const map = new Map<string, CourseExamSummaryItemDto[]>();
+    if (!examsSummary?.exams) return map;
+    for (const exam of examsSummary.exams) {
+      if (exam.examType === 'chapter' && exam.chapterId) {
+        const list = map.get(exam.chapterId) || [];
+        list.push(exam);
+        map.set(exam.chapterId, list);
+      }
+    }
+    return map;
+  }, [examsSummary]);
+
+  const finalExams = useMemo(() => {
+    if (!examsSummary?.exams) return [];
+    return examsSummary.exams.filter((exam) => exam.examType === 'final');
+  }, [examsSummary]);
 
   const isLessonActive = (lessonSlug: string) =>
     pathname === `/docs/${courseSlug}/${lessonSlug}`;
@@ -115,12 +156,74 @@ export default function CourseSidebar({
           l.title.toLowerCase().includes(normalizedQuery)
         ),
       }))
-      .filter(
-        (ch) =>
+      .filter((ch) => {
+        const chExams = chapterExamsMap.get(ch.id) || [];
+        const examMatch = chExams.some((ex) =>
+          ex.title.toLowerCase().includes(normalizedQuery)
+        );
+        return (
           ch.lessons.length > 0 ||
-          ch.title.toLowerCase().includes(normalizedQuery)
-      );
-  }, [outline.chapters, normalizedQuery]);
+          ch.title.toLowerCase().includes(normalizedQuery) ||
+          examMatch
+        );
+      });
+  }, [outline.chapters, normalizedQuery, chapterExamsMap]);
+
+  const filteredFinalExams = useMemo(() => {
+    if (!normalizedQuery) return finalExams;
+    return finalExams.filter((ex) => ex.title.toLowerCase().includes(normalizedQuery));
+  }, [finalExams, normalizedQuery]);
+
+  const renderSidebarExamLink = (exam: CourseExamSummaryItemDto) => {
+    const isLocked = !examsSummary?.isPurchased || exam.locked;
+    const href = isLocked
+      ? `/docs/${courseSlug}#course-purchase`
+      : exam.inProgressAttemptId
+        ? `/exams/attempts/${exam.inProgressAttemptId}`
+        : `/exams/${exam.id}`;
+
+    return (
+      <Link
+        key={exam.id}
+        href={href}
+        onClick={() => setMobileOpen(false)}
+        className={`flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-xs transition-colors border ${
+          isLocked
+            ? 'border-dashed border-slate-200 bg-slate-50/70 text-slate-500 hover:border-emerald-300 hover:text-slate-800'
+            : exam.passed
+              ? 'border-emerald-200/80 bg-emerald-50/60 text-emerald-900 font-semibold hover:bg-emerald-50'
+              : exam.inProgressAttemptId
+                ? 'border-amber-200 bg-amber-50/80 text-amber-900 font-semibold hover:bg-amber-50'
+                : 'border-sky-200/70 bg-sky-50/50 text-sky-900 font-semibold hover:bg-sky-50'
+        }`}
+      >
+        <div className="flex items-center gap-2 min-w-0">
+          {isLocked ? (
+            <Lock aria-label="قفل‌شده" className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+          ) : exam.passed ? (
+            <CheckCircle2 aria-label="قبول‌شده" className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+          ) : exam.inProgressAttemptId ? (
+            <Clock aria-label="در حال برگزاری" className="h-3.5 w-3.5 shrink-0 text-amber-600" />
+          ) : (
+            <ClipboardCheck className="h-3.5 w-3.5 shrink-0 text-sky-600" />
+          )}
+          <span className="truncate">{exam.title}</span>
+        </div>
+
+        <span className="text-[10px] shrink-0 tabular-nums font-bold">
+          {isLocked ? (
+            'قفل'
+          ) : exam.passed && typeof exam.bestScorePercent === 'number' ? (
+            <span className="text-emerald-700">{formatPersianNumber(exam.bestScorePercent, 0)}٪</span>
+          ) : exam.inProgressAttemptId ? (
+            <span className="text-amber-700">ادامه</span>
+          ) : (
+            <span className="text-sky-700">{formatPersianCount(exam.questionCount)}س</span>
+          )}
+        </span>
+      </Link>
+    );
+  };
 
   const sidebarContent = (
     <div className="flex flex-col h-full space-y-3.5">
@@ -154,10 +257,18 @@ export default function CourseSidebar({
             </button>
           )}
         </div>
-        <div className="flex items-center gap-2 px-2 text-[11px] text-slate-500 tabular-nums">
+        <div className="flex flex-wrap items-center gap-2 px-2 text-[11px] text-slate-500 tabular-nums">
           <span>{formatPersianCount(outline.chapters?.length ?? 0)} فصل</span>
           <span className="text-slate-300">·</span>
           <span>{formatPersianCount(totalLessonsCount)} درس</span>
+          {examsSummary && examsSummary.totalCount > 0 && (
+            <>
+              <span className="text-slate-300">·</span>
+              <span className="text-sky-700 font-semibold">
+                {formatPersianCount(examsSummary.totalCount)} آزمون
+              </span>
+            </>
+          )}
         </div>
 
         {courseProgress && (
@@ -277,6 +388,18 @@ export default function CourseSidebar({
                         </Link>
                       );
                     })}
+
+                    {(chapterExamsMap.get(chapter.id) || [])
+                      .filter(
+                        (ex) =>
+                          !normalizedQuery ||
+                          ex.title.toLowerCase().includes(normalizedQuery)
+                      )
+                      .map((exam) => (
+                        <div key={exam.id} className="pt-1">
+                          {renderSidebarExamLink(exam)}
+                        </div>
+                      ))}
                   </div>
                 )}
               </div>
@@ -288,6 +411,18 @@ export default function CourseSidebar({
               ? 'درسی با این عنوان پیدا نشد.'
               : 'هنوز سرفصلی برای این دوره ثبت نشده است.'}
           </p>
+        )}
+
+        {filteredFinalExams.length > 0 && (
+          <div className="pt-2.5 mt-2.5 border-t border-slate-200/80 space-y-1.5">
+            <div className="flex items-center gap-1.5 px-2 text-[11px] font-extrabold text-slate-700">
+              <Award className="h-3.5 w-3.5 text-emerald-700 shrink-0" />
+              <span>آزمون جامع دوره</span>
+            </div>
+            <div className="space-y-1">
+              {filteredFinalExams.map((exam) => renderSidebarExamLink(exam))}
+            </div>
+          </div>
         )}
       </div>
 

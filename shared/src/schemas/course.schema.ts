@@ -89,6 +89,7 @@ export const CoursePublicDtoSchema = z.object({
   discountPercent: z.number().int().min(0).max(100).default(0),
   stats: CourseStatsSchema,
   exercisesCount: z.number().int().nonnegative().optional(),
+  examsCount: z.number().int().nonnegative().optional(),
   seo: SeoMetadataSchema,
   publishedAt: z.string().datetime().nullable().optional(),
 });

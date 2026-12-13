@@ -5,6 +5,7 @@ import { requireAuth, validateCsrf, authRateLimiter } from '../auth/auth.middlew
 import { accountController } from './account.controller';
 import { commerceController } from '../commerce/commerce.controller';
 import { exercisesController } from '../exercises/exercises.controller';
+import { examsController } from '../exams/exams.controller';
 
 const avatarUploadRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -46,3 +47,6 @@ accountRoutes.get('/orders/:orderId', asyncHandler(commerceController.getStudent
 
 // Student Exercises & Mentor Feedback
 accountRoutes.get('/exercises', asyncHandler(exercisesController.getAccountExercises));
+
+// Student Paid Exams & Analytical Scorecards
+accountRoutes.get('/exams', asyncHandler(examsController.getAccountExams));

@@ -27,6 +27,7 @@ describe('Phase 7 Admin RBAC, Navigation Filtering & Return URL Security', () =>
       'courses',
       'exercises',
       'exercise-reviews',
+      'exams',
       'content-reports',
       'media',
       'pages',
@@ -41,6 +42,7 @@ describe('Phase 7 Admin RBAC, Navigation Filtering & Return URL Security', () =>
       .filter((item) => hasAdminPermission(['admin'], item.permission))
       .map((item) => item.key);
     expect(adminVisibleKeys).toContain('exercises');
+    expect(adminVisibleKeys).toContain('exams');
     expect(adminVisibleKeys).toContain('settings');
     expect(adminVisibleKeys).toContain('sms');
     expect(adminVisibleKeys).toContain('content-reports');
@@ -53,6 +55,7 @@ describe('Phase 7 Admin RBAC, Navigation Filtering & Return URL Security', () =>
     const allItems = ADMIN_NAV_SECTIONS.flatMap((sec) => sec.items);
     const dashboardItem = allItems.find((i) => i.key === 'dashboard')!;
     const coursesItem = allItems.find((i) => i.key === 'courses')!;
+    const examsItem = allItems.find((i) => i.key === 'exams')!;
     const usersItem = allItems.find((i) => i.key === 'users')!;
 
     expect(isAdminNavItemActive(dashboardItem, '/admin')).toBe(true);
@@ -61,6 +64,8 @@ describe('Phase 7 Admin RBAC, Navigation Filtering & Return URL Security', () =>
     expect(isAdminNavItemActive(coursesItem, '/admin/courses/507f1f77bcf86cd799439011')).toBe(true);
     expect(isAdminNavItemActive(coursesItem, '/admin/chapters/507f1f77bcf86cd799439011')).toBe(true);
     expect(isAdminNavItemActive(coursesItem, '/admin/lessons/507f1f77bcf86cd799439011')).toBe(true);
+    expect(isAdminNavItemActive(examsItem, '/admin/exams/507f1f77bcf86cd799439011/questions')).toBe(true);
+    expect(isAdminNavItemActive(examsItem, '/admin/exams/507f1f77bcf86cd799439011/analytics')).toBe(true);
 
     expect(isAdminNavItemActive(usersItem, '/admin/users/507f1f77bcf86cd799439011')).toBe(true);
   });

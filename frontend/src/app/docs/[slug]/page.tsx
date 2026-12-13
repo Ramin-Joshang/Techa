@@ -9,6 +9,7 @@ import {
   Users,
   ChevronLeft,
   Calendar,
+  ClipboardCheck,
   Code2,
 } from 'lucide-react';
 import {
@@ -28,6 +29,7 @@ import {
 import CourseCoverMedia from '../../../components/docs/CourseCoverMedia';
 import CoursePurchaseCard from '../../../components/docs/CoursePurchaseCard';
 import CourseExercisesSummarySection from '../../../components/docs/exercises/CourseExercisesSummarySection';
+import CourseExamsSummarySection from '../../../components/docs/exams/CourseExamsSummarySection';
 
 export const dynamic = 'force-dynamic';
 
@@ -100,6 +102,7 @@ export default async function CourseOverviewPage({ params }: CourseOverviewPageP
   const levelLabel = LEVEL_MAP[course.level] || course.level;
   const readingDurationText = formatReadingDuration(course.stats?.estimatedReadingTimeMinutes);
   const exercisesCount = course.exercisesCount ?? 0;
+  const examsCount = course.examsCount ?? 0;
 
   const safeChapters = Array.isArray(outline?.chapters)
     ? outline.chapters.filter((ch): ch is NonNullable<typeof ch> => Boolean(ch))
@@ -220,6 +223,16 @@ export default async function CourseOverviewPage({ params }: CourseOverviewPageP
                     <span className="inline-flex items-center gap-1">
                       <Code2 className="h-3.5 w-3.5 text-[#7AE36A]" />
                       <span>{formatPersianCount(exercisesCount)} تمرین</span>
+                    </span>
+                  </>
+                )}
+
+                {examsCount > 0 && (
+                  <>
+                    <span className="text-white/25">·</span>
+                    <span className="inline-flex items-center gap-1">
+                      <ClipboardCheck className="h-3.5 w-3.5 text-[#7AE36A]" />
+                      <span>{formatPersianCount(examsCount)} آزمون</span>
                     </span>
                   </>
                 )}
@@ -353,6 +366,9 @@ export default async function CourseOverviewPage({ params }: CourseOverviewPageP
 
           {/* Practical Exercises Summary & Free Previews */}
           <CourseExercisesSummarySection courseSlug={course.slug} courseTitle={course.title} />
+
+          {/* Paid Chapter & Final Exams Summary */}
+          <CourseExamsSummarySection courseSlug={course.slug} courseTitle={course.title} />
 
           {/* Course Curriculum */}
           <section className="space-y-4 pt-2">

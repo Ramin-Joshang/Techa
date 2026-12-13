@@ -296,19 +296,21 @@ export class AccountService {
     const userObjectId = new Types.ObjectId(userId);
     const courseIds = enrollments.map((e) => e.courseId);
 
-    const [courses, progressDocs, orderedLessonsByCourse, exerciseCountsMap] = await Promise.all([
-      CourseModel.find({ _id: { $in: courseIds }, status: 'published' })
-        .select({ _id: 1, slug: 1, title: 1, summary: 1, level: 1, coverStorageKey: 1 })
-        .lean<
-          Array<Pick<CourseRaw, '_id' | 'slug' | 'title' | 'summary' | 'level' | 'coverStorageKey'>>
-        >(),
-      UserCourseProgressModel.find({
-        userId: userObjectId,
-        courseId: { $in: courseIds },
-      }).lean<UserCourseProgressRaw[]>(),
-      progressService.getOrderedPublishedLessonsForCourses(courseIds),
-      courseStatsService.getPublishedExerciseCountsByCourseIds(courseIds),
-    ]);
+    const [courses, progressDocs, orderedLessonsByCourse, exerciseCountsMap, examCountsMap] =
+      await Promise.all([
+        CourseModel.find({ _id: { $in: courseIds }, status: 'published' })
+          .select({ _id: 1, slug: 1, title: 1, summary: 1, level: 1, coverStorageKey: 1 })
+          .lean<
+            Array<Pick<CourseRaw, '_id' | 'slug' | 'title' | 'summary' | 'level' | 'coverStorageKey'>>
+          >(),
+        UserCourseProgressModel.find({
+          userId: userObjectId,
+          courseId: { $in: courseIds },
+        }).lean<UserCourseProgressRaw[]>(),
+        progressService.getOrderedPublishedLessonsForCourses(courseIds),
+        courseStatsService.getPublishedExerciseCountsByCourseIds(courseIds),
+        courseStatsService.getPublishedExamCountsByCourseIds(courseIds),
+      ]);
 
     const courseMap = new Map(courses.map((c) => [c._id.toString(), c]));
     const progressMap = new Map(progressDocs.map((p) => [p.courseId.toString(), p]));
@@ -374,6 +376,7 @@ export class AccountService {
         completedCount,
         totalLessonsCount,
         exercisesCount: exerciseCountsMap.get(cId) ?? 0,
+        examsCount: examCountsMap.get(cId) ?? 0,
         status: courseStatus,
         lastLessonId: matchedLastLesson ? matchedLastLesson._id.toString() : null,
         lastLessonSlug: matchedLastLesson ? matchedLastLesson.slug : null,

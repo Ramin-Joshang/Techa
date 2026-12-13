@@ -22,7 +22,8 @@ export default function Footer() {
   if (
     pathname?.startsWith('/admin') ||
     pathname?.startsWith('/account') ||
-    pathname?.startsWith('/exercises')
+    pathname?.startsWith('/exercises') ||
+    pathname?.startsWith('/exams/attempts')
   ) {
     return null;
   }

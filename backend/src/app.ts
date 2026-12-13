@@ -30,6 +30,8 @@ import {
   exerciseRoutes,
 } from './modules/exercises/exercises.routes';
 import { exercisesController } from './modules/exercises/exercises.controller';
+import { examRoutes } from './modules/exams/exams.routes';
+import { examsController } from './modules/exams/exams.controller';
 import { optionalAuth } from './modules/auth/auth.middleware';
 import { asyncHandler } from './core/utils/async-handler';
 import { contentReportsRoutes } from './modules/content-reports/content-reports.routes';
@@ -109,10 +111,16 @@ export function createApp(): Express {
   app.use('/api/v1/orders', orderRoutes);
   app.use('/api/v1/quizzes', quizRoutes);
   app.use('/api/v1/exercises', exerciseRoutes);
+  app.use('/api/v1/exams', examRoutes);
   app.get(
     '/api/v1/courses/:courseSlug/exercises-summary',
     optionalAuth,
     asyncHandler(exercisesController.getCourseExercisesSummary)
+  );
+  app.get(
+    '/api/v1/courses/:courseSlug/exams-summary',
+    optionalAuth,
+    asyncHandler(examsController.getCourseExamsSummary)
   );
   app.use('/api/v1/content-reports', contentReportsRoutes);
   app.use('/api/v1/search', quickSearchRoutes);
@@ -130,10 +138,16 @@ export function createApp(): Express {
   app.use('/api/orders', orderRoutes);
   app.use('/api/quizzes', quizRoutes);
   app.use('/api/exercises', exerciseRoutes);
+  app.use('/api/exams', examRoutes);
   app.get(
     '/api/courses/:courseSlug/exercises-summary',
     optionalAuth,
     asyncHandler(exercisesController.getCourseExercisesSummary)
+  );
+  app.get(
+    '/api/courses/:courseSlug/exams-summary',
+    optionalAuth,
+    asyncHandler(examsController.getCourseExamsSummary)
   );
   app.use('/api/content-reports', contentReportsRoutes);
   app.use('/api/search', quickSearchRoutes);

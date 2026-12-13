@@ -5,7 +5,7 @@ import {
   type CourseProgressSummaryItemDto,
   type CoursePublicDto,
 } from '@techa/shared';
-import { BookOpen, Clock, ArrowLeft, Layers, CheckCircle2, Code2 } from 'lucide-react';
+import { BookOpen, Clock, ArrowLeft, Layers, CheckCircle2, Code2, ClipboardCheck } from 'lucide-react';
 import CourseCoverMedia from './CourseCoverMedia';
 import { formatPersianCount, formatReadingDuration } from '../../lib/format-duration';
 import { formatToman } from '../../lib/commerce-client';
@@ -33,6 +33,7 @@ export default function DocCard({ course, progress, progressLoading = false }: D
   const totalChapters = course.stats?.totalChapters ?? 0;
   const totalLessons = course.stats?.totalLessons ?? 0;
   const exercisesCount = course.exercisesCount ?? 0;
+  const examsCount = course.examsCount ?? 0;
   const readingDuration = formatReadingDuration(course.stats?.estimatedReadingTimeMinutes);
 
   const pricing = computeCoursePricing({
@@ -84,6 +85,15 @@ export default function DocCard({ course, progress, progressLoading = false }: D
                   <span className="inline-flex items-center gap-1 text-emerald-700 font-semibold">
                     <Code2 className="h-3.5 w-3.5 text-emerald-600" />
                     <span>{formatPersianCount(exercisesCount)} تمرین</span>
+                  </span>
+                </>
+              )}
+              {examsCount > 0 && (
+                <>
+                  <span className="text-slate-300" aria-hidden="true">·</span>
+                  <span className="inline-flex items-center gap-1 text-sky-700 font-semibold">
+                    <ClipboardCheck className="h-3.5 w-3.5 text-sky-600" />
+                    <span>{formatPersianCount(examsCount)} آزمون</span>
                   </span>
                 </>
               )}

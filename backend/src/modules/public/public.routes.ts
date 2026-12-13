@@ -4,6 +4,7 @@ import { asyncHandler } from '../../core/utils/async-handler';
 import { searchRateLimiter } from '../../core/middleware/rate-limiter';
 import { optionalAuth } from '../auth/auth.middleware';
 import { exercisesController } from '../exercises/exercises.controller';
+import { examsController } from '../exams/exams.controller';
 
 export const publicRoutes = Router();
 
@@ -33,6 +34,13 @@ publicRoutes.get(
   '/courses/:courseSlug/exercises-summary',
   optionalAuth,
   asyncHandler(exercisesController.getCourseExercisesSummary)
+);
+
+// 7c. Course exams summary (optional auth: locked safe metadata for guests/non-buyers, full progress for buyers)
+publicRoutes.get(
+  '/courses/:courseSlug/exams-summary',
+  optionalAuth,
+  asyncHandler(examsController.getCourseExamsSummary)
 );
 
 // 8. Lesson detail with cross-chapter navigation and verified content blocks

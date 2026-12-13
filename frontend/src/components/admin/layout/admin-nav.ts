@@ -10,6 +10,7 @@ export interface AdminNavItem {
     | 'courses'
     | 'exercises'
     | 'exerciseReviews'
+    | 'exams'
     | 'contentReports'
     | 'orders'
     | 'coupons'
@@ -89,6 +90,14 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
         permission: 'exercise_reviews:read',
         iconName: 'exerciseReviews',
         matchPrefixes: ['/admin/exercise-reviews'],
+      },
+      {
+        key: 'exams',
+        label: 'آزمون‌ها و ارزیابی',
+        href: '/admin/exams',
+        permission: 'exams:read',
+        iconName: 'exams',
+        matchPrefixes: ['/admin/exams'],
       },
       {
         key: 'content-reports',
