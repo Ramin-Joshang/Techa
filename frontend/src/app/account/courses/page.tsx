@@ -7,6 +7,7 @@ import {
   ArrowLeft,
   BookOpen,
   CheckCircle2,
+  Code2,
   RefreshCw,
   Search,
 } from 'lucide-react';
@@ -160,8 +161,19 @@ export default function AccountCoursesPage() {
                 className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-6 transition-colors hover:border-emerald-300"
               >
                 <div>
-                  <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
-                    <span>سطح {LEVEL_LABELS[course.courseLevel] || course.courseLevel}</span>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                    <div className="flex items-center gap-2">
+                      <span>سطح {LEVEL_LABELS[course.courseLevel] || course.courseLevel}</span>
+                      {(course.exercisesCount ?? 0) > 0 && (
+                        <>
+                          <span className="text-slate-300" aria-hidden="true">·</span>
+                          <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 tabular-nums">
+                            <Code2 className="h-3.5 w-3.5 text-emerald-600" />
+                            <span>{(course.exercisesCount ?? 0).toLocaleString('fa-IR')} تمرین</span>
+                          </span>
+                        </>
+                      )}
+                    </div>
                     {isCompleted ? (
                       <span className="inline-flex items-center gap-1 font-bold text-emerald-700">
                         <CheckCircle2 className="h-3.5 w-3.5" />

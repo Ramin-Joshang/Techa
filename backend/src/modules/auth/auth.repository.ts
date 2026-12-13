@@ -2,6 +2,7 @@ import { Types } from 'mongoose';
 import { UserModel, IUserDocument } from '../../models/user.model';
 import { AuthSessionModel, IAuthSessionDocument } from '../../models/auth-session.model';
 import { UserRole, AccountStatus } from '@techa/shared';
+import { isDatabaseConnected } from '../../core/database/database-status';
 
 export interface CreateUserData {
   phoneE164: string;
@@ -84,7 +85,18 @@ export class AuthRepository {
 
   async findSessionById(id: string | Types.ObjectId): Promise<IAuthSessionDocument | null> {
     if (!Types.ObjectId.isValid(id)) return null;
-    return AuthSessionModel.findById(id) as unknown as Promise<IAuthSessionDocument | null>;
+    const queryOrDoc = AuthSessionModel.findById(id) as any;
+    return (
+      queryOrDoc && typeof queryOrDoc.lean === 'function' ? queryOrDoc.lean() : queryOrDoc
+    ) as unknown as Promise<IAuthSessionDocument | null>;
+  }
+
+  async touchSessionLastUsed(sessionId: string | Types.ObjectId): Promise<void> {
+    if (!Types.ObjectId.isValid(sessionId) || !isDatabaseConnected()) return;
+    await AuthSessionModel.updateOne(
+      { _id: new Types.ObjectId(sessionId) },
+      { $set: { lastUsedAt: new Date() } }
+    ).exec();
   }
 
   async findActiveSessionsByUserId(userId: string | Types.ObjectId): Promise<IAuthSessionDocument[]> {

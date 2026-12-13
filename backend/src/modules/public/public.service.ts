@@ -8,6 +8,8 @@ import {
   SearchQuery,
   SearchResultDto,
   PublicSitePageDto,
+  StorageKeySchema,
+  isSafeHttpUrl,
   computeCoursePricing,
 } from '@techa/shared';
 import { CourseRaw } from '../../models/course.model';
@@ -39,6 +41,104 @@ export interface PaginatedCoursesResult {
   totalPages: number;
   hasNextPage: boolean;
   hasPreviousPage: boolean;
+}
+
+function toSafeNonNegativeInt(value: unknown): number {
+  const num = Number(value);
+  if (!Number.isFinite(num) || num < 0) return 0;
+  return Math.round(num);
+}
+
+function toSafeIsoDate(value: unknown): string | null {
+  if (!value) return null;
+  const parsed = new Date(value as string | number | Date);
+  return Number.isNaN(parsed.getTime()) ? null : parsed.toISOString();
+}
+
+function normalizeOptionalStorageKey(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const trimmed = value.trim();
+  if (!trimmed) return undefined;
+  return StorageKeySchema.safeParse(trimmed).success ? trimmed : undefined;
+}
+
+function normalizeCourseStats(stats: CourseRaw['stats'] | null | undefined) {
+  return {
+    totalChapters: toSafeNonNegativeInt(stats?.totalChapters),
+    totalLessons: toSafeNonNegativeInt(stats?.totalLessons),
+    estimatedReadingTimeMinutes: toSafeNonNegativeInt(stats?.estimatedReadingTimeMinutes),
+  };
+}
+
+function normalizeSeoMetadata(
+  seo: CourseRaw['seo'] | null | undefined,
+  fallbackTitle: string,
+  fallbackDescription: string
+): CoursePublicDto['seo'] {
+  const rawTitle = typeof seo?.metaTitle === 'string' ? seo.metaTitle.trim() : '';
+  const rawDesc = typeof seo?.metaDescription === 'string' ? seo.metaDescription.trim() : '';
+  const safeTitle = (rawTitle || fallbackTitle || 'تکا').slice(0, 70);
+  const safeDesc = (rawDesc || fallbackDescription || safeTitle).slice(0, 160);
+
+  const normalized: CoursePublicDto['seo'] = {
+    metaTitle: safeTitle,
+    metaDescription: safeDesc,
+  };
+
+  if (typeof seo?.canonicalUrlOverride === 'string') {
+    const trimmedCanonical = seo.canonicalUrlOverride.trim();
+    if (trimmedCanonical && isSafeHttpUrl(trimmedCanonical)) {
+      normalized.canonicalUrlOverride = trimmedCanonical;
+    }
+  }
+
+  const ogKey = normalizeOptionalStorageKey(seo?.ogImageStorageKey);
+  if (ogKey) {
+    normalized.ogImageStorageKey = ogKey;
+  }
+
+  return normalized;
+}
+
+function mapCourseToPublicDto(
+  course: CourseRaw,
+  statsOverride?: CourseRaw['stats'] | null,
+  exercisesCount = 0
+): CoursePublicDto {
+  const pricing = computeCoursePricing({
+    price: course.price,
+    discountPrice: course.discountPrice,
+    isFree: course.isFree,
+  });
+  const coverStorageKey = normalizeOptionalStorageKey(course.coverStorageKey);
+
+  return {
+    id: course._id.toString(),
+    slug: course.slug,
+    title: course.title,
+    summary: course.summary,
+    description: course.description,
+    level: course.level,
+    icon: normalizeCourseIcon(course.icon),
+    ...(coverStorageKey ? { coverStorageKey } : {}),
+    tags: Array.isArray(course.tags) ? course.tags.filter((t): t is string => typeof t === 'string') : [],
+    prerequisites: Array.isArray(course.prerequisites)
+      ? course.prerequisites.filter((p): p is string => typeof p === 'string')
+      : [],
+    targetAudience: Array.isArray(course.targetAudience)
+      ? course.targetAudience.filter((a): a is string => typeof a === 'string')
+      : [],
+    order: toSafeNonNegativeInt(course.order),
+    price: pricing.price,
+    discountPrice: pricing.discountPrice,
+    isFree: pricing.isFree,
+    effectivePrice: pricing.effectivePrice,
+    discountPercent: pricing.discountPercent,
+    stats: normalizeCourseStats(statsOverride ?? course.stats),
+    exercisesCount: toSafeNonNegativeInt(exercisesCount),
+    seo: normalizeSeoMetadata(course.seo, course.title, course.summary),
+    publishedAt: toSafeIsoDate(course.publishedAt),
+  };
 }
 
 export class PublicService {
@@ -88,39 +188,15 @@ export class PublicService {
             totalReadingTimeMinutes: totalReadingTimeMinutes || 0,
           };
 
-          featuredCourses = (featuredRaw || []).map((c) => {
-            const pricing = computeCoursePricing({
-              price: c.price,
-              discountPrice: c.discountPrice,
-              isFree: c.isFree,
-            });
-            return {
-              id: c._id.toString(),
-              slug: c.slug,
-              title: c.title,
-              summary: c.summary,
-              description: c.description,
-              level: c.level,
-              icon: normalizeCourseIcon(c.icon),
-              coverStorageKey: c.coverStorageKey,
-              tags: c.tags || [],
-              prerequisites: c.prerequisites || [],
-              targetAudience: c.targetAudience || [],
-              order: c.order,
-              price: pricing.price,
-              discountPrice: pricing.discountPrice,
-              isFree: pricing.isFree,
-              effectivePrice: pricing.effectivePrice,
-              discountPercent: pricing.discountPercent,
-              stats: c.stats || {
-                totalChapters: 0,
-                totalLessons: 0,
-                estimatedReadingTimeMinutes: 0,
-              },
-              seo: c.seo,
-              publishedAt: c.publishedAt ? new Date(c.publishedAt).toISOString() : null,
-            };
-          });
+          const safeFeatured = featuredRaw || [];
+          const exerciseCountsMap =
+            await courseStatsService.getPublishedExerciseCountsByCourseIds(
+              safeFeatured.map((c) => c._id)
+            );
+
+          featuredCourses = safeFeatured.map((c) =>
+            mapCourseToPublicDto(c, c.stats, exerciseCountsMap.get(c._id.toString()) ?? 0)
+          );
         } catch {
           // Keep defaults if database operation fails
         }
@@ -159,39 +235,18 @@ export class PublicService {
       const limit = query.limit || 20;
       const totalPages = Math.ceil(total / limit) || 0;
 
-      const publicCourses: CoursePublicDto[] = (courses || []).map((course) => {
-        const pricing = computeCoursePricing({
-          price: course.price,
-          discountPrice: course.discountPrice,
-          isFree: course.isFree,
-        });
-        return {
-          id: course._id.toString(),
-          slug: course.slug,
-          title: course.title,
-          summary: course.summary,
-          description: course.description,
-          level: course.level,
-          icon: normalizeCourseIcon(course.icon),
-          coverStorageKey: course.coverStorageKey,
-          tags: course.tags || [],
-          prerequisites: course.prerequisites || [],
-          targetAudience: course.targetAudience || [],
-          order: course.order,
-          price: pricing.price,
-          discountPrice: pricing.discountPrice,
-          isFree: pricing.isFree,
-          effectivePrice: pricing.effectivePrice,
-          discountPercent: pricing.discountPercent,
-          stats: course.stats || {
-            totalChapters: 0,
-            totalLessons: 0,
-            estimatedReadingTimeMinutes: 0,
-          },
-          seo: course.seo,
-          publishedAt: course.publishedAt ? new Date(course.publishedAt).toISOString() : null,
-        };
-      });
+      const safeCourses = courses || [];
+      const exerciseCountsMap = await courseStatsService.getPublishedExerciseCountsByCourseIds(
+        safeCourses.map((c) => c._id)
+      );
+
+      const publicCourses: CoursePublicDto[] = safeCourses.map((course) =>
+        mapCourseToPublicDto(
+          course,
+          course.stats,
+          exerciseCountsMap.get(course._id.toString()) ?? 0
+        )
+      );
 
       return {
         courses: publicCourses,
@@ -223,34 +278,16 @@ export class PublicService {
         throw new NotFoundError(`Course "${courseSlug}" not found or is not published`);
       }
 
-      const publicStats = await courseStatsService.getPublicCourseStats(course._id);
-      const pricing = computeCoursePricing({
-        price: course.price,
-        discountPrice: course.discountPrice,
-        isFree: course.isFree,
-      });
-      return {
-        id: course._id.toString(),
-        slug: course.slug,
-        title: course.title,
-        summary: course.summary,
-        description: course.description,
-        level: course.level,
-        icon: normalizeCourseIcon(course.icon),
-        coverStorageKey: course.coverStorageKey,
-        tags: course.tags || [],
-        prerequisites: course.prerequisites || [],
-        targetAudience: course.targetAudience || [],
-        order: course.order,
-        price: pricing.price,
-        discountPrice: pricing.discountPrice,
-        isFree: pricing.isFree,
-        effectivePrice: pricing.effectivePrice,
-        discountPercent: pricing.discountPercent,
-        stats: publicStats,
-        seo: course.seo,
-        publishedAt: course.publishedAt ? new Date(course.publishedAt).toISOString() : null,
-      };
+      const [publicStats, exerciseCountsMap] = await Promise.all([
+        courseStatsService.getPublicCourseStats(course._id),
+        courseStatsService.getPublishedExerciseCountsByCourseIds([course._id]),
+      ]);
+
+      return mapCourseToPublicDto(
+        course,
+        publicStats,
+        exerciseCountsMap.get(course._id.toString()) ?? 0
+      );
     } catch (err: unknown) {
       if (err instanceof AppError) throw err;
       throw new DatabaseUnavailableError('ارتباط با پایگاه داده برقرار نیست یا سرویس در دسترس نمی‌باشد.', err);
@@ -288,7 +325,8 @@ export class PublicService {
         }>
       > = {};
 
-      for (const lesson of lessons) {
+      for (const lesson of lessons || []) {
+        if (!lesson?.chapterId || !lesson?._id) continue;
         const chId = lesson.chapterId.toString();
         if (!lessonsByChapter[chId]) {
           lessonsByChapter[chId] = [];
@@ -297,8 +335,8 @@ export class PublicService {
           id: lesson._id.toString(),
           title: lesson.title,
           slug: lesson.slug,
-          order: lesson.order,
-          readingTimeMinutes: lesson.readingTimeMinutes,
+          order: toSafeNonNegativeInt(lesson.order),
+          readingTimeMinutes: toSafeNonNegativeInt(lesson.readingTimeMinutes),
         });
       }
 
@@ -309,14 +347,14 @@ export class PublicService {
           id: course._id.toString(),
           slug: course.slug,
           title: course.title,
-          stats: publicStats,
+          stats: normalizeCourseStats(publicStats),
         },
-        chapters: chapters.map((ch) => ({
+        chapters: (chapters || []).map((ch) => ({
           id: ch._id.toString(),
           title: ch.title,
           slug: ch.slug,
-          summary: ch.summary,
-          order: ch.order,
+          ...(typeof ch.summary === 'string' && ch.summary.trim() ? { summary: ch.summary } : {}),
+          order: toSafeNonNegativeInt(ch.order),
           lessons: lessonsByChapter[ch._id.toString()] || [],
         })),
       };

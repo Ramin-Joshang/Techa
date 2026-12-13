@@ -2,12 +2,20 @@ import { Types } from 'mongoose';
 import { CourseModel } from '../models/course.model';
 import { ChapterModel } from '../models/chapter.model';
 import { LessonModel } from '../models/lesson.model';
+import { ExerciseModel } from '../models/exercise.model';
 import { NotFoundError } from '../core/errors/app-error';
+import { isDatabaseConnected } from '../core/database/database-status';
 
 export interface CalculatedCourseStats {
   totalChapters: number;
   totalLessons: number;
   estimatedReadingTimeMinutes: number;
+}
+
+function toNonNegativeInt(value: unknown): number {
+  const num = Number(value);
+  if (!Number.isFinite(num) || num < 0) return 0;
+  return Math.round(num);
 }
 
 export class CourseStatsService {
@@ -60,8 +68,8 @@ export class CourseStatsService {
       ]);
 
       if (lessonAggregation.length > 0) {
-        totalLessons = lessonAggregation[0].totalLessons || 0;
-        estimatedReadingTimeMinutes = lessonAggregation[0].totalReadingTime || 0;
+        totalLessons = toNonNegativeInt(lessonAggregation[0].totalLessons);
+        estimatedReadingTimeMinutes = toNonNegativeInt(lessonAggregation[0].totalReadingTime);
       }
     }
 
@@ -85,7 +93,11 @@ export class CourseStatsService {
   public async getPublicCourseStats(
     courseId: string | Types.ObjectId
   ): Promise<CalculatedCourseStats> {
-    const course = await CourseModel.findById(courseId);
+    const queryOrDoc = CourseModel.findById(courseId) as any;
+    const course =
+      queryOrDoc && typeof queryOrDoc.select === 'function'
+        ? await queryOrDoc.select({ status: 1, stats: 1 }).lean()
+        : await queryOrDoc;
     if (!course || course.status !== 'published') {
       return {
         totalChapters: 0,
@@ -94,7 +106,71 @@ export class CourseStatsService {
       };
     }
 
-    return course.stats;
+    return {
+      totalChapters: toNonNegativeInt(course.stats?.totalChapters),
+      totalLessons: toNonNegativeInt(course.stats?.totalLessons),
+      estimatedReadingTimeMinutes: toNonNegativeInt(course.stats?.estimatedReadingTimeMinutes),
+    };
+  }
+
+  /**
+   * Batched count of published exercises belonging to published lessons for multiple courses.
+   * Zero N+1: executes at most two indexed queries regardless of course list length.
+   */
+  public async getPublishedExerciseCountsByCourseIds(
+    courseIds: Array<string | Types.ObjectId>
+  ): Promise<Map<string, number>> {
+    const counts = new Map<string, number>();
+    if (!courseIds || courseIds.length === 0 || !isDatabaseConnected()) {
+      return counts;
+    }
+
+    const objectIds = courseIds
+      .filter((id) => Boolean(id) && Types.ObjectId.isValid(id))
+      .map((id) => (typeof id === 'string' ? new Types.ObjectId(id) : id));
+
+    if (objectIds.length === 0) {
+      return counts;
+    }
+
+    try {
+      const publishedLessons = await LessonModel.find(
+        { courseId: { $in: objectIds }, status: 'published' },
+        { _id: 1 }
+      ).lean();
+
+      if (!publishedLessons || publishedLessons.length === 0) {
+        return counts;
+      }
+
+      const publishedLessonIds = publishedLessons.map((lesson) => lesson._id);
+
+      const rows = await ExerciseModel.aggregate<{ _id: Types.ObjectId; count: number }>([
+        {
+          $match: {
+            courseId: { $in: objectIds },
+            lessonId: { $in: publishedLessonIds },
+            isPublished: true,
+          },
+        },
+        {
+          $group: {
+            _id: '$courseId',
+            count: { $sum: 1 },
+          },
+        },
+      ]);
+
+      for (const row of rows || []) {
+        if (row?._id) {
+          counts.set(row._id.toString(), toNonNegativeInt(row.count));
+        }
+      }
+    } catch {
+      // Fail safely with empty map so course listing/detail never crashes if exercise aggregation fails
+    }
+
+    return counts;
   }
 }
 

@@ -7,7 +7,6 @@ import {
   LessonExercisesResponseDto,
   LessonExerciseListItemDto,
   CourseExercisesSummaryDto,
-  CourseExerciseSampleItemDto,
   StudentExerciseWorkspaceDto,
   ExerciseSolutionDto,
   AccountExercisesResponseDto,
@@ -292,8 +291,8 @@ export class StudentExercisesService {
 
   /**
    * GET /api/v1/public/courses/:courseSlug/exercises-summary (optionalAuth)
-   * Returns aggregate exercise counts across a course, breakdown by difficulty,
-   * up to 6 sample exercises (prioritizing free previews), and completion count for enrolled buyers.
+   * Returns lightweight aggregate exercise counts across a course, breakdown by difficulty,
+   * and solved progress for enrolled buyers without returning a full exercise list.
    */
   public async getCourseExercisesSummary(
     courseSlug: string,
@@ -315,15 +314,21 @@ export class StudentExercisesService {
       throw new NotFoundError('دوره مورد نظر یافت نشد');
     }
 
-    const publishedLessons = await LessonModel.find({
-      courseId: course._id,
-      status: 'published',
-    })
-      .select({ _id: 1, slug: 1, title: 1 })
-      .lean<LessonRaw[]>();
+    const isAuthenticated = Boolean(userId && Types.ObjectId.isValid(userId));
 
-    const lessonMap = new Map(publishedLessons.map((l) => [l._id.toString(), l]));
-    const publishedLessonIds = publishedLessons.map((l) => l._id);
+    const [publishedLessons, isPurchased] = await Promise.all([
+      LessonModel.find({
+        courseId: course._id,
+        status: 'published',
+      })
+        .select({ _id: 1 })
+        .lean<Array<{ _id: Types.ObjectId }>>(),
+      isAuthenticated
+        ? enrollmentService.hasActiveCoursePurchase(userId!, course._id)
+        : Promise.resolve(false),
+    ]);
+
+    const publishedLessonIds = (publishedLessons || []).map((l) => l._id);
 
     const exercises =
       publishedLessonIds.length > 0
@@ -334,16 +339,10 @@ export class StudentExercisesService {
           })
             .select({
               _id: 1,
-              lessonId: 1,
-              order: 1,
-              title: 1,
-              summary: 1,
               difficulty: 1,
-              reviewMode: 1,
               isFreePreview: 1,
             })
-            .sort({ isFreePreview: -1, order: 1, _id: 1 })
-            .lean<ExerciseRaw[]>()
+            .lean<Array<Pick<ExerciseRaw, '_id' | 'difficulty' | 'isFreePreview'>>>()
         : [];
 
     const byDifficulty = {
@@ -362,30 +361,10 @@ export class StudentExercisesService {
       else if (ex.difficulty === 'challenge') byDifficulty.challenge++;
     }
 
-    const sampleExercises: CourseExerciseSampleItemDto[] = [];
-    for (const ex of exercises.slice(0, 6)) {
-      const lesson = lessonMap.get(ex.lessonId.toString());
-      if (!lesson) continue;
-      sampleExercises.push({
-        id: ex._id.toString(),
-        title: ex.title,
-        summary: ex.summary,
-        difficulty: ex.difficulty,
-        reviewMode: ex.reviewMode,
-        isFreePreview: Boolean(ex.isFreePreview),
-        lessonId: lesson._id.toString(),
-        lessonSlug: lesson.slug,
-        lessonTitle: lesson.title,
-      });
-    }
-
-    const isAuthenticated = Boolean(userId && Types.ObjectId.isValid(userId));
-    const isPurchased = isAuthenticated
-      ? await enrollmentService.hasActiveCoursePurchase(userId!, course._id)
-      : false;
-
+    const totalCount = exercises.length;
     let completedCount = 0;
-    if (isPurchased && exercises.length > 0) {
+
+    if (isPurchased && totalCount > 0) {
       completedCount = await ExerciseSubmissionModel.countDocuments({
         userId: new Types.ObjectId(userId!),
         exerciseId: { $in: exercises.map((e) => e._id) },
@@ -393,15 +372,22 @@ export class StudentExercisesService {
       });
     }
 
+    const progressPercent =
+      totalCount > 0 ? Math.min(100, Math.max(0, Math.round((completedCount / totalCount) * 100))) : 0;
+
     return {
       courseId: course._id.toString(),
       courseSlug: course.slug,
-      totalCount: exercises.length,
+      totalCount,
       freePreviewCount,
+      freeCount: freePreviewCount,
       byDifficulty,
-      sampleExercises,
+      countsByDifficulty: byDifficulty,
+      sampleExercises: [],
       isPurchased,
       completedCount,
+      solvedCount: completedCount,
+      progressPercent,
     };
   }
 

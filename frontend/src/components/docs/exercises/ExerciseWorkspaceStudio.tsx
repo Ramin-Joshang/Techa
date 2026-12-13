@@ -345,7 +345,10 @@ export default function ExerciseWorkspaceStudio({ exerciseId }: ExerciseWorkspac
   }, [code, autoRun, isStopped]);
 
   const previewSrcDoc = useMemo(
-    () => buildIsolatedExerciseSrcDoc(previewCode, channelId),
+    () =>
+      buildIsolatedExerciseSrcDoc(previewCode, channelId, {
+        enableInteractiveDialogs: true,
+      }),
     [previewCode, channelId]
   );
 
@@ -1619,7 +1622,7 @@ export default function ExerciseWorkspaceStudio({ exerciseId }: ExerciseWorkspac
                       </div>
                     </div>
 
-                    {/* Preview Frame Area (Strictly Isolated sandbox="allow-scripts", NEVER allow-same-origin) */}
+                    {/* Preview Frame Area (Strictly Isolated sandbox="allow-scripts allow-modals", NEVER allow-same-origin) */}
                     <div
                       className={`flex-1 min-h-0 flex items-center justify-center overflow-auto ${
                         viewportPreset === 'desktop' ? 'bg-white' : 'bg-slate-200/80 p-3'
@@ -1641,7 +1644,7 @@ export default function ExerciseWorkspaceStudio({ exerciseId }: ExerciseWorkspac
                         <iframe
                           key={previewVersion}
                           title="پیش‌نمایش زنده کد تمرین"
-                          sandbox="allow-scripts"
+                          sandbox="allow-scripts allow-modals"
                           srcDoc={previewSrcDoc}
                           className={`${previewFrameWidthClass} border-0 bg-white`}
                         />

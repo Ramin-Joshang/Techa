@@ -1197,7 +1197,7 @@ export default function InteractiveSandbox({
                     ref={iframeRef}
                     src={blobUrl}
                     title={`Sandbox Preview: ${title}`}
-                    sandbox="allow-scripts"
+                    sandbox="allow-scripts allow-modals"
                     className={`h-full border-0 bg-white ${previewFrameWidthClass}`}
                   />
                 </div>

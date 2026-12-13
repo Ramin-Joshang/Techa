@@ -60,10 +60,13 @@ export class LessonUserStateService {
           .lean(),
       ]);
 
-      const publishedIdSet = new Set((publishedLessons || []).map((l) => l._id.toString()));
+      const publishedIdSet = new Set(
+        (publishedLessons || []).filter((l) => Boolean(l?._id)).map((l) => l._id.toString())
+      );
       const completedLessonIds = Array.from(
         new Set(
           (progressDoc?.completedLessonIds || [])
+            .filter(Boolean)
             .map((id) => id.toString())
             .filter((id) => publishedIdSet.has(id))
         )
@@ -72,6 +75,7 @@ export class LessonUserStateService {
       const completedCount = completedLessonIds.length;
       const totalLessonsCount = publishedIdSet.size;
       const progressPercent = computeProgressPercent(completedCount, totalLessonsCount);
+      const completedAtDate = progressDoc?.completedAt ? new Date(progressDoc.completedAt) : null;
 
       isCompleted = completedLessonIds.includes(lesson._id.toString());
       courseProgress = {
@@ -80,11 +84,13 @@ export class LessonUserStateService {
         progressPercent,
         completedLessonIds,
         completedAt:
-          progressPercent >= 100 && progressDoc?.completedAt
-            ? new Date(progressDoc.completedAt).toISOString()
+          progressPercent >= 100 && completedAtDate && !Number.isNaN(completedAtDate.getTime())
+            ? completedAtDate.toISOString()
             : null,
       };
     }
+
+    const noteUpdatedAt = noteDoc?.updatedAt ? new Date(noteDoc.updatedAt) : null;
 
     return {
       lessonId: lesson._id.toString(),
@@ -97,7 +103,10 @@ export class LessonUserStateService {
             id: noteDoc._id.toString(),
             title: noteDoc.title || null,
             content: noteDoc.content,
-            updatedAt: new Date(noteDoc.updatedAt).toISOString(),
+            updatedAt:
+              noteUpdatedAt && !Number.isNaN(noteUpdatedAt.getTime())
+                ? noteUpdatedAt.toISOString()
+                : new Date().toISOString(),
           }
         : null,
       courseProgress,

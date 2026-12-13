@@ -495,7 +495,14 @@ export interface CourseExercisesSummaryDto {
   courseSlug: string;
   totalCount: number;
   freePreviewCount: number;
+  freeCount?: number;
   byDifficulty: {
+    easy: number;
+    medium: number;
+    hard: number;
+    challenge: number;
+  };
+  countsByDifficulty?: {
     easy: number;
     medium: number;
     hard: number;
@@ -504,6 +511,8 @@ export interface CourseExercisesSummaryDto {
   sampleExercises: CourseExerciseSampleItemDto[];
   isPurchased: boolean;
   completedCount: number;
+  solvedCount?: number;
+  progressPercent?: number;
 }
 
 export interface AccountExerciseItemDto {

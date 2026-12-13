@@ -22,6 +22,22 @@ export function computeProgressPercent(completedCount: number, totalLessonsCount
   return Math.min(100, Math.max(0, Math.round((completedCount / totalLessonsCount) * 100)));
 }
 
+function safeIdString(value: unknown): string | null {
+  if (!value) return null;
+  try {
+    const str = String(value);
+    return str && str !== 'null' && str !== 'undefined' ? str : null;
+  } catch {
+    return null;
+  }
+}
+
+function safeIsoDate(value: unknown): string | null {
+  if (!value) return null;
+  const d = new Date(value as string | number | Date);
+  return Number.isNaN(d.getTime()) ? null : d.toISOString();
+}
+
 export class ProgressService {
   /**
    * Fetches ordered published lessons for a course (ordered by chapter.order, then lesson.order).
@@ -46,10 +62,13 @@ export class ProgressService {
 
     const chapterOrderMap = new Map<string, number>();
     for (const ch of chapters || []) {
-      chapterOrderMap.set(ch._id.toString(), ch.order ?? 0);
+      if (ch?._id) {
+        chapterOrderMap.set(ch._id.toString(), ch.order ?? 0);
+      }
     }
 
     for (const lesson of lessons || []) {
+      if (!lesson?.courseId || !lesson?._id || !lesson?.chapterId) continue;
       const cId = lesson.courseId.toString();
       const list = result.get(cId) || [];
       list.push({
@@ -100,8 +119,8 @@ export class ProgressService {
     }
 
     const validCompletedIds = (progressDoc.completedLessonIds || [])
-      .map((id) => id.toString())
-      .filter((id) => publishedLessonIds.has(id));
+      .map((id) => safeIdString(id))
+      .filter((id): id is string => Boolean(id && publishedLessonIds.has(id)));
 
     const uniqueCompletedIds = Array.from(new Set(validCompletedIds));
     const completedCount = uniqueCompletedIds.length;
@@ -127,13 +146,8 @@ export class ProgressService {
       lastLessonId: resolvedLastLesson ? resolvedLastLesson._id.toString() : null,
       lastLessonSlug: resolvedLastLesson ? resolvedLastLesson.slug : null,
       lastLessonTitle: resolvedLastLesson ? resolvedLastLesson.title : null,
-      lastAccessedAt: progressDoc.lastAccessedAt
-        ? new Date(progressDoc.lastAccessedAt).toISOString()
-        : null,
-      completedAt:
-        progressPercent >= 100 && progressDoc.completedAt
-          ? new Date(progressDoc.completedAt).toISOString()
-          : null,
+      lastAccessedAt: safeIsoDate(progressDoc.lastAccessedAt),
+      completedAt: progressPercent >= 100 ? safeIsoDate(progressDoc.completedAt) : null,
     };
   }
 
@@ -236,14 +250,14 @@ export class ProgressService {
     const currentCompletedMap = new Map<string, Date>();
     if (existing) {
       for (const entry of existing.completedLessons || []) {
-        const key = entry.lessonId.toString();
-        if (publishedIdSet.has(key)) {
-          currentCompletedMap.set(key, entry.completedAt);
+        const key = safeIdString(entry?.lessonId);
+        if (key && publishedIdSet.has(key)) {
+          currentCompletedMap.set(key, entry.completedAt || existing.updatedAt || new Date());
         }
       }
       for (const id of existing.completedLessonIds || []) {
-        const key = id.toString();
-        if (publishedIdSet.has(key) && !currentCompletedMap.has(key)) {
+        const key = safeIdString(id);
+        if (key && publishedIdSet.has(key) && !currentCompletedMap.has(key)) {
           currentCompletedMap.set(key, existing.updatedAt || new Date());
         }
       }
@@ -348,10 +362,11 @@ export class ProgressService {
       }).lean<UserCourseProgressRaw | null>(),
     ]);
 
-    const publishedIdSet = new Set((publishedLessons || []).map((l) => l._id.toString()));
-    const validCompletedCount = (existing?.completedLessonIds || []).filter((id) =>
-      publishedIdSet.has(id.toString())
-    ).length;
+    const publishedIdSet = new Set((publishedLessons || []).filter((l) => Boolean(l?._id)).map((l) => l._id.toString()));
+    const validCompletedCount = (existing?.completedLessonIds || []).filter((id) => {
+      const key = safeIdString(id);
+      return Boolean(key && publishedIdSet.has(key));
+    }).length;
 
     const totalLessonsCount = publishedIdSet.size;
     const progressPercent = computeProgressPercent(validCompletedCount, totalLessonsCount);
@@ -456,14 +471,14 @@ export class ProgressService {
         ? Array.from(
             new Set(
               (doc.completedLessonIds || [])
-                .map((id) => id.toString())
-                .filter((id) => publishedSet.has(id))
+                .map((id) => safeIdString(id))
+                .filter((id): id is string => Boolean(id && publishedSet.has(id)))
             )
           ).length
         : 0;
 
       const progressPercent = computeProgressPercent(completedCount, totalLessonsCount);
-      const lastLessonKey = doc?.lastLessonId ? doc.lastLessonId.toString() : null;
+      const lastLessonKey = safeIdString(doc?.lastLessonId);
       const lastLesson = lastLessonKey ? lastLessonMap.get(lastLessonKey) || null : null;
 
       const item: CourseProgressSummaryItemDto = {
@@ -474,11 +489,8 @@ export class ProgressService {
         lastLessonId: lastLesson && lastLessonKey ? lastLessonKey : null,
         lastLessonSlug: lastLesson ? lastLesson.slug : null,
         lastLessonTitle: lastLesson ? lastLesson.title : null,
-        lastAccessedAt: doc?.lastAccessedAt ? new Date(doc.lastAccessedAt).toISOString() : null,
-        completedAt:
-          progressPercent >= 100 && doc?.completedAt
-            ? new Date(doc.completedAt).toISOString()
-            : null,
+        lastAccessedAt: safeIsoDate(doc?.lastAccessedAt),
+        completedAt: progressPercent >= 100 ? safeIsoDate(doc?.completedAt) : null,
       };
       summary[cId] = item;
     }
@@ -541,15 +553,15 @@ export class ProgressService {
 
       const completedSet = new Set(
         (progress?.completedLessonIds || [])
-          .map((id) => id.toString())
-          .filter((id) => publishedIdSet.has(id))
+          .map((id) => safeIdString(id))
+          .filter((id): id is string => Boolean(id && publishedIdSet.has(id)))
       );
 
       const completedCount = completedSet.size;
       const totalLessonsCount = orderedLessons.length;
       const progressPercent = computeProgressPercent(completedCount, totalLessonsCount);
 
-      const lastLessonIdStr = progress?.lastLessonId ? progress.lastLessonId.toString() : null;
+      const lastLessonIdStr = safeIdString(progress?.lastLessonId);
       const matchedLastLesson = lastLessonIdStr
         ? orderedLessons.find((l) => l._id.toString() === lastLessonIdStr) || null
         : null;
@@ -563,9 +575,12 @@ export class ProgressService {
         ? `/docs/${course.slug}/${continueLesson.slug}`
         : `/docs/${course.slug}`;
 
-      const effectiveDate = progress?.lastAccessedAt
+      const rawEffectiveDate = progress?.lastAccessedAt
         ? new Date(progress.lastAccessedAt)
         : new Date(enrollment.enrolledAt);
+      const effectiveDate = Number.isNaN(rawEffectiveDate.getTime())
+        ? new Date()
+        : rawEffectiveDate;
 
       items.push({
         sortTime: effectiveDate.getTime(),
@@ -585,10 +600,7 @@ export class ProgressService {
           lastLessonTitle: matchedLastLesson ? matchedLastLesson.title : null,
           continueUrl,
           lastAccessedAt: effectiveDate.toISOString(),
-          completedAt:
-            progressPercent >= 100 && progress?.completedAt
-              ? new Date(progress.completedAt).toISOString()
-              : null,
+          completedAt: progressPercent >= 100 ? safeIsoDate(progress?.completedAt) : null,
         },
       });
     }

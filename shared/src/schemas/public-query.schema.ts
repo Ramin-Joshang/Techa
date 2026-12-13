@@ -54,7 +54,7 @@ export const ChapterOutlinePublicDtoSchema = z.object({
   id: ObjectIdSchema,
   title: z.string(),
   slug: SlugSchema,
-  summary: z.string().optional(),
+  summary: z.string().nullable().optional(),
   order: z.number().int(),
   lessons: z.array(LessonOutlineItemDtoSchema),
 });

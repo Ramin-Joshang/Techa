@@ -17,6 +17,10 @@ import type {
   SubmitExerciseRequest,
 } from '@techa/shared';
 import { fetchWithAuth } from './auth-client';
+import {
+  buildInteractiveDialogRuntimeScript,
+  transformInteractiveDialogs,
+} from '../components/docs/content/sandbox-dialogs';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || '';
 
@@ -112,22 +116,49 @@ export const EXERCISE_STATUS_META: Record<
 // ---------------------------------------------------------------------------
 
 /**
- * Builds a self-contained HTML document for an isolated `<iframe sandbox="allow-scripts" srcDoc={...} />`.
+ * Builds a self-contained HTML document for an isolated `<iframe sandbox="allow-scripts" ... />`
+ * (or `sandbox="allow-scripts allow-modals"` for student workspaces when `enableInteractiveDialogs` is true).
  * NEVER grants `allow-same-origin` or `allow-top-navigation`.
  * Captures runtime console logs & errors and posts sanitized text back via window.parent.postMessage.
  */
 export function buildIsolatedExerciseSrcDoc(
   code: Partial<ExerciseCodeBundle>,
-  channelId: string
+  channelId: string,
+  options?: { enableInteractiveDialogs?: boolean }
 ): string {
   const html = typeof code?.html === 'string' ? code.html : '';
   const css = typeof code?.css === 'string' ? code.css : '';
   const js = typeof code?.js === 'string' ? code.js : '';
+  const enableInteractiveDialogs = Boolean(options?.enableInteractiveDialogs);
 
   // Prevent breaking out of <style> or <script> tags
   const safeCss = css.replace(/<\/style/gi, '<\\/style');
-  const safeJs = js.replace(/<\/script/gi, '<\\/script');
+  const transformed =
+    enableInteractiveDialogs && js.trim()
+      ? transformInteractiveDialogs(js)
+      : { code: js, hasAsyncDialogs: false, transformedCount: 0 };
+  const safeJs = transformed.code.replace(/<\/script/gi, '<\\/script');
   const safeChannel = JSON.stringify(channelId);
+  const dialogScript = enableInteractiveDialogs
+    ? `<script>${buildInteractiveDialogRuntimeScript("function(msg) { console.log(msg); }")}</script>`
+    : '';
+  const runScript = transformed.hasAsyncDialogs
+    ? `<script>
+    (async function () {
+      try {
+        ${safeJs}
+      } catch (err) {
+        console.error(err && err.message ? err.message : String(err));
+      }
+    })();
+  </script>`
+    : `<script>
+    try {
+      ${safeJs}
+    } catch (err) {
+      console.error(err && err.message ? err.message : String(err));
+    }
+  </script>`;
 
   return `<!DOCTYPE html>
 <html lang="fa" dir="rtl">
@@ -183,13 +214,8 @@ export function buildIsolatedExerciseSrcDoc(
       });
     })();
   </script>
-  <script>
-    try {
-      ${safeJs}
-    } catch (err) {
-      console.error(err && err.message ? err.message : String(err));
-    }
-  </script>
+  ${dialogScript}
+  ${runScript}
 </body>
 </html>`;
 }

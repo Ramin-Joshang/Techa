@@ -3,7 +3,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import type { CourseOutlinePublicDto, CourseProgressDto } from '@techa/shared';
-import { ArrowLeft, CheckCircle2, Play } from 'lucide-react';
+import { AlertCircle, ArrowLeft, CheckCircle2, Play } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import {
   isCourseNotPurchasedError,
@@ -201,6 +201,45 @@ export function CourseHeroProgressBar({
         </div>
       )}
     </div>
+  );
+}
+
+export function CourseHeroPrimaryCta({
+  courseSlug,
+  firstLessonSlug,
+}: {
+  courseSlug: string;
+  firstLessonSlug: string | null;
+}) {
+  const { progress } = useContext(CourseProgressContext);
+
+  if (!firstLessonSlug) {
+    return (
+      <div className="inline-flex items-center gap-2 rounded-xl bg-white/10 border border-white/15 px-4 py-2.5 text-xs sm:text-sm text-white/85 font-medium">
+        <AlertCircle className="h-4 w-4 text-[#7AE36A] shrink-0" />
+        <span>سرفصل‌ها و درس‌های این دوره هنوز منتشر نشده است</span>
+      </div>
+    );
+  }
+
+  const isEnrolled = Boolean(progress);
+  const isCompleted = Boolean(progress && progress.progressPercent >= 100);
+  const targetSlug = progress?.lastLessonSlug || firstLessonSlug;
+  const href = `/docs/${courseSlug}/${targetSlug}`;
+  const label = isEnrolled
+    ? isCompleted
+      ? 'مرور دوره'
+      : 'ادامه یادگیری'
+    : 'شروع یادگیری از درس اول';
+
+  return (
+    <Link
+      href={href}
+      className="inline-flex items-center gap-2 rounded-xl bg-[#7AE36A] hover:bg-[#6acf5a] text-[#042A1B] px-6 py-3 text-sm font-extrabold transition-colors"
+    >
+      <span>{label}</span>
+      <ArrowLeft className="h-4 w-4" />
+    </Link>
   );
 }
 

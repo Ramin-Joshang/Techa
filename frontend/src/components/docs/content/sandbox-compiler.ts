@@ -1,3 +1,8 @@
+import {
+  buildInteractiveDialogRuntimeScript,
+  transformInteractiveDialogs,
+} from './sandbox-dialogs';
+
 export type SandboxEnvironment = 'html-css-js' | 'react' | 'react-tailwind';
 
 export interface SandboxFileInput {
@@ -625,6 +630,9 @@ export function buildIsolatedSandboxDocument(params: {
   }
 
   const bridgeScript = buildBridgeScript(instanceId);
+  const dialogRuntimeScript = buildInteractiveDialogRuntimeScript(
+    "function(msg) { console.log(msg); }"
+  );
 
   // 1. HTML + CSS + JS Runtime
   if (environment === 'html-css-js') {
@@ -704,8 +712,32 @@ export function buildIsolatedSandboxDocument(params: {
       }
     }
 
-    const guardedJs = transpiledJs.trim()
-      ? escapeInlineScript(injectLoopGuard(transpiledJs))
+    const dialogTransformed = transpiledJs.trim()
+      ? transformInteractiveDialogs(transpiledJs)
+      : { code: '', hasAsyncDialogs: false, transformedCount: 0 };
+
+    const guardedJs = dialogTransformed.code.trim()
+      ? escapeInlineScript(injectLoopGuard(dialogTransformed.code))
+      : '';
+
+    const executionBlock = guardedJs
+      ? dialogTransformed.hasAsyncDialogs
+        ? `<script>
+    (async function () {
+      try {
+        ${guardedJs}
+      } catch (err) {
+        window.__techaReportError(err && err.message ? err.message : err);
+      }
+    })();
+  </script>`
+        : `<script>
+    try {
+      ${guardedJs}
+    } catch (err) {
+      window.__techaReportError(err && err.message ? err.message : err);
+    }
+  </script>`
       : '';
 
     return {
@@ -724,17 +756,8 @@ export function buildIsolatedSandboxDocument(params: {
 <body>
   ${html}
   <script>${bridgeScript}</script>
-  ${
-    guardedJs
-      ? `<script>
-    try {
-      ${guardedJs}
-    } catch (err) {
-      window.__techaReportError(err && err.message ? err.message : err);
-    }
-  </script>`
-      : ''
-  }
+  <script>${dialogRuntimeScript}</script>
+  ${executionBlock}
 </body>
 </html>`,
     };
@@ -783,7 +806,11 @@ export function buildIsolatedSandboxDocument(params: {
     };
   }
 
-  const guardedJs = escapeInlineScript(injectLoopGuard(compiledJs));
+  const reactDialogTransformed = transformInteractiveDialogs(compiledJs);
+  const guardedJs = escapeInlineScript(injectLoopGuard(reactDialogTransformed.code));
+  const reactIifeHeader = reactDialogTransformed.hasAsyncDialogs
+    ? '(async function() {'
+    : '(function() {';
 
   return {
     ok: true,
@@ -802,9 +829,10 @@ export function buildIsolatedSandboxDocument(params: {
 <body>
   <div id="root"></div>
   <script>${bridgeScript}</script>
+  <script>${dialogRuntimeScript}</script>
   <script>${escapeInlineScript(reactRuntimeBundle)}</script>
   <script>
-    (function() {
+    ${reactIifeHeader}
       var React = window.React;
       var ReactDOM = window.ReactDOM;
       if (!React || !ReactDOM || !ReactDOM.createRoot) {

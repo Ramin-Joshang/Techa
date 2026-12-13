@@ -144,7 +144,7 @@ describe('Phase 8 Learning Client & Course Progress Card', () => {
     expect(html).not.toContain('ادامه یادگیری');
   });
 
-  it('renders DocCard with progress meter and direct continue-learning link when enrolled', () => {
+  it('renders DocCard with progress meter and always links to course detail page when enrolled', () => {
     const progress: CourseProgressSummaryItemDto = {
       courseId: sampleCourse.id,
       progressPercent: 40,
@@ -158,10 +158,15 @@ describe('Phase 8 Learning Client & Course Progress Card', () => {
     };
 
     const html = renderToStaticMarkup(
-      React.createElement(DocCard, { course: sampleCourse, progress })
+      React.createElement(DocCard, {
+        course: { ...sampleCourse, exercisesCount: 12 },
+        progress,
+      })
     );
-    expect(html).toContain('href="/docs/react-modern/hooks-deep-dive"');
+    expect(html).toContain('href="/docs/react-modern"');
+    expect(html).not.toContain('href="/docs/react-modern/hooks-deep-dive"');
     expect(html).toContain('ادامه یادگیری');
     expect(html).toContain('width:40%');
+    expect(html).toContain('تمرین');
   });
 });

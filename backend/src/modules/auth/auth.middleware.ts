@@ -84,10 +84,13 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
       return;
     }
 
-    // Touch session activity
-    if (typeof session.save === 'function') {
-      session.lastUsedAt = new Date();
-      await session.save();
+    // Touch session activity atomically without concurrent Mongoose save() VersionError/ParallelSaveError
+    if (session._id && typeof authRepository.touchSessionLastUsed === 'function') {
+      try {
+        void Promise.resolve(authRepository.touchSessionLastUsed(session._id)).catch(() => {});
+      } catch {
+        // Non-fatal activity timestamp update failure must never reject an authenticated request
+      }
     }
 
     req.user = user;

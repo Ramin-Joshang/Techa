@@ -25,6 +25,7 @@ import { computeProgressPercent, progressService } from '../learning/progress.se
 import { bookmarksService } from '../learning/bookmarks.service';
 import { notesService } from '../learning/notes.service';
 import { avatarStorageService } from './avatar-storage.service';
+import { courseStatsService } from '../../services/course-stats.service';
 
 export class AccountService {
   private mapProfile(user: IUserDocument | any): AccountProfileDto {
@@ -295,7 +296,7 @@ export class AccountService {
     const userObjectId = new Types.ObjectId(userId);
     const courseIds = enrollments.map((e) => e.courseId);
 
-    const [courses, progressDocs, orderedLessonsByCourse] = await Promise.all([
+    const [courses, progressDocs, orderedLessonsByCourse, exerciseCountsMap] = await Promise.all([
       CourseModel.find({ _id: { $in: courseIds }, status: 'published' })
         .select({ _id: 1, slug: 1, title: 1, summary: 1, level: 1, coverStorageKey: 1 })
         .lean<
@@ -306,6 +307,7 @@ export class AccountService {
         courseId: { $in: courseIds },
       }).lean<UserCourseProgressRaw[]>(),
       progressService.getOrderedPublishedLessonsForCourses(courseIds),
+      courseStatsService.getPublishedExerciseCountsByCourseIds(courseIds),
     ]);
 
     const courseMap = new Map(courses.map((c) => [c._id.toString(), c]));
@@ -333,6 +335,7 @@ export class AccountService {
 
       const completedSet = new Set(
         (progress?.completedLessonIds || [])
+          .filter(Boolean)
           .map((id) => id.toString())
           .filter((id) => publishedIdSet.has(id))
       );
@@ -370,6 +373,7 @@ export class AccountService {
         progressPercent,
         completedCount,
         totalLessonsCount,
+        exercisesCount: exerciseCountsMap.get(cId) ?? 0,
         status: courseStatus,
         lastLessonId: matchedLastLesson ? matchedLastLesson._id.toString() : null,
         lastLessonSlug: matchedLastLesson ? matchedLastLesson.slug : null,

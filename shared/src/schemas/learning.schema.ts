@@ -235,6 +235,7 @@ export interface AccountCourseItemDto {
   progressPercent: number;
   completedCount: number;
   totalLessonsCount: number;
+  exercisesCount?: number;
   status: 'in_progress' | 'completed';
   lastLessonId: string | null;
   lastLessonSlug: string | null;

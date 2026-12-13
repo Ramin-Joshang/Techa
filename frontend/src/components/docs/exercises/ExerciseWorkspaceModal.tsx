@@ -298,7 +298,10 @@ export default function ExerciseWorkspaceModal({
   }, [code]);
 
   const previewSrcDoc = useMemo(
-    () => buildIsolatedExerciseSrcDoc(previewCode, channelId),
+    () =>
+      buildIsolatedExerciseSrcDoc(previewCode, channelId, {
+        enableInteractiveDialogs: true,
+      }),
     [previewCode, channelId]
   );
 
@@ -1135,12 +1138,12 @@ export default function ExerciseWorkspaceModal({
                         </div>
                       </div>
 
-                      {/* Strict XSS-Isolated Iframe: ONLY allow-scripts, NEVER allow-same-origin */}
+                      {/* Strict XSS-Isolated Iframe: allow-scripts allow-modals ONLY, NEVER allow-same-origin */}
                       <div className="flex-1 min-h-0 bg-white">
                         <iframe
                           key={previewVersion}
                           title="پیش‌نمایش زنده کد تمرین"
-                          sandbox="allow-scripts"
+                          sandbox="allow-scripts allow-modals"
                           srcDoc={previewSrcDoc}
                           className="h-full w-full border-0 bg-white"
                         />

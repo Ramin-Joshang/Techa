@@ -5,12 +5,11 @@ import {
   BookOpen,
   Clock,
   Layers,
-  ArrowLeft,
   CheckCircle2,
   Users,
   ChevronLeft,
   Calendar,
-  AlertCircle,
+  Code2,
 } from 'lucide-react';
 import {
   getPublishedCourseDetail,
@@ -21,6 +20,7 @@ import {
 import { formatPersianCount, formatReadingDuration } from '../../../lib/format-duration';
 import { buildPageMetadata, getSiteUrl } from '../../../lib/seo';
 import {
+  CourseHeroPrimaryCta,
   CourseHeroProgressBar,
   CourseOutlineWithProgress,
   CourseProgressProvider,
@@ -28,6 +28,8 @@ import {
 import CourseCoverMedia from '../../../components/docs/CourseCoverMedia';
 import CoursePurchaseCard from '../../../components/docs/CoursePurchaseCard';
 import CourseExercisesSummarySection from '../../../components/docs/exercises/CourseExercisesSummarySection';
+
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const resolvedParams = await params;
@@ -84,24 +86,39 @@ export default async function CourseOverviewPage({ params }: CourseOverviewPageP
     throw err;
   }
 
-  const { resolved: progressResolved, progress: initialCourseProgress } =
-    await getServerCourseProgress(course.id);
+  let progressResolved = false;
+  let initialCourseProgress = null;
+  try {
+    const serverProgress = await getServerCourseProgress(course.id);
+    progressResolved = serverProgress.resolved;
+    initialCourseProgress = serverProgress.progress;
+  } catch {
+    progressResolved = false;
+    initialCourseProgress = null;
+  }
 
   const levelLabel = LEVEL_MAP[course.level] || course.level;
   const readingDurationText = formatReadingDuration(course.stats?.estimatedReadingTimeMinutes);
+  const exercisesCount = course.exercisesCount ?? 0;
+
+  const safeChapters = Array.isArray(outline?.chapters)
+    ? outline.chapters.filter((ch): ch is NonNullable<typeof ch> => Boolean(ch))
+    : [];
 
   // Find the first published lesson across any chapter
-  const firstLesson = outline.chapters
-    ?.flatMap((ch) => ch.lessons || [])
-    .find((l) => Boolean(l.slug));
+  const firstLesson = safeChapters
+    .flatMap((ch) => (Array.isArray(ch.lessons) ? ch.lessons : []))
+    .find((l) => Boolean(l?.slug));
 
-  const publishedDate = course.publishedAt
-    ? new Intl.DateTimeFormat('fa-IR', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-      }).format(new Date(course.publishedAt))
-    : null;
+  const parsedPublishedDate = course.publishedAt ? new Date(course.publishedAt) : null;
+  const publishedDate =
+    parsedPublishedDate && !Number.isNaN(parsedPublishedDate.getTime())
+      ? new Intl.DateTimeFormat('fa-IR', {
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric',
+        }).format(parsedPublishedDate)
+      : null;
 
   const siteUrl = getSiteUrl();
 
@@ -197,6 +214,16 @@ export default async function CourseOverviewPage({ params }: CourseOverviewPageP
                   </>
                 )}
 
+                {exercisesCount > 0 && (
+                  <>
+                    <span className="text-white/25">·</span>
+                    <span className="inline-flex items-center gap-1">
+                      <Code2 className="h-3.5 w-3.5 text-[#7AE36A]" />
+                      <span>{formatPersianCount(exercisesCount)} تمرین</span>
+                    </span>
+                  </>
+                )}
+
                 {readingDurationText ? (
                   <>
                     <span className="text-white/25">·</span>
@@ -229,20 +256,10 @@ export default async function CourseOverviewPage({ params }: CourseOverviewPageP
 
               {/* Primary Action CTA or Empty Lessons Guard */}
               <div className="pt-2 flex flex-wrap items-center gap-3">
-                {firstLesson ? (
-                  <Link
-                    href={`/docs/${courseSlug}/${firstLesson.slug}`}
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#7AE36A] hover:bg-[#6acf5a] text-[#042A1B] px-6 py-3 text-sm font-extrabold transition-colors"
-                  >
-                    <span>شروع یادگیری از درس اول</span>
-                    <ArrowLeft className="h-4 w-4" />
-                  </Link>
-                ) : (
-                  <div className="inline-flex items-center gap-2 rounded-xl bg-white/10 border border-white/15 px-4 py-2.5 text-xs sm:text-sm text-white/85 font-medium">
-                    <AlertCircle className="h-4 w-4 text-[#7AE36A] shrink-0" />
-                    <span>سرفصل‌ها و درس‌های این دوره هنوز منتشر نشده است</span>
-                  </div>
-                )}
+                <CourseHeroPrimaryCta
+                  courseSlug={courseSlug}
+                  firstLessonSlug={firstLesson?.slug ?? null}
+                />
 
                 <Link
                   href="/docs"
@@ -348,7 +365,7 @@ export default async function CourseOverviewPage({ params }: CourseOverviewPageP
 
             <CourseOutlineWithProgress
               courseSlug={courseSlug}
-              chapters={outline.chapters || []}
+              chapters={safeChapters}
             />
           </section>
 

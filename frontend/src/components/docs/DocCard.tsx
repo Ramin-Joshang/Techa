@@ -5,7 +5,7 @@ import {
   type CourseProgressSummaryItemDto,
   type CoursePublicDto,
 } from '@techa/shared';
-import { BookOpen, Clock, ArrowLeft, Layers, CheckCircle2 } from 'lucide-react';
+import { BookOpen, Clock, ArrowLeft, Layers, CheckCircle2, Code2 } from 'lucide-react';
 import CourseCoverMedia from './CourseCoverMedia';
 import { formatPersianCount, formatReadingDuration } from '../../lib/format-duration';
 import { formatToman } from '../../lib/commerce-client';
@@ -32,6 +32,7 @@ export default function DocCard({ course, progress, progressLoading = false }: D
 
   const totalChapters = course.stats?.totalChapters ?? 0;
   const totalLessons = course.stats?.totalLessons ?? 0;
+  const exercisesCount = course.exercisesCount ?? 0;
   const readingDuration = formatReadingDuration(course.stats?.estimatedReadingTimeMinutes);
 
   const pricing = computeCoursePricing({
@@ -42,10 +43,7 @@ export default function DocCard({ course, progress, progressLoading = false }: D
 
   const isEnrolled = Boolean(progress);
   const isCompleted = Boolean(progress && progress.progressPercent >= 100);
-  const targetHref =
-    progress?.lastLessonSlug && !isCompleted
-      ? `/docs/${course.slug}/${progress.lastLessonSlug}`
-      : `/docs/${course.slug}`;
+  const targetHref = `/docs/${course.slug}`;
 
   return (
     <Link
@@ -64,13 +62,13 @@ export default function DocCard({ course, progress, progressLoading = false }: D
       <div className="flex-1 flex flex-col justify-between p-5 sm:p-6">
         <div className="space-y-3">
           {/* Unboxed Metadata Row */}
-          <div className="flex items-center justify-between gap-2 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className={`font-bold inline-flex items-center gap-1.5 ${levelInfo.text}`}>
               <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${levelInfo.dot}`} />
               <span>سطح {levelInfo.label}</span>
             </span>
 
-            <div className="flex items-center gap-2 text-slate-500 font-medium tabular-nums shrink-0">
+            <div className="flex flex-wrap items-center gap-2 text-slate-500 font-medium tabular-nums shrink-0">
               <span className="inline-flex items-center gap-1">
                 <Layers className="h-3.5 w-3.5 text-slate-400" />
                 <span>{formatPersianCount(totalChapters)} فصل</span>
@@ -80,6 +78,15 @@ export default function DocCard({ course, progress, progressLoading = false }: D
                 <BookOpen className="h-3.5 w-3.5 text-slate-400" />
                 <span>{formatPersianCount(totalLessons)} درس</span>
               </span>
+              {exercisesCount > 0 && (
+                <>
+                  <span className="text-slate-300" aria-hidden="true">·</span>
+                  <span className="inline-flex items-center gap-1 text-emerald-700 font-semibold">
+                    <Code2 className="h-3.5 w-3.5 text-emerald-600" />
+                    <span>{formatPersianCount(exercisesCount)} تمرین</span>
+                  </span>
+                </>
+              )}
             </div>
           </div>
 
