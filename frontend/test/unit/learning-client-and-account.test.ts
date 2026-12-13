@@ -165,7 +165,8 @@ describe('Phase 8 Learning Client & Course Progress Card', () => {
     );
     expect(html).toContain('href="/docs/react-modern"');
     expect(html).not.toContain('href="/docs/react-modern/hooks-deep-dive"');
-    expect(html).toContain('ادامه یادگیری');
+    expect(html).toContain('مشاهده دوره');
+    expect(html).not.toContain('ادامه یادگیری');
     expect(html).toContain('width:40%');
     expect(html).toContain('تمرین');
   });

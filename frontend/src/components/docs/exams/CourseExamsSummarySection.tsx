@@ -12,7 +12,6 @@ import {
   Hourglass,
   Lock,
   Play,
-  Sparkles,
 } from 'lucide-react';
 import { useAuth } from '../../../context/AuthContext';
 import {
@@ -67,44 +66,41 @@ export default function CourseExamsSummarySection({
   return (
     <section
       aria-label={`آزمون‌های دوره ${courseTitle}`}
-      className="rounded-2xl border border-slate-200/90 bg-white overflow-hidden shadow-xs"
+      className="rounded-2xl border border-slate-200/90 bg-white overflow-hidden"
     >
-      {/* Header Banner */}
-      <div className="p-5 sm:p-6 border-b border-slate-100 bg-gradient-to-l from-emerald-50/50 via-white to-white">
+      {/* Header */}
+      <div className="p-5 sm:p-6 border-b border-slate-100">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#042A1B] text-[#7AE36A] shrink-0">
-                <ClipboardCheck className="h-4.5 w-4.5" />
-              </div>
-              <h2 className="text-lg font-extrabold text-slate-950">آزمون‌های این دوره</h2>
-              <span className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
-                <Sparkles className="h-3 w-3 text-emerald-600" />
-                <span>زمان‌دار + کارنامه تحلیلی</span>
-              </span>
+          <div className="flex items-start gap-3">
+            <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#042A1B] text-[#7AE36A] shrink-0">
+              <ClipboardCheck className="h-5 w-5" />
             </div>
-
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600 tabular-nums">
-              {summary.chapterExamsCount > 0 && (
-                <span>{formatPersianCount(summary.chapterExamsCount)} آزمون پایان فصل</span>
-              )}
-              {summary.chapterExamsCount > 0 && summary.finalExamsCount > 0 && (
+            <div className="space-y-1">
+              <h2 className="text-base sm:text-lg font-extrabold text-slate-950">
+                آزمون‌های ارزیابی دوره
+              </h2>
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500 tabular-nums">
+                {summary.chapterExamsCount > 0 && (
+                  <span>{formatPersianCount(summary.chapterExamsCount)} آزمون پایان فصل</span>
+                )}
+                {summary.chapterExamsCount > 0 && summary.finalExamsCount > 0 && (
+                  <span className="text-slate-300" aria-hidden="true">·</span>
+                )}
+                {summary.finalExamsCount > 0 && (
+                  <span>{formatPersianCount(summary.finalExamsCount)} آزمون جامع</span>
+                )}
                 <span className="text-slate-300" aria-hidden="true">·</span>
-              )}
-              {summary.finalExamsCount > 0 && (
-                <span>{formatPersianCount(summary.finalExamsCount)} آزمون جامع</span>
-              )}
-              <span className="text-slate-300" aria-hidden="true">·</span>
-              <span>مجموع {formatPersianCount(summary.totalQuestionsCount)} سوال استاندارد</span>
+                <span>{formatPersianCount(summary.totalQuestionsCount)} سوال زمان‌دار با کارنامه تحلیلی</span>
+              </div>
             </div>
           </div>
 
           {summary.isPurchased ? (
-            <div className="sm:w-56 shrink-0 rounded-xl border border-slate-200/90 bg-white px-3.5 py-2.5">
-              <div className="flex items-center justify-between text-xs mb-1.5 tabular-nums">
+            <div className="sm:w-56 shrink-0 space-y-1.5">
+              <div className="flex items-center justify-between text-xs tabular-nums">
                 <span className="font-semibold text-slate-600">
                   {formatPersianCount(summary.passedCount)} از{' '}
-                  {formatPersianCount(summary.totalCount)} آزمون قبول‌شده
+                  {formatPersianCount(summary.totalCount)} قبول‌شده
                 </span>
                 <span className="font-extrabold text-emerald-700">
                   {formatPersianCount(passedPercent)}٪
@@ -120,7 +116,7 @@ export default function CourseExamsSummarySection({
           ) : (
             <a
               href="#course-purchase"
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#042A1B] px-4 py-2.5 text-xs font-bold text-[#7AE36A] hover:bg-[#063c27] transition-colors shrink-0 whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#042A1B] px-4 py-2.5 text-xs font-bold text-[#7AE36A] hover:bg-[#053723] transition-colors shrink-0 whitespace-nowrap"
             >
               <Lock className="h-3.5 w-3.5" />
               <span>خرید دوره و دسترسی به آزمون‌ها</span>
@@ -157,9 +153,9 @@ function ExamRow({
   let statusBadge: React.ReactNode = null;
   if (!isPurchased || exam.locked) {
     statusBadge = (
-      <span className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-600">
-        <Lock className="h-3 w-3 text-slate-400" />
-        <span>مخصوص دانشجویان دوره</span>
+      <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500">
+        <Lock className="h-3.5 w-3.5 text-slate-400" />
+        <span>ویژه دانشجویان دوره</span>
       </span>
     );
   } else if (hasActiveAttempt) {
@@ -173,14 +169,12 @@ function ExamRow({
     statusBadge = (
       <span className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-800 tabular-nums">
         <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-        <span>
-          قبول‌شده ({formatPersianNumber(exam.bestScorePercent ?? 0, 1)}٪)
-        </span>
+        <span>قبول‌شده ({formatPersianNumber(exam.bestScorePercent ?? 0, 1)}٪)</span>
       </span>
     );
   } else if (exam.isLockedByProgress) {
     statusBadge = (
-      <span className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-600 tabular-nums">
+      <span className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-600 tabular-nums">
         <Lock className="h-3 w-3 text-slate-500" />
         <span>قفل تا تکمیل {formatPersianCount(exam.minCourseProgressPercent)}٪ درس</span>
       </span>
@@ -201,7 +195,7 @@ function ExamRow({
     );
   } else {
     statusBadge = (
-      <span className="inline-flex items-center gap-1 rounded-lg border border-emerald-200/80 bg-emerald-50/60 px-2.5 py-1 text-[11px] font-semibold text-emerald-800">
+      <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
         <Play className="h-3 w-3 text-emerald-600" />
         <span>آماده شرکت</span>
       </span>
@@ -209,7 +203,7 @@ function ExamRow({
   }
 
   return (
-    <div className="px-5 sm:px-6 py-4 flex flex-col md:flex-row md:items-center justify-between gap-3 hover:bg-slate-50/70 transition-colors">
+    <div className="px-5 sm:px-6 py-4 flex flex-col md:flex-row md:items-center justify-between gap-3 hover:bg-slate-50/60 transition-colors">
       <div className="space-y-1.5 min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           <span
@@ -224,18 +218,18 @@ function ExamRow({
           )}
         </div>
 
-        <h3 className="text-sm font-extrabold text-slate-900 leading-snug">{exam.title}</h3>
+        <h3 className="text-sm font-extrabold text-slate-950 leading-snug">{exam.title}</h3>
 
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500 tabular-nums">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11.5px] text-slate-500 tabular-nums">
           <span>{formatPersianCount(exam.questionCount)} سوال</span>
           <span className="text-slate-300" aria-hidden="true">·</span>
           <span>{formatPersianCount(exam.durationMinutes)} دقیقه</span>
           <span className="text-slate-300" aria-hidden="true">·</span>
-          <span>حد نصاب قبولی: {formatPersianCount(exam.passingScorePercent)}٪</span>
+          <span>حد نصاب: {formatPersianCount(exam.passingScorePercent)}٪</span>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+      <div className="flex flex-wrap items-center gap-3 shrink-0">
         {statusBadge}
 
         {isPurchased && !exam.locked ? (

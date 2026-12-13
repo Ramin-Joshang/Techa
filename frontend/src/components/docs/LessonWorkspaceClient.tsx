@@ -4,9 +4,7 @@ import React, { useState } from 'react';
 import type { CourseOutlinePublicDto, LessonUserStateDto } from '@techa/shared';
 import {
   PanelRightOpen,
-  PanelRightClose,
   PanelLeftOpen,
-  PanelLeftClose,
 } from 'lucide-react';
 import CourseSidebar from './CourseSidebar';
 import LessonTableOfContents from './LessonTableOfContents';
@@ -41,51 +39,42 @@ function LessonWorkspaceShell({
   const learning = useLessonLearning();
 
   const hasToc = headings && headings.length >= 2;
+  const showRestoreBar = sidebarCollapsed || (hasToc && tocCollapsed);
 
   return (
-    <div className="space-y-3">
-      {/* Desktop Rail Collapse / Expand Controls */}
-      <div className="hidden lg:flex items-center justify-between gap-3">
-        <button
-          type="button"
-          onClick={() => setSidebarCollapsed((prev) => !prev)}
-          aria-expanded={!sidebarCollapsed}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:border-emerald-400 hover:text-emerald-800 text-xs font-bold text-slate-600 transition-colors shadow-2xs"
-        >
-          {sidebarCollapsed ? (
-            <>
-              <PanelRightOpen className="w-3.5 h-3.5 text-emerald-600" />
-              <span>نمایش سرفصل‌های دوره</span>
-            </>
-          ) : (
-            <>
-              <PanelRightClose className="w-3.5 h-3.5 text-slate-500" />
-              <span>بستن سرفصل‌ها</span>
-            </>
-          )}
-        </button>
+    <div className="space-y-4">
+      {/* Compact Restore Bar — only shown when a desktop rail is collapsed to keep the reading viewport uncluttered */}
+      {showRestoreBar && (
+        <div className="hidden lg:flex items-center justify-between gap-3">
+          <div>
+            {sidebarCollapsed && (
+              <button
+                type="button"
+                onClick={() => setSidebarCollapsed(false)}
+                aria-expanded={false}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:border-emerald-500 hover:text-emerald-800 text-xs font-bold text-slate-700 transition-colors"
+              >
+                <PanelRightOpen className="w-3.5 h-3.5 text-emerald-600" />
+                <span>نمایش سرفصل‌های دوره</span>
+              </button>
+            )}
+          </div>
 
-        {hasToc && (
-          <button
-            type="button"
-            onClick={() => setTocCollapsed((prev) => !prev)}
-            aria-expanded={!tocCollapsed}
-            className="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:border-emerald-400 hover:text-emerald-800 text-xs font-bold text-slate-600 transition-colors shadow-2xs"
-          >
-            {tocCollapsed ? (
-              <>
+          <div>
+            {hasToc && tocCollapsed && (
+              <button
+                type="button"
+                onClick={() => setTocCollapsed(false)}
+                aria-expanded={false}
+                className="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:border-emerald-500 hover:text-emerald-800 text-xs font-bold text-slate-700 transition-colors"
+              >
                 <PanelLeftOpen className="w-3.5 h-3.5 text-emerald-600" />
                 <span>نمایش فهرست مطالب</span>
-              </>
-            ) : (
-              <>
-                <PanelLeftClose className="w-3.5 h-3.5 text-slate-500" />
-                <span>بستن فهرست مطالب</span>
-              </>
+              </button>
             )}
-          </button>
-        )}
-      </div>
+          </div>
+        </div>
+      )}
 
       {/* 3-Column Study Workspace */}
       <div className="flex flex-col lg:flex-row items-start gap-6 xl:gap-8">
@@ -104,11 +93,11 @@ function LessonWorkspaceShell({
           }
         />
 
-        {/* Main Reading Surface */}
+        {/* Main Editorial Reading Surface */}
         <div
-          className={`flex-1 w-full min-w-0 bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-8 lg:p-10 shadow-xs transition-all ${
+          className={`flex-1 w-full min-w-0 bg-white rounded-2xl border border-slate-200/80 px-5 py-6 sm:px-9 sm:py-9 lg:px-11 lg:py-10 shadow-2xs transition-all ${
             sidebarCollapsed && (tocCollapsed || !hasToc)
-              ? 'max-w-5xl mx-auto'
+              ? 'max-w-4xl mx-auto'
               : 'max-w-4xl mx-auto lg:mx-0'
           }`}
         >

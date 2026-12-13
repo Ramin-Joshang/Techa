@@ -104,6 +104,7 @@ function isAllowedAdminRoute(pathname) {
     normalized === '/admin/courses/new' ||
     normalized === '/admin/exercises' ||
     normalized === '/admin/exercise-reviews' ||
+    normalized === '/admin/exams' ||
     normalized === '/admin/content-reports' ||
     normalized === '/admin/sms' ||
     normalized === '/admin/coupons' ||
@@ -174,6 +175,16 @@ function isAllowedAdminRoute(pathname) {
     return true;
   }
 
+  // /admin/exams/:examId/questions and /admin/exams/:examId/analytics
+  if (
+    segments[0] === 'exams' &&
+    segments.length === 3 &&
+    OBJECT_ID_REGEX.test(segments[1]) &&
+    (segments[2] === 'questions' || segments[2] === 'analytics')
+  ) {
+    return true;
+  }
+
   return false;
 }
 
@@ -187,6 +198,7 @@ function isAllowedAccountRoute(pathname) {
     normalized === '/account' ||
     normalized === '/account/courses' ||
     normalized === '/account/exercises' ||
+    normalized === '/account/exams' ||
     normalized === '/account/orders' ||
     normalized === '/account/bookmarks' ||
     normalized === '/account/notes' ||
@@ -208,6 +220,18 @@ function isAllowedAccountRoute(pathname) {
   if (normalized.startsWith('/exercises/')) {
     const subPath = normalized.slice('/exercises/'.length);
     if (!subPath.includes('/') && OBJECT_ID_REGEX.test(subPath)) {
+      return true;
+    }
+  }
+
+  // Dedicated student Exam Briefing (/exams/:examId) and Attempt/Scorecard (/exams/attempts/:attemptId)
+  if (normalized.startsWith('/exams/')) {
+    const subPath = normalized.slice('/exams/'.length);
+    const segments = subPath.split('/');
+    if (segments.length === 1 && OBJECT_ID_REGEX.test(segments[0])) {
+      return true;
+    }
+    if (segments.length === 2 && segments[0] === 'attempts' && OBJECT_ID_REGEX.test(segments[1])) {
       return true;
     }
   }
@@ -254,6 +278,7 @@ export function proxy(request) {
     pathname.startsWith('/api/v1/orders') ||
     pathname.startsWith('/api/v1/quizzes') ||
     pathname.startsWith('/api/v1/exercises') ||
+    pathname.startsWith('/api/v1/exams') ||
     pathname.startsWith('/api/v1/courses') ||
     pathname.startsWith('/api/v1/content-reports') ||
     pathname.startsWith('/api/v1/search') ||
@@ -269,6 +294,7 @@ export function proxy(request) {
     pathname.startsWith('/api/orders') ||
     pathname.startsWith('/api/quizzes') ||
     pathname.startsWith('/api/exercises') ||
+    pathname.startsWith('/api/exams') ||
     pathname.startsWith('/api/courses') ||
     pathname.startsWith('/api/content-reports') ||
     pathname.startsWith('/api/search') ||

@@ -177,6 +177,39 @@ export function formatJalaliDateTime(iso: string | null | undefined): string {
 // 2. Student Exam API Client
 // ---------------------------------------------------------------------------
 
+let inflightExamRefresh: Promise<boolean> | null = null;
+
+async function refreshExamSessionOnce(): Promise<boolean> {
+  if (!inflightExamRefresh) {
+    inflightExamRefresh = (async () => {
+      try {
+        await fetchWithAuth('/api/v1/auth/refresh', { method: 'POST' });
+        return true;
+      } catch {
+        return false;
+      } finally {
+        inflightExamRefresh = null;
+      }
+    })();
+  }
+  return inflightExamRefresh;
+}
+
+async function fetchExamAuth<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+  try {
+    return (await fetchWithAuth(endpoint, options)) as T;
+  } catch (err) {
+    const status = (err as { status?: number } | undefined)?.status;
+    if (status === 401 && typeof window !== 'undefined') {
+      const refreshed = await refreshExamSessionOnce();
+      if (refreshed) {
+        return (await fetchWithAuth(endpoint, options)) as T;
+      }
+    }
+    throw err;
+  }
+}
+
 export const examsClient = {
   /**
    * Public/optionalAuth endpoint: uses native fetch with credentials so guests
@@ -206,21 +239,24 @@ export const examsClient = {
   },
 
   async getExamBriefing(examId: string): Promise<ExamBriefingDto> {
-    return (await fetchWithAuth(`/api/v1/exams/${encodeURIComponent(examId)}/briefing`, {
+    return fetchExamAuth<ExamBriefingDto>(`/api/v1/exams/${encodeURIComponent(examId)}/briefing`, {
       method: 'GET',
-    })) as ExamBriefingDto;
+    });
   },
 
   async startExamAttempt(examId: string): Promise<ActiveExamAttemptDto> {
-    return (await fetchWithAuth(`/api/v1/exams/${encodeURIComponent(examId)}/start`, {
+    return fetchExamAuth<ActiveExamAttemptDto>(`/api/v1/exams/${encodeURIComponent(examId)}/start`, {
       method: 'POST',
-    })) as ActiveExamAttemptDto;
+    });
   },
 
   async getExamAttempt(attemptId: string): Promise<ExamAttemptViewDto> {
-    return (await fetchWithAuth(`/api/v1/exams/attempts/${encodeURIComponent(attemptId)}`, {
-      method: 'GET',
-    })) as ExamAttemptViewDto;
+    return fetchExamAuth<ExamAttemptViewDto>(
+      `/api/v1/exams/attempts/${encodeURIComponent(attemptId)}`,
+      {
+        method: 'GET',
+      }
+    );
   },
 
   async saveAttemptAnswer(
@@ -233,22 +269,25 @@ export const examsClient = {
     flagged: boolean;
     savedAt: string;
   }> {
-    return (await fetchWithAuth(`/api/v1/exams/attempts/${encodeURIComponent(attemptId)}/answer`, {
-      method: 'PUT',
-      body: JSON.stringify(payload),
-    })) as {
+    return fetchExamAuth<{
       attemptId: string;
       questionId: string;
       selectedOptionIds: string[];
       flagged: boolean;
       savedAt: string;
-    };
+    }>(`/api/v1/exams/attempts/${encodeURIComponent(attemptId)}/answer`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    });
   },
 
   async submitExamAttempt(attemptId: string): Promise<FinalizedExamAttemptDto> {
-    return (await fetchWithAuth(`/api/v1/exams/attempts/${encodeURIComponent(attemptId)}/submit`, {
-      method: 'POST',
-    })) as FinalizedExamAttemptDto;
+    return fetchExamAuth<FinalizedExamAttemptDto>(
+      `/api/v1/exams/attempts/${encodeURIComponent(attemptId)}/submit`,
+      {
+        method: 'POST',
+      }
+    );
   },
 
   async getAccountExams(query: Partial<AccountExamsQuery> = {}): Promise<AccountExamsResponseDto> {
@@ -256,9 +295,9 @@ export const examsClient = {
     if (query.courseId) params.set('courseId', query.courseId);
     if (query.status && query.status !== 'all') params.set('status', query.status);
     const qs = params.toString();
-    return (await fetchWithAuth(`/api/v1/account/exams${qs ? `?${qs}` : ''}`, {
+    return fetchExamAuth<AccountExamsResponseDto>(`/api/v1/account/exams${qs ? `?${qs}` : ''}`, {
       method: 'GET',
-    })) as AccountExamsResponseDto;
+    });
   },
 };
 
@@ -283,41 +322,44 @@ export const adminExamsClient = {
     if (query.isPublished !== undefined) params.set('isPublished', String(query.isPublished));
     if (query.search) params.set('search', query.search);
     const qs = params.toString();
-    return (await fetchWithAuth(`/api/v1/admin/exams${qs ? `?${qs}` : ''}`, {
-      method: 'GET',
-    })) as {
+    return fetchExamAuth<{
       items: AdminExamDto[];
       total: number;
       page: number;
       limit: number;
       totalPages: number;
-    };
+    }>(`/api/v1/admin/exams${qs ? `?${qs}` : ''}`, {
+      method: 'GET',
+    });
   },
 
   async getExam(examId: string): Promise<AdminExamDto> {
-    return (await fetchWithAuth(`/api/v1/admin/exams/${encodeURIComponent(examId)}`, {
+    return fetchExamAuth<AdminExamDto>(`/api/v1/admin/exams/${encodeURIComponent(examId)}`, {
       method: 'GET',
-    })) as AdminExamDto;
+    });
   },
 
   async createExam(payload: AdminCreateExamDto): Promise<AdminExamDto> {
-    return (await fetchWithAuth('/api/v1/admin/exams', {
+    return fetchExamAuth<AdminExamDto>('/api/v1/admin/exams', {
       method: 'POST',
       body: JSON.stringify(payload),
-    })) as AdminExamDto;
+    });
   },
 
   async updateExam(examId: string, payload: AdminUpdateExamDto): Promise<AdminExamDto> {
-    return (await fetchWithAuth(`/api/v1/admin/exams/${encodeURIComponent(examId)}`, {
+    return fetchExamAuth<AdminExamDto>(`/api/v1/admin/exams/${encodeURIComponent(examId)}`, {
       method: 'PATCH',
       body: JSON.stringify(payload),
-    })) as AdminExamDto;
+    });
   },
 
   async deleteExam(examId: string): Promise<{ deletedExamId: string }> {
-    return (await fetchWithAuth(`/api/v1/admin/exams/${encodeURIComponent(examId)}`, {
-      method: 'DELETE',
-    })) as { deletedExamId: string };
+    return fetchExamAuth<{ deletedExamId: string }>(
+      `/api/v1/admin/exams/${encodeURIComponent(examId)}`,
+      {
+        method: 'DELETE',
+      }
+    );
   },
 
   async listQuestions(examId: string): Promise<{
@@ -325,55 +367,58 @@ export const adminExamsClient = {
     questions: AdminExamQuestionDto[];
     courseLessons: Array<{ id: string; title: string; slug: string; chapterId: string }>;
   }> {
-    return (await fetchWithAuth(`/api/v1/admin/exams/${encodeURIComponent(examId)}/questions`, {
-      method: 'GET',
-    })) as {
+    return fetchExamAuth<{
       exam: AdminExamDto;
       questions: AdminExamQuestionDto[];
       courseLessons: Array<{ id: string; title: string; slug: string; chapterId: string }>;
-    };
+    }>(`/api/v1/admin/exams/${encodeURIComponent(examId)}/questions`, {
+      method: 'GET',
+    });
   },
 
   async createQuestion(examId: string, payload: AdminCreateExamQuestionDto): Promise<AdminExamQuestionDto> {
-    return (await fetchWithAuth(`/api/v1/admin/exams/${encodeURIComponent(examId)}/questions`, {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    })) as AdminExamQuestionDto;
+    return fetchExamAuth<AdminExamQuestionDto>(
+      `/api/v1/admin/exams/${encodeURIComponent(examId)}/questions`,
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }
+    );
   },
 
   async updateQuestion(
     questionId: string,
     payload: AdminUpdateExamQuestionDto
   ): Promise<AdminExamQuestionDto> {
-    return (await fetchWithAuth(
+    return fetchExamAuth<AdminExamQuestionDto>(
       `/api/v1/admin/exam-questions/${encodeURIComponent(questionId)}`,
       {
         method: 'PATCH',
         body: JSON.stringify(payload),
       }
-    )) as AdminExamQuestionDto;
+    );
   },
 
   async deleteQuestion(questionId: string): Promise<{ deletedQuestionId: string }> {
-    return (await fetchWithAuth(
+    return fetchExamAuth<{ deletedQuestionId: string }>(
       `/api/v1/admin/exam-questions/${encodeURIComponent(questionId)}`,
       {
         method: 'DELETE',
       }
-    )) as { deletedQuestionId: string };
+    );
   },
 
   async bulkImportQuestions(
     examId: string,
     questions: AdminBulkImportQuestionItemDto[]
   ): Promise<{ importedCount: number }> {
-    return (await fetchWithAuth(
+    return fetchExamAuth<{ importedCount: number }>(
       `/api/v1/admin/exams/${encodeURIComponent(examId)}/questions/bulk-import`,
       {
         method: 'POST',
         body: JSON.stringify({ questions }),
       }
-    )) as { importedCount: number };
+    );
   },
 
   async getAnalytics(
@@ -386,23 +431,23 @@ export const adminExamsClient = {
     if (query.search) params.set('search', query.search);
     if (query.passed !== undefined) params.set('passed', String(query.passed));
     const qs = params.toString();
-    return (await fetchWithAuth(
+    return fetchExamAuth<AdminExamAnalyticsDto>(
       `/api/v1/admin/exams/${encodeURIComponent(examId)}/analytics${qs ? `?${qs}` : ''}`,
       { method: 'GET' }
-    )) as AdminExamAnalyticsDto;
+    );
   },
 
   async grantExtraAttempt(
     examId: string,
     payload: AdminGrantExtraAttemptDto
   ): Promise<AdminExamOverrideDto> {
-    return (await fetchWithAuth(
+    return fetchExamAuth<AdminExamOverrideDto>(
       `/api/v1/admin/exams/${encodeURIComponent(examId)}/grant-attempt`,
       {
         method: 'POST',
         body: JSON.stringify(payload),
       }
-    )) as AdminExamOverrideDto;
+    );
   },
 };
 

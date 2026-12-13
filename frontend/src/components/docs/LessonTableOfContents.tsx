@@ -56,23 +56,23 @@ export default function LessonTableOfContents({
     return (
       <nav
         aria-label="فهرست مطالب این درس"
-        className="xl:hidden mt-4 p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5"
+        className="xl:hidden mt-4 p-4 rounded-2xl bg-slate-50/80 border border-slate-200/80 space-y-2.5"
       >
-        <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
+        <div className="flex items-center gap-2 text-xs font-extrabold text-slate-800">
           <ListTree className="h-4 w-4 text-emerald-600 shrink-0" />
           <span>در این درس می‌خوانید</span>
         </div>
-        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
+        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1 text-xs">
           {headings.map((h) => (
             <li key={h.id}>
               <a
                 href={`#${h.id}`}
-                className={`block py-1 px-2 rounded-lg transition-colors truncate ${
-                  h.level === 3 ? 'pr-4 text-[11px]' : ''
+                className={`block py-1.5 px-2.5 rounded-lg transition-colors truncate ${
+                  h.level === 3 ? 'pr-5 text-[11.5px]' : ''
                 } ${
                   activeId === h.id
                     ? 'bg-emerald-50 text-emerald-800 font-bold'
-                    : 'text-slate-600 hover:text-emerald-700 hover:bg-slate-100'
+                    : 'text-slate-600 hover:text-emerald-700 hover:bg-slate-100/70'
                 }`}
               >
                 {h.text}
@@ -91,13 +91,13 @@ export default function LessonTableOfContents({
   return (
     <aside
       aria-label="فهرست عناوین درس"
-      className="hidden xl:block w-60 shrink-0 sticky top-24 space-y-3"
+      className="hidden xl:block w-60 shrink-0 sticky top-20 space-y-3"
     >
-      <div className="rounded-2xl border border-slate-200/90 bg-white p-4 space-y-3 shadow-xs">
-        <div className="flex items-center justify-between gap-2 text-xs font-extrabold text-slate-900 pb-2 border-b border-slate-100">
+      <div className="rounded-2xl border border-slate-200/80 bg-white p-4 space-y-3">
+        <div className="flex items-center justify-between gap-2 text-xs font-extrabold text-slate-900 pb-2.5 border-b border-slate-100">
           <span className="inline-flex items-center gap-2 min-w-0">
             <ListTree className="h-4 w-4 text-emerald-600 shrink-0" />
-            <span className="truncate">فهرست مطالب درس</span>
+            <span className="truncate">در این درس</span>
           </span>
           {onToggleDesktopCollapse && (
             <button
@@ -111,19 +111,20 @@ export default function LessonTableOfContents({
             </button>
           )}
         </div>
-        <ul className="space-y-1 max-h-[calc(100vh-14rem)] overflow-y-auto custom-scrollbar text-xs">
+
+        <ul className="border-r border-slate-200/80 space-y-0.5 max-h-[calc(100vh-13rem)] overflow-y-auto custom-scrollbar text-xs">
           {headings.map((h) => {
             const isActive = activeId === h.id;
             return (
               <li key={h.id}>
                 <a
                   href={`#${h.id}`}
-                  className={`block py-1.5 px-2.5 rounded-lg transition-colors leading-snug ${
-                    h.level === 3 ? 'pr-5 text-[11.5px]' : ''
+                  className={`block py-1.5 pl-2 -mr-px border-r-2 transition-colors leading-snug ${
+                    h.level === 3 ? 'pr-5 text-[11.5px]' : 'pr-3'
                   } ${
                     isActive
-                      ? 'bg-emerald-50 text-emerald-800 font-bold'
-                      : 'text-slate-600 hover:text-slate-950 hover:bg-slate-50'
+                      ? 'border-emerald-600 text-emerald-800 font-bold bg-emerald-50/40 rounded-l-lg'
+                      : 'border-transparent text-slate-600 hover:text-slate-950 hover:border-slate-300'
                   }`}
                 >
                   {h.text}

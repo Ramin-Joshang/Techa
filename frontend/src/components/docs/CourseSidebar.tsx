@@ -463,7 +463,7 @@ export default function CourseSidebar({
       {!desktopCollapsed && (
         <aside
           aria-label="ناوبری سرفصل‌های دوره"
-          className="hidden lg:block w-72 shrink-0 sticky top-24 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs"
+          className="hidden lg:block w-72 shrink-0 sticky top-20 rounded-2xl border border-slate-200/80 bg-white p-4"
         >
           {sidebarContent}
         </aside>

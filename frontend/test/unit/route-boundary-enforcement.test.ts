@@ -350,6 +350,45 @@ describe('Phase 1 Public Route Boundary Enforcement Guard', () => {
       const res = testAccountProxy('/account/unknown-tab');
       expect(res.allowed).toBe(false);
     });
+
+    const allowedExamPaths = [
+      '/admin/exams',
+      `/admin/exams/${validOrderId}/questions`,
+      `/admin/exams/${validOrderId}/analytics`,
+      '/account/exams',
+      `/exams/${validOrderId}`,
+      `/exams/attempts/${validOrderId}`,
+    ];
+
+    for (const p of allowedExamPaths) {
+      it(`allows Paid Exams route ${p} with X-Robots-Tag noindex`, () => {
+        const res = testAccountProxy(p);
+        expect(res.allowed).toBe(true);
+        expect(res.robotsHeader).toBe('noindex, nofollow');
+      });
+    }
+
+    const allowedExamApiPaths = [
+      `/api/v1/exams/${validOrderId}/briefing`,
+      `/api/v1/exams/${validOrderId}/start`,
+      `/api/v1/exams/attempts/${validOrderId}`,
+      '/api/v1/account/exams',
+      '/api/v1/admin/exams',
+      '/api/v1/public/courses/html/exams-summary',
+    ];
+
+    for (const apiPath of allowedExamApiPaths) {
+      it(`allows Paid Exams API proxy route ${apiPath}`, () => {
+        const res = testAccountProxy(apiPath);
+        expect(res.allowed).toBe(true);
+      });
+    }
+
+    it('blocks malformed exam routes', () => {
+      expect(testAccountProxy('/exams/not-valid-id').allowed).toBe(false);
+      expect(testAccountProxy('/exams/attempts/not-valid-id').allowed).toBe(false);
+      expect(testAccountProxy(`/admin/exams/${validOrderId}/unknown`).allowed).toBe(false);
+    });
   });
 });
 

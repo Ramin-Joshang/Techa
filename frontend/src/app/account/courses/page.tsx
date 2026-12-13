@@ -241,16 +241,16 @@ export default function AccountCoursesPage() {
                 <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
                   <Link
                     href={`/docs/${course.courseSlug}`}
-                    className="text-xs font-semibold text-slate-600 hover:text-slate-950 transition-colors"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-slate-600 hover:text-emerald-800 transition-colors"
                   >
-                    سرفصل دوره
+                    <span>مشاهده دوره</span>
                   </Link>
                   <Link
                     href={course.continueUrl}
                     className="inline-flex items-center gap-1.5 rounded-xl bg-[#042A1B] px-4 py-2 text-xs font-bold text-white hover:bg-[#053723] transition-colors"
                   >
-                    <span>{isCompleted ? 'مرور مجدد' : 'ادامه یادگیری'}</span>
-                    <ArrowLeft className="h-3.5 w-3.5" />
+                    <span>{isCompleted ? 'مرور دوره' : 'ادامه یادگیری'}</span>
+                    <ArrowLeft className="h-3.5 w-3.5 text-[#7AE36A]" />
                   </Link>
                 </div>
               </article>

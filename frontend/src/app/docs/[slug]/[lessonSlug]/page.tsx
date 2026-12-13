@@ -207,10 +207,10 @@ export default async function LessonPage({ params }: LessonPageProps) {
           </nav>
 
           {/* Lesson Header */}
-          <header className="space-y-4 pb-6 border-b border-slate-200/80">
+          <header className="space-y-4 pb-7 border-b border-slate-200/80">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               {currentChapterTitle ? (
-                <span className="inline-flex items-center gap-1.5 font-bold text-emerald-800">
+                <span className="inline-flex items-center gap-1.5 font-extrabold text-emerald-800">
                   <Layers className="w-3.5 h-3.5 text-emerald-600" />
                   <span>{currentChapterTitle}</span>
                 </span>
@@ -219,22 +219,22 @@ export default async function LessonPage({ params }: LessonPageProps) {
               )}
 
               {totalLessons > 0 && (
-                <span className="text-xs font-bold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg tabular-nums">
+                <span className="text-xs font-bold text-slate-500 tabular-nums">
                   درس {formatPersianCount(lessonNumber)} از {formatPersianCount(totalLessons)}
                 </span>
               )}
             </div>
 
-            <h1 className="text-2xl sm:text-3xl lg:text-[34px] font-black text-slate-950 tracking-tight leading-tight text-balance">
+            <h1 className="text-2xl sm:text-3xl lg:text-[34px] font-black text-slate-950 tracking-tight leading-[1.25] text-balance">
               {lesson.title}
             </h1>
 
-            {/* Reading Metadata & Tools Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-              <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 tabular-nums">
+            {/* Reading Metadata & Quick Utilities */}
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-0.5">
+              <div className="flex flex-wrap items-center gap-2.5 text-xs text-slate-500 tabular-nums">
                 <Link
                   href={`/docs/${courseSlug}`}
-                  className="inline-flex items-center gap-1 text-emerald-700 hover:text-emerald-800 font-bold transition-colors"
+                  className="inline-flex items-center gap-1 text-emerald-700 hover:text-emerald-900 font-bold transition-colors"
                 >
                   <ArrowRight className="h-3.5 w-3.5" />
                   <span>نمای کلی دوره</span>
@@ -242,10 +242,10 @@ export default async function LessonPage({ params }: LessonPageProps) {
 
                 {readingDurationText && (
                   <>
-                    <span className="text-slate-300">·</span>
+                    <span className="text-slate-300" aria-hidden="true">·</span>
                     <span className="inline-flex items-center gap-1 font-medium">
                       <Clock className="h-3.5 w-3.5 text-slate-400" />
-                      <span>زمان مطالعه: {readingDurationText}</span>
+                      <span>{readingDurationText} مطالعه</span>
                     </span>
                   </>
                 )}
@@ -264,7 +264,9 @@ export default async function LessonPage({ params }: LessonPageProps) {
             </div>
 
             {/* Interactive Learning Actions (Purchase-gated completion + Free Bookmarks & Notes) */}
-            <LessonLearningBar variant="toolbar" />
+            <div className="pt-1">
+              <LessonLearningBar variant="toolbar" />
+            </div>
 
             {/* Inline Table of Contents for Mobile/Tablet/Laptop (< xl) */}
             <LessonTableOfContents headings={headings} variant="inline" />
@@ -300,18 +302,18 @@ export default async function LessonPage({ params }: LessonPageProps) {
           />
 
           {/* Sequential Prev / Next Lesson Navigation */}
-          <footer className="pt-8 mt-6 border-t border-slate-200 flex flex-col sm:flex-row items-stretch justify-between gap-4">
+          <footer className="pt-8 mt-4 border-t border-slate-200/80 grid grid-cols-1 sm:grid-cols-2 gap-4">
             {prevLesson ? (
               <Link
                 href={`/docs/${courseSlug}/${prevLesson.slug}`}
-                className="group flex-1 flex items-center gap-3 p-4 rounded-2xl border border-slate-200 bg-white hover:border-emerald-400 hover:bg-emerald-50/40 transition-all text-right"
+                className="group flex items-center gap-3.5 p-4 sm:p-5 rounded-2xl border border-slate-200/90 bg-white hover:border-emerald-400 hover:bg-emerald-50/30 transition-all text-right"
               >
-                <ArrowRight className="h-5 w-5 text-slate-400 group-hover:text-emerald-700 transition-colors shrink-0" />
-                <div className="space-y-0.5 min-w-0">
+                <ArrowRight className="h-5 w-5 text-slate-400 group-hover:text-emerald-700 group-hover:translate-x-0.5 transition-all shrink-0" />
+                <div className="space-y-1 min-w-0">
                   <span className="text-[11px] font-bold text-slate-400 block">
                     درس قبلی
                   </span>
-                  <span className="text-sm font-bold text-slate-900 group-hover:text-emerald-900 transition-colors truncate block">
+                  <span className="text-sm font-extrabold text-slate-900 group-hover:text-emerald-950 transition-colors truncate block">
                     {prevLesson.title}
                   </span>
                 </div>
@@ -319,10 +321,10 @@ export default async function LessonPage({ params }: LessonPageProps) {
             ) : (
               <Link
                 href={`/docs/${courseSlug}`}
-                className="flex-1 flex items-center gap-3 p-4 rounded-2xl border border-slate-200/80 bg-slate-50/80 hover:bg-slate-100/70 transition-colors text-right"
+                className="group flex items-center gap-3.5 p-4 sm:p-5 rounded-2xl border border-slate-200/80 bg-slate-50/70 hover:bg-slate-100/70 transition-colors text-right"
               >
-                <ArrowRight className="h-4 w-4 text-slate-400 shrink-0" />
-                <div className="space-y-0.5 min-w-0">
+                <ArrowRight className="h-4 w-4 text-slate-400 group-hover:text-slate-700 transition-colors shrink-0" />
+                <div className="space-y-1 min-w-0">
                   <span className="text-[11px] font-semibold text-slate-400 block">
                     شروع دوره
                   </span>
@@ -336,32 +338,32 @@ export default async function LessonPage({ params }: LessonPageProps) {
             {nextLesson ? (
               <Link
                 href={`/docs/${courseSlug}/${nextLesson.slug}`}
-                className="group flex-1 flex items-center justify-between gap-3 p-4 rounded-2xl border border-emerald-200 bg-emerald-50/60 hover:bg-emerald-50 hover:border-emerald-400 transition-all text-right"
+                className="group flex items-center justify-between gap-3.5 p-4 sm:p-5 rounded-2xl border border-[#042A1B]/15 bg-[#042A1B] hover:bg-[#053723] text-white transition-all text-right"
               >
-                <div className="space-y-0.5 min-w-0">
-                  <span className="text-[11px] font-bold text-emerald-700 block">
+                <div className="space-y-1 min-w-0">
+                  <span className="text-[11px] font-bold text-[#7AE36A] block">
                     درس بعدی
                   </span>
-                  <span className="text-sm font-extrabold text-emerald-950 transition-colors truncate block">
+                  <span className="text-sm font-extrabold text-white truncate block">
                     {nextLesson.title}
                   </span>
                 </div>
-                <ArrowLeft className="h-5 w-5 text-emerald-700 group-hover:-translate-x-1 transition-transform shrink-0" />
+                <ArrowLeft className="h-5 w-5 text-[#7AE36A] group-hover:-translate-x-1 transition-transform shrink-0" />
               </Link>
             ) : (
               <Link
                 href={`/docs/${courseSlug}`}
-                className="flex-1 flex items-center justify-between gap-3 p-4 rounded-2xl border border-slate-200 bg-slate-50/80 hover:bg-emerald-50/50 hover:border-emerald-300 transition-colors text-right"
+                className="group flex items-center justify-between gap-3.5 p-4 sm:p-5 rounded-2xl border border-emerald-200 bg-emerald-50/60 hover:bg-emerald-50 hover:border-emerald-400 transition-colors text-right"
               >
-                <div className="space-y-0.5 min-w-0">
+                <div className="space-y-1 min-w-0">
                   <span className="text-[11px] font-bold text-emerald-700 block">
                     پایان سرفصل‌های دوره
                   </span>
-                  <span className="text-xs font-bold text-slate-800 truncate block">
-                    مرور سرفصل‌ها و سایر دوره‌ها
+                  <span className="text-sm font-extrabold text-emerald-950 truncate block">
+                    مرور سرفصل‌ها و آزمون‌های دوره
                   </span>
                 </div>
-                <ArrowLeft className="h-4 w-4 text-emerald-700 shrink-0" />
+                <ArrowLeft className="h-4 w-4 text-emerald-700 group-hover:-translate-x-1 transition-transform shrink-0" />
               </Link>
             )}
           </footer>

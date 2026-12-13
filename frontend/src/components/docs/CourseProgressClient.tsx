@@ -3,7 +3,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import type { CourseOutlinePublicDto, CourseProgressDto } from '@techa/shared';
-import { AlertCircle, ArrowLeft, CheckCircle2, Play } from 'lucide-react';
+import { AlertCircle, ArrowLeft, BookOpen, CheckCircle2, Layers, Play } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import {
   isCourseNotPurchasedError,
@@ -74,7 +74,6 @@ export function CourseProgressProvider({
       setHydratedCourseId(courseId);
       return data;
     } catch (err) {
-      // Silently ignore 403 COURSE_NOT_PURCHASED — user simply hasn't enrolled yet
       if (isCourseNotPurchasedError(err)) {
         setProgress(null);
       } else {
@@ -98,7 +97,6 @@ export function CourseProgressProvider({
       return;
     }
 
-    // If SSR already resolved this course's enrollment/progress for this user, skip redundant refetch flash
     if (serverResolved && hydratedCourseId === courseId) {
       setHasResolved(true);
       setIsLoading(false);
@@ -204,6 +202,12 @@ export function CourseHeroProgressBar({
   );
 }
 
+/**
+ * Subtle secondary hero actions on the editorial side of the Course Detail hero.
+ * Intentionally avoids duplicating the single authoritative Primary CTA inside
+ * CoursePurchaseCard (which handles "ادامه یادگیری" for enrolled students and
+ * "افزودن به سبد خرید / ثبت‌نام رایگان" for non-buyers).
+ */
 export function CourseHeroPrimaryCta({
   courseSlug,
   firstLessonSlug,
@@ -211,7 +215,8 @@ export function CourseHeroPrimaryCta({
   courseSlug: string;
   firstLessonSlug: string | null;
 }) {
-  const { progress } = useContext(CourseProgressContext);
+  const { progress, hasResolved } = useContext(CourseProgressContext);
+  const isEnrolled = Boolean(progress);
 
   if (!firstLessonSlug) {
     return (
@@ -222,24 +227,28 @@ export function CourseHeroPrimaryCta({
     );
   }
 
-  const isEnrolled = Boolean(progress);
-  const isCompleted = Boolean(progress && progress.progressPercent >= 100);
-  const targetSlug = progress?.lastLessonSlug || firstLessonSlug;
-  const href = `/docs/${courseSlug}/${targetSlug}`;
-  const label = isEnrolled
-    ? isCompleted
-      ? 'مرور دوره'
-      : 'ادامه یادگیری'
-    : 'شروع یادگیری از درس اول';
-
   return (
-    <Link
-      href={href}
-      className="inline-flex items-center gap-2 rounded-xl bg-[#7AE36A] hover:bg-[#6acf5a] text-[#042A1B] px-6 py-3 text-sm font-extrabold transition-colors"
-    >
-      <span>{label}</span>
-      <ArrowLeft className="h-4 w-4" />
-    </Link>
+    <div className="flex flex-wrap items-center gap-2.5">
+      {/* For non-enrolled visitors, offer a quiet preview jump into lesson 1 without competing with Purchase CTA */}
+      {hasResolved && !isEnrolled && (
+        <Link
+          href={`/docs/${courseSlug}/${firstLessonSlug}`}
+          className="inline-flex items-center gap-2 rounded-xl bg-white/12 hover:bg-white/18 border border-white/20 text-white px-4 py-2.5 text-xs sm:text-sm font-bold transition-colors"
+        >
+          <BookOpen className="h-4 w-4 text-[#7AE36A]" />
+          <span>مطالعه پیش‌نمایش درس اول</span>
+          <ArrowLeft className="h-3.5 w-3.5 text-white/80" />
+        </Link>
+      )}
+
+      <a
+        href="#course-curriculum"
+        className="inline-flex items-center gap-1.5 rounded-xl bg-white/8 hover:bg-white/14 border border-white/15 px-4 py-2.5 text-xs sm:text-sm text-white/90 hover:text-white font-semibold transition-colors"
+      >
+        <Layers className="h-4 w-4 text-[#7AE36A]" />
+        <span>مشاهده سرفصل‌ها</span>
+      </a>
+    </div>
   );
 }
 
