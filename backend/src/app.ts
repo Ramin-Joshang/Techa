@@ -32,6 +32,10 @@ import {
 import { exercisesController } from './modules/exercises/exercises.controller';
 import { examRoutes } from './modules/exams/exams.routes';
 import { examsController } from './modules/exams/exams.controller';
+import {
+  roadmapRoutes,
+  placementRoutes,
+} from './modules/roadmaps-placement/roadmaps-placement.routes';
 import { optionalAuth } from './modules/auth/auth.middleware';
 import { asyncHandler } from './core/utils/async-handler';
 import { contentReportsRoutes } from './modules/content-reports/content-reports.routes';
@@ -112,6 +116,8 @@ export function createApp(): Express {
   app.use('/api/v1/quizzes', quizRoutes);
   app.use('/api/v1/exercises', exerciseRoutes);
   app.use('/api/v1/exams', examRoutes);
+  app.use('/api/v1/roadmaps', roadmapRoutes);
+  app.use('/api/v1/placement', placementRoutes);
   app.get(
     '/api/v1/courses/:courseSlug/exercises-summary',
     optionalAuth,
@@ -139,6 +145,8 @@ export function createApp(): Express {
   app.use('/api/quizzes', quizRoutes);
   app.use('/api/exercises', exerciseRoutes);
   app.use('/api/exams', examRoutes);
+  app.use('/api/roadmaps', roadmapRoutes);
+  app.use('/api/placement', placementRoutes);
   app.get(
     '/api/courses/:courseSlug/exercises-summary',
     optionalAuth,

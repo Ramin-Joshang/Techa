@@ -25,4 +25,8 @@ export * from './exam.model';
 export * from './exam-question.model';
 export * from './exam-attempt.model';
 export * from './exam-attempt-override.model';
+export * from './roadmap.model';
+export * from './placement-test.model';
+export * from './placement-question.model';
+export * from './placement-attempt.model';
 export * from './content-report.model';

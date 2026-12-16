@@ -13,6 +13,7 @@ export interface CouponRaw {
   usedCount: number;
   perUserLimit: number;
   applicableCourseIds: Types.ObjectId[];
+  restrictedUserId?: Types.ObjectId | null;
   startsAt?: Date | null;
   expiresAt?: Date | null;
   isActive: boolean;
@@ -83,6 +84,12 @@ const CouponSchema = new Schema<CouponRaw>(
       type: [Schema.Types.ObjectId],
       ref: 'Course',
       default: [],
+    },
+    restrictedUserId: {
+      type: Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+      index: true,
     },
     startsAt: {
       type: Date,

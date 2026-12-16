@@ -11,6 +11,8 @@ export interface AdminNavItem {
     | 'exercises'
     | 'exerciseReviews'
     | 'exams'
+    | 'roadmaps'
+    | 'placement'
     | 'contentReports'
     | 'orders'
     | 'coupons'
@@ -98,6 +100,22 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
         permission: 'exams:read',
         iconName: 'exams',
         matchPrefixes: ['/admin/exams'],
+      },
+      {
+        key: 'roadmaps',
+        label: 'نقشه‌های راه یادگیری',
+        href: '/admin/roadmaps',
+        permission: 'roadmaps:read',
+        iconName: 'roadmaps',
+        matchPrefixes: ['/admin/roadmaps'],
+      },
+      {
+        key: 'placement-tests',
+        label: 'آزمون‌های تعیین سطح',
+        href: '/admin/placement-tests',
+        permission: 'placement:read',
+        iconName: 'placement',
+        matchPrefixes: ['/admin/placement-tests'],
       },
       {
         key: 'content-reports',

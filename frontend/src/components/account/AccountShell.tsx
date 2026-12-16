@@ -10,6 +10,7 @@ import {
   ChevronDown,
   ClipboardCheck,
   Code2,
+  Compass,
   ExternalLink,
   LayoutDashboard,
   Loader2,
@@ -32,6 +33,7 @@ import { useToast } from '../ui/ToastProvider';
 const ACCOUNT_NAV = [
   { href: '/account', label: 'داشبورد', icon: LayoutDashboard, exact: true },
   { href: '/account/courses', label: 'دوره‌های من', icon: BookOpen, exact: false },
+  { href: '/account/roadmap', label: 'نقشه راه من', icon: Compass, exact: false },
   { href: '/account/exercises', label: 'تمرین‌ها و بازخوردها', icon: Code2, exact: false },
   { href: '/account/exams', label: 'آزمون‌ها و کارنامه‌ها', icon: ClipboardCheck, exact: false },
   { href: '/account/orders', label: 'سفارش‌ها و فاکتورها', icon: ReceiptText, exact: false },

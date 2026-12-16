@@ -11,6 +11,8 @@ import {
   WifiOff,
   ServerCrash,
   ArrowLeft,
+  Compass,
+  Target,
 } from 'lucide-react';
 import {
   getPublishedCourses,
@@ -222,6 +224,42 @@ export default async function DocsPage({ searchParams }: DocsPageProps) {
           initialItem={serverContinueItem}
           serverResolved={serverContinueResolved}
         />
+
+        {/* Smart Placement & Personalized Roadmaps Discovery Strip */}
+        <section
+          aria-label="تعیین سطح هوشمند و نقشه راه"
+          className="rounded-2xl bg-[#042A1B] text-white border border-[#7AE36A]/25 px-5 py-4 sm:px-6 sm:py-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+        >
+          <div className="space-y-1 max-w-2xl">
+            <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#7AE36A]">
+              <Target className="h-3.5 w-3.5" />
+              <span>مسیر یادگیری شخصی‌سازی‌شده</span>
+            </div>
+            <p className="text-sm sm:text-base font-extrabold text-white">
+              مطمئن نیستید کدام دوره برای سطح فعلی شما مناسب‌تر است؟
+            </p>
+            <p className="text-xs text-white/75 leading-relaxed">
+              با آزمون تعیین سطح رایگان (یا گزینه شروع از صفر)، بهترین دوره شروع و نقشه راه اختصاصی
+              خود را ببینید.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <Link
+              href="/placement"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#7AE36A] hover:bg-[#6acf5a] text-[#042A1B] px-4 py-2.5 text-xs font-extrabold transition-colors"
+            >
+              <Target className="h-3.5 w-3.5" />
+              <span>شروع تعیین سطح رایگان</span>
+            </Link>
+            <Link
+              href="/roadmaps"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 hover:bg-white/15 text-white px-4 py-2.5 text-xs font-bold transition-colors"
+            >
+              <Compass className="h-3.5 w-3.5 text-[#7AE36A]" />
+              <span>مشاهده نقشه‌های راه</span>
+            </Link>
+          </div>
+        </section>
 
         {/* Filter & Search Bar */}
         <Suspense fallback={<div className="h-16 rounded-2xl bg-white border border-slate-200 animate-pulse" />}>

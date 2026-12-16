@@ -13,6 +13,7 @@ import {
   Terminal,
   AlertCircle,
   Compass,
+  Target,
 } from 'lucide-react';
 import {
   getHomepage,
@@ -266,10 +267,11 @@ export default async function HomePage() {
                 </Link>
 
                 <Link
-                  href="/roadmap"
+                  href="/placement"
                   className="inline-flex items-center gap-1.5 px-4 py-3.5 text-[#7AE36A] hover:text-white font-bold text-sm transition-colors"
                 >
-                  <span>نقشه راه یادگیری</span>
+                  <Target className="h-4 w-4" />
+                  <span>تعیین سطح رایگان</span>
                   <ArrowLeft className="h-4 w-4" />
                 </Link>
               </div>
@@ -556,11 +558,41 @@ export default function Counter() {
                 روی هر مرحله کلیک کنید تا مهارت‌های کلیدی و دوره‌های مرتبط تکا برای آن گام را مشاهده کنید.
               </p>
             </div>
+            <div className="flex flex-wrap items-center gap-3 shrink-0 self-start md:self-auto">
+              <Link
+                href="/placement"
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#7AE36A] text-[#042A1B] rounded-xl font-extrabold text-xs sm:text-sm hover:bg-[#6acf5a] transition-colors"
+              >
+                <Target className="h-4 w-4" />
+                <span>تعیین سطح هوشمند</span>
+              </Link>
+              <Link
+                href="/roadmaps"
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-white/10 hover:bg-white/15 text-white border border-white/20 rounded-xl font-bold text-xs sm:text-sm transition-colors"
+              >
+                <span>نقشه‌های راه تعاملی</span>
+                <ArrowLeft className="h-4 w-4" />
+              </Link>
+            </div>
+          </div>
+
+          {/* Smart Placement Test Discovery Strip */}
+          <div className="rounded-2xl bg-[#031F14]/90 border border-[#7AE36A]/25 p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div className="space-y-1.5 max-w-2xl">
+              <p className="text-xs font-bold text-[#7AE36A]">نمی‌دانید دقیقاً از کدام دوره شروع کنید؟</p>
+              <h3 className="text-base sm:text-lg font-black text-white">
+                در کمتر از ۱۰ دقیقه سطح واقعی مهارت‌هایتان را بسنجید و نقشه راه اختصاصی بگیرید
+              </h3>
+              <p className="text-xs sm:text-sm text-white/75 leading-relaxed">
+                آزمون رایگان تعیین سطح تکا مهارت‌های فعلی شما را تحلیل می‌کند (یا اگر از صفر شروع
+                می‌کنید مسیر مقدماتی را فوری می‌چیند) و نقطه شروع دقیق روی نقشه راه را مشخص می‌کند.
+              </p>
+            </div>
             <Link
-              href="/roadmap"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#7AE36A] text-[#042A1B] rounded-xl font-extrabold text-xs sm:text-sm hover:bg-[#6acf5a] transition-colors shrink-0 self-start md:self-auto"
+              href="/placement"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white text-[#042A1B] hover:bg-[#7AE36A] px-5 py-3 text-xs sm:text-sm font-extrabold transition-colors shrink-0"
             >
-              <span>مشاهده صفحه کامل نقشه راه</span>
+              <span>شروع آزمون تعیین سطح رایگان</span>
               <ArrowLeft className="h-4 w-4" />
             </Link>
           </div>

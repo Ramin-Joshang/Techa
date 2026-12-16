@@ -239,6 +239,7 @@ export const CouponDtoSchema = z.object({
   usedCount: z.number().int().nonnegative(),
   perUserLimit: z.number().int().positive(),
   applicableCourseIds: z.array(ObjectIdSchema),
+  restrictedUserId: ObjectIdSchema.nullable().optional(),
   startsAt: z.string().datetime().nullable(),
   expiresAt: z.string().datetime().nullable(),
   isActive: z.boolean(),

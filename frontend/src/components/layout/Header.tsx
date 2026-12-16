@@ -20,6 +20,7 @@ import {
   Search,
   ShieldCheck,
   ShoppingCart,
+  Target,
   X,
 } from 'lucide-react';
 import { hasAnyAdminAccess } from '@techa/shared';
@@ -40,7 +41,8 @@ const ROLE_LABELS: Record<string, string> = {
 const NAV_LINKS = [
   { href: '/', label: 'صفحه اصلی', icon: Home },
   { href: '/docs', label: 'دوره‌ها', icon: BookOpen },
-  { href: '/roadmap', label: 'نقشه راه', icon: Compass },
+  { href: '/roadmaps', label: 'نقشه راه', icon: Compass },
+  { href: '/placement', label: 'تعیین سطح', icon: Target },
   { href: '/about', label: 'درباره ما', icon: Info },
   { href: '/faq', label: 'سوالات متداول', icon: HelpCircle },
   { href: '/contact', label: 'تماس با ما', icon: PhoneCall },
@@ -155,6 +157,9 @@ export default function Header() {
 
   const isActive = (path: string) => {
     if (path === '/') return pathname === '/';
+    if (path === '/roadmaps') {
+      return pathname === '/roadmap' || (pathname?.startsWith('/roadmaps') ?? false);
+    }
     return pathname?.startsWith(path) ?? false;
   };
 
@@ -195,7 +200,7 @@ export default function Header() {
           {/* Zone 2 (Center): Clean Single-Line Desktop Navigation (lg+) */}
           <nav
             aria-label="ناوبری اصلی"
-            className="hidden lg:flex items-center gap-6 xl:gap-7 min-w-0"
+            className="hidden lg:flex items-center gap-4 xl:gap-6 min-w-0"
           >
             {NAV_LINKS.map((item) => {
               const active = isActive(item.href);

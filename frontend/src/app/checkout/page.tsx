@@ -62,7 +62,23 @@ export default function CheckoutPage() {
     if (authLoading || !isAuthenticated) return;
     let cancelled = false;
     setLoading(true);
-    fetchPreview(null)
+    const initialCoupon =
+      typeof window !== 'undefined'
+        ? new URLSearchParams(window.location.search).get('coupon')?.trim().toUpperCase() || null
+        : null;
+
+    if (initialCoupon) {
+      setCouponInput(initialCoupon);
+    }
+
+    fetchPreview(initialCoupon)
+      .then((data) => {
+        if (cancelled) return;
+        if (initialCoupon && data.appliedCoupon) {
+          setAppliedCode(data.appliedCoupon.code);
+          setCouponInput(data.appliedCoupon.code);
+        }
+      })
       .catch((err: any) => {
         if (!cancelled) {
           setLoadError(err?.message || 'خطا در بارگذاری اطلاعات تسویه حساب.');

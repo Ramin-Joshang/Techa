@@ -11,6 +11,7 @@ import { adminController } from './admin.controller';
 import { commerceController } from '../commerce/commerce.controller';
 import { exercisesController } from '../exercises/exercises.controller';
 import { examsController } from '../exams/exams.controller';
+import { roadmapsPlacementController } from '../roadmaps-placement/roadmaps-placement.controller';
 import { contentReportsController } from '../content-reports/content-reports.controller';
 import { adminSmsController } from './sms/admin-sms.controller';
 
@@ -664,4 +665,97 @@ adminRoutes.post(
   adminWriteRateLimiter,
   requirePermission('exams:manage'),
   asyncHandler(examsController.grantAdminExamAttempt)
+);
+
+// 16. Interactive Learning Roadmaps & Smart Placement Tests
+adminRoutes.get(
+  '/roadmaps',
+  requirePermission('roadmaps:read'),
+  asyncHandler(roadmapsPlacementController.listAdminRoadmaps)
+);
+adminRoutes.post(
+  '/roadmaps',
+  adminWriteRateLimiter,
+  requirePermission('roadmaps:manage'),
+  asyncHandler(roadmapsPlacementController.createAdminRoadmap)
+);
+adminRoutes.get(
+  '/roadmaps/:id',
+  requirePermission('roadmaps:read'),
+  asyncHandler(roadmapsPlacementController.getAdminRoadmap)
+);
+adminRoutes.patch(
+  '/roadmaps/:id',
+  adminWriteRateLimiter,
+  requirePermission('roadmaps:manage'),
+  asyncHandler(roadmapsPlacementController.updateAdminRoadmap)
+);
+adminRoutes.delete(
+  '/roadmaps/:id',
+  adminWriteRateLimiter,
+  requirePermission('roadmaps:manage'),
+  asyncHandler(roadmapsPlacementController.deleteAdminRoadmap)
+);
+
+adminRoutes.get(
+  '/placement-tests',
+  requirePermission('placement:read'),
+  asyncHandler(roadmapsPlacementController.listAdminPlacementTests)
+);
+adminRoutes.post(
+  '/placement-tests',
+  adminWriteRateLimiter,
+  requirePermission('placement:manage'),
+  asyncHandler(roadmapsPlacementController.createAdminPlacementTest)
+);
+adminRoutes.get(
+  '/placement-tests/:testId',
+  requirePermission('placement:read'),
+  asyncHandler(roadmapsPlacementController.getAdminPlacementTest)
+);
+adminRoutes.patch(
+  '/placement-tests/:testId',
+  adminWriteRateLimiter,
+  requirePermission('placement:manage'),
+  asyncHandler(roadmapsPlacementController.updateAdminPlacementTest)
+);
+adminRoutes.delete(
+  '/placement-tests/:testId',
+  adminWriteRateLimiter,
+  requirePermission('placement:manage'),
+  asyncHandler(roadmapsPlacementController.deleteAdminPlacementTest)
+);
+adminRoutes.get(
+  '/placement-tests/:testId/questions',
+  requirePermission('placement:read'),
+  asyncHandler(roadmapsPlacementController.listAdminPlacementQuestions)
+);
+adminRoutes.post(
+  '/placement-tests/:testId/questions',
+  adminWriteRateLimiter,
+  requirePermission('placement:manage'),
+  asyncHandler(roadmapsPlacementController.createAdminPlacementQuestion)
+);
+adminRoutes.post(
+  '/placement-tests/:testId/questions/bulk-import',
+  adminWriteRateLimiter,
+  requirePermission('placement:manage'),
+  asyncHandler(roadmapsPlacementController.bulkImportAdminPlacementQuestions)
+);
+adminRoutes.patch(
+  '/placement-questions/:questionId',
+  adminWriteRateLimiter,
+  requirePermission('placement:manage'),
+  asyncHandler(roadmapsPlacementController.updateAdminPlacementQuestion)
+);
+adminRoutes.delete(
+  '/placement-questions/:questionId',
+  adminWriteRateLimiter,
+  requirePermission('placement:manage'),
+  asyncHandler(roadmapsPlacementController.deleteAdminPlacementQuestion)
+);
+adminRoutes.get(
+  '/placement-tests/:testId/analytics',
+  requirePermission('placement:read'),
+  asyncHandler(roadmapsPlacementController.getAdminPlacementAnalytics)
 );

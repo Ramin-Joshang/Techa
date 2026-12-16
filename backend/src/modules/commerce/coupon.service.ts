@@ -32,6 +32,7 @@ export function toCouponDto(doc: CouponRaw | any): CouponDto {
     usedCount: doc.usedCount ?? 0,
     perUserLimit: doc.perUserLimit ?? 1,
     applicableCourseIds: (doc.applicableCourseIds || []).map((id: any) => id.toString()),
+    restrictedUserId: doc.restrictedUserId ? doc.restrictedUserId.toString() : null,
     startsAt: doc.startsAt ? new Date(doc.startsAt).toISOString() : null,
     expiresAt: doc.expiresAt ? new Date(doc.expiresAt).toISOString() : null,
     isActive: Boolean(doc.isActive),
@@ -80,6 +81,18 @@ export class CouponService {
         coupon: null,
         discountAmount: 0,
         errorMessage: 'این کد تخفیف غیرفعال شده است.',
+      };
+    }
+
+    if (
+      coupon.restrictedUserId &&
+      coupon.restrictedUserId.toString() !== params.userId.toString()
+    ) {
+      return {
+        valid: false,
+        coupon: null,
+        discountAmount: 0,
+        errorMessage: 'این کد تخفیف اختصاصی است و فقط برای حساب کاربری صاحب آن معتبر است.',
       };
     }
 

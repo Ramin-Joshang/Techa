@@ -21,7 +21,7 @@
         "postcss-selector-parser": "^6.1.6"
     },
     "scripts": {
-        "dev": "concurrently -n \"shared,backend,frontend\" -c \"blue,green,magenta\" \"npm run dev --workspace=@techa/shared\" \"npm run dev --workspace=@techa/backend\" \"npm run dev --workspace=@techa/frontend\"",
+        "dev": "npm run build --workspace=@techa/shared && concurrently -n \"shared,backend,frontend\" -c \"blue,green,magenta\" \"npm run dev --workspace=@techa/shared\" \"npm run dev --workspace=@techa/backend\" \"npm run dev --workspace=@techa/frontend\"",
         "dev:backend": "npm run dev --workspace=@techa/backend",
         "dev:frontend": "npm run dev --workspace=@techa/frontend",
         "dev:shared": "npm run dev --workspace=@techa/shared",

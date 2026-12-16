@@ -6,6 +6,7 @@ import { accountController } from './account.controller';
 import { commerceController } from '../commerce/commerce.controller';
 import { exercisesController } from '../exercises/exercises.controller';
 import { examsController } from '../exams/exams.controller';
+import { roadmapsPlacementController } from '../roadmaps-placement/roadmaps-placement.controller';
 
 const avatarUploadRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -50,3 +51,6 @@ accountRoutes.get('/exercises', asyncHandler(exercisesController.getAccountExerc
 
 // Student Paid Exams & Analytical Scorecards
 accountRoutes.get('/exams', asyncHandler(examsController.getAccountExams));
+
+// Student Personalized Roadmaps & Placement History
+accountRoutes.get('/roadmap', asyncHandler(roadmapsPlacementController.getAccountRoadmap));

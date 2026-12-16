@@ -86,6 +86,32 @@ function isAllowedPublicRoute(pathname) {
     return true;
   }
 
+  // 7. Interactive Learning Roadmaps: /roadmaps and /roadmaps/:slug
+  if (normalized === '/roadmaps') {
+    return true;
+  }
+  if (normalized.startsWith('/roadmaps/')) {
+    const subPath = normalized.slice('/roadmaps/'.length);
+    if (!subPath.includes('/') && subPath.length >= 1 && subPath.length <= 120 && SLUG_REGEX.test(subPath)) {
+      return true;
+    }
+  }
+
+  // 8. Smart Placement Tests: /placement, /placement/:slug, and /placement/result/:attemptId
+  if (normalized === '/placement') {
+    return true;
+  }
+  if (normalized.startsWith('/placement/')) {
+    const subPath = normalized.slice('/placement/'.length);
+    const segments = subPath.split('/');
+    if (segments.length === 1 && segments[0].length >= 1 && segments[0].length <= 120 && SLUG_REGEX.test(segments[0])) {
+      return true;
+    }
+    if (segments.length === 2 && segments[0] === 'result' && OBJECT_ID_REGEX.test(segments[1])) {
+      return true;
+    }
+  }
+
   return false;
 }
 
@@ -105,6 +131,9 @@ function isAllowedAdminRoute(pathname) {
     normalized === '/admin/exercises' ||
     normalized === '/admin/exercise-reviews' ||
     normalized === '/admin/exams' ||
+    normalized === '/admin/roadmaps' ||
+    normalized === '/admin/roadmaps/new' ||
+    normalized === '/admin/placement-tests' ||
     normalized === '/admin/content-reports' ||
     normalized === '/admin/sms' ||
     normalized === '/admin/coupons' ||
@@ -185,6 +214,25 @@ function isAllowedAdminRoute(pathname) {
     return true;
   }
 
+  // /admin/roadmaps/:id
+  if (
+    segments[0] === 'roadmaps' &&
+    segments.length === 2 &&
+    OBJECT_ID_REGEX.test(segments[1])
+  ) {
+    return true;
+  }
+
+  // /admin/placement-tests/:testId/questions and /admin/placement-tests/:testId/analytics
+  if (
+    segments[0] === 'placement-tests' &&
+    segments.length === 3 &&
+    OBJECT_ID_REGEX.test(segments[1]) &&
+    (segments[2] === 'questions' || segments[2] === 'analytics')
+  ) {
+    return true;
+  }
+
   return false;
 }
 
@@ -197,6 +245,7 @@ function isAllowedAccountRoute(pathname) {
   if (
     normalized === '/account' ||
     normalized === '/account/courses' ||
+    normalized === '/account/roadmap' ||
     normalized === '/account/exercises' ||
     normalized === '/account/exams' ||
     normalized === '/account/orders' ||
@@ -279,6 +328,8 @@ export function proxy(request) {
     pathname.startsWith('/api/v1/quizzes') ||
     pathname.startsWith('/api/v1/exercises') ||
     pathname.startsWith('/api/v1/exams') ||
+    pathname.startsWith('/api/v1/roadmaps') ||
+    pathname.startsWith('/api/v1/placement') ||
     pathname.startsWith('/api/v1/courses') ||
     pathname.startsWith('/api/v1/content-reports') ||
     pathname.startsWith('/api/v1/search') ||
@@ -295,6 +346,8 @@ export function proxy(request) {
     pathname.startsWith('/api/quizzes') ||
     pathname.startsWith('/api/exercises') ||
     pathname.startsWith('/api/exams') ||
+    pathname.startsWith('/api/roadmaps') ||
+    pathname.startsWith('/api/placement') ||
     pathname.startsWith('/api/courses') ||
     pathname.startsWith('/api/content-reports') ||
     pathname.startsWith('/api/search') ||
