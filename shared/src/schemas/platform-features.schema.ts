@@ -426,6 +426,19 @@ export interface QuickSearchQaItemDto {
   url: string;
 }
 
+export interface QuickSearchInterviewItemDto {
+  id: string;
+  slug: string;
+  title: string;
+  category: string;
+  phase: 'phase_1_screening' | 'phase_2_core' | 'phase_3_live_coding' | 'phase_4_mock_senior';
+  seniority: 'junior' | 'mid' | 'senior';
+  questionType: 'conceptual' | 'output_prediction' | 'coding_challenge';
+  isHot: boolean;
+  accessPolicy: 'free' | 'login_required' | 'course_buyers' | 'graduates_only';
+  url: string;
+}
+
 export interface QuickSearchResponseDto {
   query: string;
   isSuggestions: boolean;
@@ -434,4 +447,5 @@ export interface QuickSearchResponseDto {
   lessons: QuickSearchLessonItemDto[];
   tags: QuickSearchTagItemDto[];
   qa: QuickSearchQaItemDto[];
+  interviews: QuickSearchInterviewItemDto[];
 }

@@ -29,6 +29,7 @@ import CourseCoverMedia from '../../../components/docs/CourseCoverMedia';
 import CoursePurchaseCard from '../../../components/docs/CoursePurchaseCard';
 import CourseExercisesSummarySection from '../../../components/docs/exercises/CourseExercisesSummarySection';
 import CourseExamsSummarySection from '../../../components/docs/exams/CourseExamsSummarySection';
+import CourseInterviewsSummarySection from '../../../components/interviews/CourseInterviewsSummarySection';
 import QaSectionWidget from '../../../components/qa/QaSectionWidget';
 
 export const dynamic = 'force-dynamic';
@@ -368,6 +369,9 @@ export default async function CourseOverviewPage({ params }: CourseOverviewPageP
 
         {/* Paid Chapter & Final Exams Summary */}
         <CourseExamsSummarySection courseSlug={course.slug} courseTitle={course.title} />
+
+        {/* Technical Interview Questions Summary */}
+        <CourseInterviewsSummarySection courseSlug={course.slug} courseTitle={course.title} />
 
         {/* Course Curriculum */}
         <section id="course-curriculum" className="scroll-mt-24 space-y-4 pt-1">

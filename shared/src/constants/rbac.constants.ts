@@ -60,6 +60,9 @@ export const ADMIN_PERMISSIONS = [
   'notifications:send',
   'qa:read',
   'qa:manage',
+  'interviews:read',
+  'interviews:manage',
+  'interviews:manage_access',
 ] as const;
 
 export type AdminPermission = (typeof ADMIN_PERMISSIONS)[number];
@@ -97,6 +100,8 @@ export const CONTENT_EDITOR_PERMISSIONS: readonly AdminPermission[] = [
   'content_reports:manage',
   'qa:read',
   'qa:manage',
+  'interviews:read',
+  'interviews:manage',
 ];
 
 export const CONTENT_MANAGER_PERMISSIONS: readonly AdminPermission[] = [
@@ -132,6 +137,7 @@ export const ADMIN_ROLE_PERMISSIONS: readonly AdminPermission[] = [
   'sms:manage',
   'notifications:read',
   'notifications:send',
+  'interviews:manage_access',
 ];
 
 export const SUPER_ADMIN_PERMISSIONS: readonly AdminPermission[] = [...ADMIN_PERMISSIONS];

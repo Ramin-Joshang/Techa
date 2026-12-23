@@ -7,6 +7,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   Bell,
   BookOpen,
+  Briefcase,
   ChevronDown,
   ChevronLeft,
   Compass,
@@ -46,6 +47,7 @@ const NAV_LINKS = [
   { href: '/docs', label: 'دوره‌ها', icon: BookOpen },
   { href: '/roadmaps', label: 'نقشه راه', icon: Compass },
   { href: '/placement', label: 'تعیین سطح', icon: Target },
+  { href: '/interview-bank', label: 'بانک مصاحبه', icon: Briefcase },
   { href: '/qa', label: 'پرسش و پاسخ', icon: MessageSquareText },
   { href: '/about', label: 'درباره ما', icon: Info },
   { href: '/faq', label: 'سوالات متداول', icon: HelpCircle },

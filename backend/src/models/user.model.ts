@@ -1,10 +1,18 @@
-import mongoose, { Schema, model, Document, Model } from 'mongoose';
+import mongoose, { Schema, model, Document, Model, Types } from 'mongoose';
 import {
   USER_ROLES,
   ACCOUNT_STATUSES,
   UserRole,
   AccountStatus,
 } from '@techa/shared';
+
+export interface UserInterviewAccessRaw {
+  isInternshipGraduate: boolean;
+  fullAccessGranted: boolean;
+  grantedAt?: Date | null;
+  grantedBy?: Types.ObjectId | null;
+  note?: string | null;
+}
 
 export interface IUserDocument extends Document {
   phoneE164: string;
@@ -23,9 +31,41 @@ export interface IUserDocument extends Document {
   lastLoginAt?: Date | null;
   lastPasswordResetAt?: Date | null;
   authVersion: number;
+  interviewAccess?: UserInterviewAccessRaw | null;
   createdAt: Date;
   updatedAt: Date;
 }
+
+const UserInterviewAccessSubSchema = new Schema<UserInterviewAccessRaw>(
+  {
+    isInternshipGraduate: {
+      type: Boolean,
+      default: false,
+      required: true,
+    },
+    fullAccessGranted: {
+      type: Boolean,
+      default: false,
+      required: true,
+    },
+    grantedAt: {
+      type: Date,
+      default: null,
+    },
+    grantedBy: {
+      type: Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+    },
+    note: {
+      type: String,
+      trim: true,
+      maxlength: 500,
+      default: null,
+    },
+  },
+  { _id: false }
+);
 
 const UserSchema = new Schema<IUserDocument>(
   {
@@ -113,6 +153,16 @@ const UserSchema = new Schema<IUserDocument>(
       min: 1,
       required: true,
     },
+    interviewAccess: {
+      type: UserInterviewAccessSubSchema,
+      default: () => ({
+        isInternshipGraduate: false,
+        fullAccessGranted: false,
+        grantedAt: null,
+        grantedBy: null,
+        note: null,
+      }),
+    },
   },
   {
     collection: 'users',
@@ -123,6 +173,7 @@ const UserSchema = new Schema<IUserDocument>(
 // Indexes specified by Section 13
 UserSchema.index({ phoneE164: 1 }, { unique: true });
 UserSchema.index({ status: 1, roles: 1 });
+UserSchema.index({ 'interviewAccess.isInternshipGraduate': 1, 'interviewAccess.fullAccessGranted': 1 });
 
 export const UserModel: Model<IUserDocument> =
   (mongoose.models?.User as Model<IUserDocument>) ||

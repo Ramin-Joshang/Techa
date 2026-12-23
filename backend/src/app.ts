@@ -42,6 +42,8 @@ import { contentReportsRoutes } from './modules/content-reports/content-reports.
 import { quickSearchRoutes } from './modules/search/quick-search.routes';
 import { notificationRoutes } from './modules/notifications/notifications.routes';
 import { qaRoutes } from './modules/qa/qa.routes';
+import { interviewRoutes } from './modules/interviews/interview.routes';
+import { interviewController } from './modules/interviews/interview.controller';
 import { openApiDocument } from './core/docs/openapi';
 import { getLandingPageHtml } from './core/docs/landing-page';
 
@@ -110,6 +112,11 @@ export function createApp(): Express {
   app.use('/api/v1/progress', progressRoutes);
   app.use('/api/v1/bookmarks', bookmarksRoutes);
   app.use('/api/v1/notes', notesRoutes);
+  app.get(
+    '/api/v1/lessons/:lessonId/interviews',
+    optionalAuth,
+    asyncHandler(interviewController.getLessonInterviews)
+  );
   app.use('/api/v1/lessons', lessonStateRoutes);
   app.use('/api/v1/cart', cartRoutes);
   app.use('/api/v1/checkout', checkoutRoutes);
@@ -130,10 +137,16 @@ export function createApp(): Express {
     optionalAuth,
     asyncHandler(examsController.getCourseExamsSummary)
   );
+  app.get(
+    '/api/v1/courses/:courseSlug/interviews-summary',
+    optionalAuth,
+    asyncHandler(interviewController.getCourseInterviewsSummary)
+  );
   app.use('/api/v1/content-reports', contentReportsRoutes);
   app.use('/api/v1/search', quickSearchRoutes);
   app.use('/api/v1/notifications', notificationRoutes);
   app.use('/api/v1/qa', qaRoutes);
+  app.use('/api/v1/interviews', interviewRoutes);
 
   // Compatibility aliases under /api/* for direct account/learning/commerce/exercise/admin calls
   app.use('/api/admin', adminRoutes);
@@ -141,6 +154,11 @@ export function createApp(): Express {
   app.use('/api/progress', progressRoutes);
   app.use('/api/bookmarks', bookmarksRoutes);
   app.use('/api/notes', notesRoutes);
+  app.get(
+    '/api/lessons/:lessonId/interviews',
+    optionalAuth,
+    asyncHandler(interviewController.getLessonInterviews)
+  );
   app.use('/api/lessons', lessonStateRoutes);
   app.use('/api/cart', cartRoutes);
   app.use('/api/checkout', checkoutRoutes);
@@ -161,10 +179,16 @@ export function createApp(): Express {
     optionalAuth,
     asyncHandler(examsController.getCourseExamsSummary)
   );
+  app.get(
+    '/api/courses/:courseSlug/interviews-summary',
+    optionalAuth,
+    asyncHandler(interviewController.getCourseInterviewsSummary)
+  );
   app.use('/api/content-reports', contentReportsRoutes);
   app.use('/api/search', quickSearchRoutes);
   app.use('/api/notifications', notificationRoutes);
   app.use('/api/qa', qaRoutes);
+  app.use('/api/interviews', interviewRoutes);
 
   // 4. 404 Fallback
   app.use(notFoundHandler);

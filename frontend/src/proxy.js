@@ -128,6 +128,22 @@ function isAllowedPublicRoute(pathname) {
     }
   }
 
+  // 10. 4-Phase Technical Interview Bank: /interview-bank, /interview-bank/mock, /interview-bank/:slugOrId
+  if (normalized === '/interview-bank' || normalized === '/interview-bank/mock') {
+    return true;
+  }
+  if (normalized.startsWith('/interview-bank/')) {
+    const subPath = normalized.slice('/interview-bank/'.length);
+    if (
+      !subPath.includes('/') &&
+      subPath.length >= 1 &&
+      subPath.length <= 140 &&
+      (SLUG_REGEX.test(subPath) || OBJECT_ID_REGEX.test(subPath))
+    ) {
+      return true;
+    }
+  }
+
   return false;
 }
 
@@ -152,6 +168,7 @@ function isAllowedAdminRoute(pathname) {
     normalized === '/admin/placement-tests' ||
     normalized === '/admin/content-reports' ||
     normalized === '/admin/qa' ||
+    normalized === '/admin/interviews' ||
     normalized === '/admin/sms' ||
     normalized === '/admin/notifications' ||
     normalized === '/admin/coupons' ||
@@ -270,6 +287,7 @@ function isAllowedAccountRoute(pathname) {
     normalized === '/account/bookmarks' ||
     normalized === '/account/notes' ||
     normalized === '/account/qa' ||
+    normalized === '/account/interviews' ||
     normalized === '/account/notifications' ||
     normalized === '/account/profile' ||
     normalized === '/account/security'
@@ -355,6 +373,7 @@ export function proxy(request) {
     pathname.startsWith('/api/v1/notifications') ||
     pathname.startsWith('/api/v1/search') ||
     pathname.startsWith('/api/v1/qa') ||
+    pathname.startsWith('/api/v1/interviews') ||
     pathname.startsWith('/api/admin') ||
     pathname.startsWith('/api/account') ||
     pathname.startsWith('/api/progress') ||
@@ -375,6 +394,7 @@ export function proxy(request) {
     pathname.startsWith('/api/notifications') ||
     pathname.startsWith('/api/search') ||
     pathname.startsWith('/api/qa') ||
+    pathname.startsWith('/api/interviews') ||
     pathname === '/api/internal/revalidate' ||
     pathname.startsWith('/api-docs') ||
     pathname === '/backend' ||

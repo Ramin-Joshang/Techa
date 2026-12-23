@@ -3,6 +3,7 @@ import {
   computeCoursePricing,
   QuickSearchChapterItemDto,
   QuickSearchCourseItemDto,
+  QuickSearchInterviewItemDto,
   QuickSearchLessonItemDto,
   QuickSearchQaItemDto,
   QuickSearchResponseDto,
@@ -12,6 +13,10 @@ import { CourseModel, CourseRaw } from '../../models/course.model';
 import { ChapterModel, ChapterRaw } from '../../models/chapter.model';
 import { LessonModel, LessonRaw } from '../../models/lesson.model';
 import { QaQuestionModel, QaQuestionRaw } from '../../models/qa-question.model';
+import {
+  InterviewQuestionModel,
+  InterviewQuestionRaw,
+} from '../../models/interview-question.model';
 import { escapeRegex } from '../../core/utils/regex';
 import { isDatabaseConnected } from '../../core/database/database-status';
 import { DatabaseUnavailableError } from '../../core/errors/app-error';
@@ -21,6 +26,7 @@ const MAX_CHAPTERS = 5;
 const MAX_LESSONS = 8;
 const MAX_TAGS = 6;
 const MAX_QA = 5;
+const MAX_INTERVIEWS = 5;
 
 export class QuickSearchService {
   /**
@@ -45,6 +51,7 @@ export class QuickSearchService {
         lessons: [],
         tags: [],
         qa: [],
+        interviews: [],
       };
     }
 
@@ -76,6 +83,7 @@ export class QuickSearchService {
         lessons: [],
         tags: [],
         qa: [],
+        interviews: [],
       };
     }
 
@@ -147,88 +155,118 @@ export class QuickSearchService {
         lessons: [],
         tags: suggestedTags,
         qa: [],
+        interviews: [],
       };
     }
 
     const searchRegex = new RegExp(escapeRegex(q), 'i');
 
-    // Run course matching, published chapter lookup, matched chapters, and public Q&A in parallel
-    const [matchedCoursesRaw, publishedChaptersRaw, matchedChaptersRaw, matchedQaRaw] =
-      await Promise.all([
-        CourseModel.find(
-          {
-            status: 'published',
-            $or: [
-              { title: { $regex: searchRegex } },
-              { summary: { $regex: searchRegex } },
-              { slug: { $regex: searchRegex } },
-              { tags: { $in: [searchRegex] } },
-            ],
-          },
-          {
-            _id: 1,
-            slug: 1,
-            title: 1,
-            summary: 1,
-            level: 1,
-            price: 1,
-            discountPrice: 1,
-            isFree: 1,
-            tags: 1,
-            order: 1,
-          }
-        )
-          .sort({ order: 1, _id: 1 })
-          .limit(MAX_COURSES)
-          .lean<CourseRaw[]>(),
-        ChapterModel.find(
-          {
-            courseId: { $in: publishedCourseIds },
-            status: 'published',
-          },
-          { _id: 1, courseId: 1, title: 1, slug: 1, order: 1 }
-        ).lean<ChapterRaw[]>(),
-        ChapterModel.find(
-          {
-            courseId: { $in: publishedCourseIds },
-            status: 'published',
-            $or: [
-              { title: { $regex: searchRegex } },
-              { summary: { $regex: searchRegex } },
-              { slug: { $regex: searchRegex } },
-            ],
-          },
-          { _id: 1, courseId: 1, title: 1, slug: 1, order: 1 }
-        )
-          .sort({ order: 1, _id: 1 })
-          .limit(MAX_CHAPTERS)
-          .lean<ChapterRaw[]>(),
-        QaQuestionModel.find(
-          {
-            visibility: 'public',
-            isHidden: false,
-            $or: [
-              { title: { $regex: searchRegex } },
-              { body: { $regex: searchRegex } },
-              { tags: { $in: [searchRegex] } },
-            ],
-          },
-          {
-            _id: 1,
-            slug: 1,
-            title: 1,
-            status: 1,
-            scope: 1,
-            answersCount: 1,
-            upvotesCount: 1,
-            hasInstructorReply: 1,
-            courseId: 1,
-          }
-        )
-          .sort({ status: -1, hasInstructorReply: -1, upvotesCount: -1, lastActivityAt: -1 })
-          .limit(MAX_QA)
-          .lean<QaQuestionRaw[]>(),
-      ]);
+    // Run course matching, published chapter lookup, matched chapters, public Q&A, and published interviews in parallel
+    const [
+      matchedCoursesRaw,
+      publishedChaptersRaw,
+      matchedChaptersRaw,
+      matchedQaRaw,
+      matchedInterviewsRaw,
+    ] = await Promise.all([
+      CourseModel.find(
+        {
+          status: 'published',
+          $or: [
+            { title: { $regex: searchRegex } },
+            { summary: { $regex: searchRegex } },
+            { slug: { $regex: searchRegex } },
+            { tags: { $in: [searchRegex] } },
+          ],
+        },
+        {
+          _id: 1,
+          slug: 1,
+          title: 1,
+          summary: 1,
+          level: 1,
+          price: 1,
+          discountPrice: 1,
+          isFree: 1,
+          tags: 1,
+          order: 1,
+        }
+      )
+        .sort({ order: 1, _id: 1 })
+        .limit(MAX_COURSES)
+        .lean<CourseRaw[]>(),
+      ChapterModel.find(
+        {
+          courseId: { $in: publishedCourseIds },
+          status: 'published',
+        },
+        { _id: 1, courseId: 1, title: 1, slug: 1, order: 1 }
+      ).lean<ChapterRaw[]>(),
+      ChapterModel.find(
+        {
+          courseId: { $in: publishedCourseIds },
+          status: 'published',
+          $or: [
+            { title: { $regex: searchRegex } },
+            { summary: { $regex: searchRegex } },
+            { slug: { $regex: searchRegex } },
+          ],
+        },
+        { _id: 1, courseId: 1, title: 1, slug: 1, order: 1 }
+      )
+        .sort({ order: 1, _id: 1 })
+        .limit(MAX_CHAPTERS)
+        .lean<ChapterRaw[]>(),
+      QaQuestionModel.find(
+        {
+          visibility: 'public',
+          isHidden: false,
+          $or: [
+            { title: { $regex: searchRegex } },
+            { body: { $regex: searchRegex } },
+            { tags: { $in: [searchRegex] } },
+          ],
+        },
+        {
+          _id: 1,
+          slug: 1,
+          title: 1,
+          status: 1,
+          scope: 1,
+          answersCount: 1,
+          upvotesCount: 1,
+          hasInstructorReply: 1,
+          courseId: 1,
+        }
+      )
+        .sort({ status: -1, hasInstructorReply: -1, upvotesCount: -1, lastActivityAt: -1 })
+        .limit(MAX_QA)
+        .lean<QaQuestionRaw[]>(),
+      InterviewQuestionModel.find(
+        {
+          isPublished: true,
+          $or: [
+            { title: { $regex: searchRegex } },
+            { summary: { $regex: searchRegex } },
+            { tags: { $in: [searchRegex] } },
+          ],
+        },
+        {
+          _id: 1,
+          slug: 1,
+          title: 1,
+          category: 1,
+          phase: 1,
+          seniority: 1,
+          questionType: 1,
+          isHot: 1,
+          accessPolicy: 1,
+        }
+      )
+        .sort({ isHot: -1, viewsCount: -1, order: 1 })
+        .limit(MAX_INTERVIEWS)
+        .lean<InterviewQuestionRaw[]>(),
+    ]);
 
     const publishedChapterMap = new Map<string, ChapterRaw>();
     const publishedChapterIds: Types.ObjectId[] = [];
@@ -349,6 +387,19 @@ export class QuickSearchService {
       };
     });
 
+    const interviews: QuickSearchInterviewItemDto[] = (matchedInterviewsRaw || []).map((q) => ({
+      id: q._id.toString(),
+      slug: q.slug,
+      title: q.title,
+      category: q.category,
+      phase: q.phase,
+      seniority: q.seniority,
+      questionType: q.questionType,
+      isHot: Boolean(q.isHot),
+      accessPolicy: q.accessPolicy,
+      url: `/interview-bank/${q.slug}`,
+    }));
+
     return {
       query: q,
       isSuggestions: false,
@@ -357,6 +408,7 @@ export class QuickSearchService {
       lessons,
       tags,
       qa,
+      interviews,
     };
   }
 }

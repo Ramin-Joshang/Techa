@@ -16,6 +16,7 @@ import { contentReportsController } from '../content-reports/content-reports.con
 import { adminSmsController } from './sms/admin-sms.controller';
 import { notificationsController } from '../notifications/notifications.controller';
 import { qaController } from '../qa/qa.controller';
+import { interviewController } from '../interviews/interview.controller';
 
 export const adminRoutes = Router();
 
@@ -819,4 +820,56 @@ adminRoutes.delete(
   adminWriteRateLimiter,
   requirePermission('qa:manage'),
   asyncHandler(qaController.deleteAdminAnswer)
+);
+
+// 19. 4-Phase Technical Interview Bank, Bulk Import, Analytics & Graduate Access
+adminRoutes.get(
+  '/interviews/analytics',
+  requirePermission('interviews:read'),
+  asyncHandler(interviewController.getAdminAnalytics)
+);
+adminRoutes.get(
+  '/interviews/graduates',
+  requirePermission('interviews:manage_access'),
+  asyncHandler(interviewController.listAdminGraduates)
+);
+adminRoutes.post(
+  '/interviews/bulk-import',
+  adminWriteRateLimiter,
+  requirePermission('interviews:manage'),
+  asyncHandler(interviewController.bulkImportAdminQuestions)
+);
+adminRoutes.get(
+  '/interviews',
+  requirePermission('interviews:read'),
+  asyncHandler(interviewController.listAdminQuestions)
+);
+adminRoutes.post(
+  '/interviews',
+  adminWriteRateLimiter,
+  requirePermission('interviews:manage'),
+  asyncHandler(interviewController.createAdminQuestion)
+);
+adminRoutes.get(
+  '/interviews/:id',
+  requirePermission('interviews:read'),
+  asyncHandler(interviewController.getAdminQuestion)
+);
+adminRoutes.patch(
+  '/interviews/:id',
+  adminWriteRateLimiter,
+  requirePermission('interviews:manage'),
+  asyncHandler(interviewController.updateAdminQuestion)
+);
+adminRoutes.delete(
+  '/interviews/:id',
+  adminWriteRateLimiter,
+  requirePermission('interviews:manage'),
+  asyncHandler(interviewController.deleteAdminQuestion)
+);
+adminRoutes.patch(
+  '/users/:userId/interview-access',
+  adminWriteRateLimiter,
+  requirePermission('interviews:manage_access'),
+  asyncHandler(interviewController.updateUserInterviewAccess)
 );

@@ -35,3 +35,6 @@ export * from './notification-broadcast.model';
 export * from './qa-question.model';
 export * from './qa-answer.model';
 export * from './qa-vote.model';
+export * from './interview-question.model';
+export * from './user-interview-progress.model';
+export * from './mock-interview-session.model';

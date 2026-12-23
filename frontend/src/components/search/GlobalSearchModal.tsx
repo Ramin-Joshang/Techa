@@ -5,10 +5,12 @@ import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
   BookOpen,
+  Briefcase,
   CheckCircle2,
   Clock,
   CornerDownLeft,
   FileText,
+  Flame,
   Hash,
   History,
   Layers,
@@ -76,6 +78,14 @@ type FlatNavItem =
       status: 'open' | 'solved' | 'closed';
       answersCount: number;
       courseTitle: string | null;
+    }
+  | {
+      kind: 'interview';
+      key: string;
+      url: string;
+      title: string;
+      seniority: 'junior' | 'mid' | 'senior';
+      isHot: boolean;
     };
 
 function HighlightedText({ text, query }: { text: string; query: string }) {
@@ -228,6 +238,16 @@ export default function GlobalSearchModal({ open, onOpen, onClose }: GlobalSearc
         status: qaItem.status,
         answersCount: qaItem.answersCount,
         courseTitle: qaItem.courseTitle,
+      });
+    }
+    for (const iv of results.interviews || []) {
+      list.push({
+        kind: 'interview',
+        key: `interview:${iv.id}`,
+        url: iv.url,
+        title: iv.title,
+        seniority: iv.seniority,
+        isHot: iv.isHot,
       });
     }
 
@@ -777,6 +797,85 @@ export default function GlobalSearchModal({ open, onOpen, onClose }: GlobalSearc
                                 <span className="truncate">{qaItem.courseTitle}</span>
                               </>
                             )}
+                          </div>
+                        </div>
+                      </div>
+                      <ArrowLeft
+                        className={`w-4 h-4 shrink-0 ${active ? 'text-[#7AE36A]' : 'text-slate-300'}`}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {/* Group 6: Technical Interview Questions */}
+          {results && results.interviews && results.interviews.length > 0 && (
+            <section className="space-y-1.5">
+              <div className="px-1.5 text-[11px] font-extrabold text-slate-500 flex items-center gap-1.5">
+                <Briefcase className="w-3.5 h-3.5 text-emerald-700" />
+                <span>سوالات مصاحبه</span>
+              </div>
+              <div className="space-y-1">
+                {results.interviews.map((iv) => {
+                  const key = `interview:${iv.id}`;
+                  const idx = itemIndexMap.get(key) ?? -1;
+                  const active = idx === activeIndex;
+                  const navItem = flatItems[idx];
+                  const seniorityLabel =
+                    iv.seniority === 'senior'
+                      ? 'سنیور'
+                      : iv.seniority === 'mid'
+                        ? 'میدلول'
+                        : 'جونیور';
+
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      data-search-idx={idx}
+                      onMouseEnter={() => idx >= 0 && setActiveIndex(idx)}
+                      onClick={() => navItem && navigateToItem(navItem)}
+                      className={`w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-right transition-colors ${
+                        active
+                          ? 'bg-[#042A1B] text-white'
+                          : 'bg-white hover:bg-slate-50 text-slate-900'
+                      }`}
+                    >
+                      <div className="flex items-start gap-2.5 min-w-0">
+                        <div
+                          className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${
+                            active
+                              ? 'bg-[#7AE36A]/20 text-[#7AE36A]'
+                              : 'bg-emerald-50 text-emerald-800'
+                          }`}
+                        >
+                          <Briefcase className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-sm font-bold truncate">
+                            <HighlightedText text={iv.title} query={trimmedQuery} />
+                          </div>
+                          <div
+                            className={`text-[11px] truncate mt-0.5 flex items-center gap-1.5 ${
+                              active ? 'text-white/75' : 'text-slate-500'
+                            }`}
+                          >
+                            <span>{seniorityLabel}</span>
+                            {iv.isHot && (
+                              <>
+                                <span className="opacity-50">·</span>
+                                <span className="inline-flex items-center gap-0.5 text-orange-500 font-bold">
+                                  <Flame className="w-3 h-3" />
+                                  <span>پرتکرار</span>
+                                </span>
+                              </>
+                            )}
+                            <span className="opacity-50">·</span>
+                            <span dir="ltr" className="font-mono">
+                              {iv.category}
+                            </span>
                           </div>
                         </div>
                       </div>

@@ -27,6 +27,7 @@ import {
   CopyLessonLinkButton,
 } from '../../../../components/docs/LessonReadingTools';
 import ContentReportButton from '../../../../components/docs/ContentReportButton';
+import LessonInterviewsStrip from '../../../../components/interviews/LessonInterviewsStrip';
 import QaSectionWidget from '../../../../components/qa/QaSectionWidget';
 import { formatPersianCount, formatReadingDuration } from '../../../../lib/format-duration';
 import { buildPageMetadata, getSiteUrl } from '../../../../lib/seo';
@@ -299,6 +300,9 @@ export default async function LessonPage({ params }: LessonPageProps) {
 
           {/* Bottom Lesson Completion & Engagement Strip */}
           <LessonLearningBar variant="footer" />
+
+          {/* Related Technical Interview Questions */}
+          <LessonInterviewsStrip lessonId={lesson.id} />
 
           {/* Quick 10-Second Content Feedback Card */}
           <ContentReportButton

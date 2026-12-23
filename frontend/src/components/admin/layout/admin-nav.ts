@@ -15,6 +15,7 @@ export interface AdminNavItem {
     | 'placement'
     | 'contentReports'
     | 'qa'
+    | 'interviews'
     | 'orders'
     | 'coupons'
     | 'media'
@@ -134,6 +135,14 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
         permission: 'qa:read',
         iconName: 'qa',
         matchPrefixes: ['/admin/qa'],
+      },
+      {
+        key: 'interviews',
+        label: 'بانک سوالات مصاحبه',
+        href: '/admin/interviews',
+        permission: 'interviews:read',
+        iconName: 'interviews',
+        matchPrefixes: ['/admin/interviews'],
       },
       {
         key: 'media',

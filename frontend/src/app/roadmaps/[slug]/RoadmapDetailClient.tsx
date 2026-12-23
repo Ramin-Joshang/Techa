@@ -10,6 +10,7 @@ import {
   roadmapsClient,
 } from '../../../lib/roadmaps-placement-client';
 import InteractiveRoadmapExplorer from '../../../components/roadmap/InteractiveRoadmapExplorer';
+import RoadmapInterviewCapstone from '../../../components/interviews/RoadmapInterviewCapstone';
 
 export default function RoadmapDetailClient({
   slug,
@@ -155,8 +156,9 @@ export default function RoadmapDetailClient({
       </section>
 
       {/* Interactive Roadmap Explorer */}
-      <main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+      <main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10 sm:py-12 space-y-12">
         <InteractiveRoadmapExplorer roadmap={roadmap} initialNodeId={initialNodeId} />
+        <RoadmapInterviewCapstone />
       </main>
     </div>
   );

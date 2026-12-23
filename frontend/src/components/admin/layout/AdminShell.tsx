@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   LayoutDashboard,
   BookOpen,
+  Briefcase,
   Image as ImageIcon,
   FileText,
   Settings,
@@ -59,6 +60,8 @@ function NavIcon({ name, className }: { name: AdminNavItem['iconName']; classNam
       return <Flag className={className} />;
     case 'qa':
       return <MessagesSquare className={className} />;
+    case 'interviews':
+      return <Briefcase className={className} />;
     case 'orders':
       return <ReceiptText className={className} />;
     case 'coupons':
