@@ -136,6 +136,7 @@ function isAllowedAdminRoute(pathname) {
     normalized === '/admin/placement-tests' ||
     normalized === '/admin/content-reports' ||
     normalized === '/admin/sms' ||
+    normalized === '/admin/notifications' ||
     normalized === '/admin/coupons' ||
     normalized === '/admin/orders' ||
     normalized === '/admin/media' ||
@@ -251,6 +252,7 @@ function isAllowedAccountRoute(pathname) {
     normalized === '/account/orders' ||
     normalized === '/account/bookmarks' ||
     normalized === '/account/notes' ||
+    normalized === '/account/notifications' ||
     normalized === '/account/profile' ||
     normalized === '/account/security'
   ) {
@@ -332,6 +334,7 @@ export function proxy(request) {
     pathname.startsWith('/api/v1/placement') ||
     pathname.startsWith('/api/v1/courses') ||
     pathname.startsWith('/api/v1/content-reports') ||
+    pathname.startsWith('/api/v1/notifications') ||
     pathname.startsWith('/api/v1/search') ||
     pathname.startsWith('/api/admin') ||
     pathname.startsWith('/api/account') ||
@@ -350,6 +353,7 @@ export function proxy(request) {
     pathname.startsWith('/api/placement') ||
     pathname.startsWith('/api/courses') ||
     pathname.startsWith('/api/content-reports') ||
+    pathname.startsWith('/api/notifications') ||
     pathname.startsWith('/api/search') ||
     pathname === '/api/internal/revalidate' ||
     pathname.startsWith('/api-docs') ||

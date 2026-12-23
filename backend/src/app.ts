@@ -40,6 +40,7 @@ import { optionalAuth } from './modules/auth/auth.middleware';
 import { asyncHandler } from './core/utils/async-handler';
 import { contentReportsRoutes } from './modules/content-reports/content-reports.routes';
 import { quickSearchRoutes } from './modules/search/quick-search.routes';
+import { notificationRoutes } from './modules/notifications/notifications.routes';
 import { openApiDocument } from './core/docs/openapi';
 import { getLandingPageHtml } from './core/docs/landing-page';
 
@@ -130,6 +131,7 @@ export function createApp(): Express {
   );
   app.use('/api/v1/content-reports', contentReportsRoutes);
   app.use('/api/v1/search', quickSearchRoutes);
+  app.use('/api/v1/notifications', notificationRoutes);
 
   // Compatibility aliases under /api/* for direct account/learning/commerce/exercise/admin calls
   app.use('/api/admin', adminRoutes);
@@ -159,6 +161,7 @@ export function createApp(): Express {
   );
   app.use('/api/content-reports', contentReportsRoutes);
   app.use('/api/search', quickSearchRoutes);
+  app.use('/api/notifications', notificationRoutes);
 
   // 4. 404 Fallback
   app.use(notFoundHandler);

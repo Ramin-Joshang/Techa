@@ -17,6 +17,7 @@ import { AuthenticatedAdminActor } from '../admin/authz/permissions.middleware';
 import { adminAuditService } from '../admin/audit/audit.service';
 import { RequestAuditContext } from '../admin/media/media.service';
 import { toOrderDto, toPaymentSummaryDto } from './checkout.service';
+import { notificationService } from '../notifications/notification.service';
 
 function toAdminPaymentDto(doc: PaymentRaw | any): PaymentAttemptAdminDto {
   return {
@@ -445,6 +446,32 @@ export class OrdersService {
           orderId: order._id.toString(),
           paidAmount: item.paidPrice,
           grantedBy: actor.objectId,
+        });
+      }
+
+      if (previousStatus !== 'paid') {
+        const courseTitles = (order.items || [])
+          .map((item) => item.courseTitle)
+          .filter(Boolean)
+          .slice(0, 3)
+          .join('، ');
+        const extraCount = Math.max(0, (order.items || []).length - 3);
+        const coursesLabel = courseTitles
+          ? extraCount > 0
+            ? `${courseTitles} و ${extraCount} دوره دیگر`
+            : courseTitles
+          : 'دوره‌های انتخاب‌شده';
+
+        await notificationService.createForUser({
+          userId: order.userId,
+          type: 'order',
+          title: `سفارش ${order.orderNumber} تایید و فعال شد`,
+          message: `دسترسی شما به ${coursesLabel} فعال شده است و می‌توانید یادگیری را آغاز کنید.`,
+          actionUrl: '/account/courses',
+          actionLabel: 'مشاهده دوره‌های من',
+          metadata: {
+            orderId: order._id,
+          },
         });
       }
     } else if (nextStatus === 'cancelled' || nextStatus === 'refunded') {

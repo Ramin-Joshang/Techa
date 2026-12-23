@@ -30,3 +30,5 @@ export * from './placement-test.model';
 export * from './placement-question.model';
 export * from './placement-attempt.model';
 export * from './content-report.model';
+export * from './notification.model';
+export * from './notification-broadcast.model';

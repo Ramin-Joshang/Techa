@@ -450,6 +450,32 @@ export interface RoadmapPhaseSyncedDto {
   nodes: RoadmapNodeSyncedDto[];
 }
 
+export interface RoadmapNodePreviewDto {
+  nodeId: string;
+  skillKey: string;
+  title: string;
+  statusType: RoadmapNodeStatusType;
+  courseId: string | null;
+  courseSlug: string | null;
+  courseTitle: string | null;
+  courseLevel: string | null;
+  isOptional: boolean;
+  estimatedHours: number;
+  order: number;
+  userStatus: RoadmapUserNodeStatus;
+  isEnrolled: boolean;
+  courseProgressPercent: number;
+  placementScorePercent: number | null;
+}
+
+export interface RoadmapPhasePreviewDto {
+  phaseId: string;
+  title: string;
+  description: string;
+  order: number;
+  nodes: RoadmapNodePreviewDto[];
+}
+
 export interface PublicRoadmapListItemDto {
   id: string;
   slug: string;
@@ -464,6 +490,7 @@ export interface PublicRoadmapListItemDto {
   phasesCount: number;
   nodesCount: number;
   coursesCount: number;
+  phasesPreview: RoadmapPhasePreviewDto[];
   placementTest: {
     id: string;
     slug: string;
@@ -602,9 +629,14 @@ export interface PlacementRewardCouponDto {
   discountPercent: number;
   maxDiscountAmount: number | null;
   expiresAt: string;
-  courseId: string;
-  courseSlug: string;
-  courseTitle: string;
+  courseId: string | null;
+  courseSlug: string | null;
+  courseTitle: string | null;
+  isRoadmapWide?: boolean;
+  isUsed?: boolean;
+  isExpired?: boolean;
+  applicableCourseIds?: string[];
+  placementTestTitle?: string | null;
 }
 
 export interface StartPlacementAttemptResponseDto {
@@ -676,6 +708,7 @@ export interface PlacementAttemptResultDto {
 export interface AccountRoadmapOverviewDto {
   activeRoadmaps: PublicRoadmapListItemDto[];
   primaryRoadmap: PublicRoadmapDetailDto | null;
+  activeRewardCoupons: PlacementRewardCouponDto[];
   placementHistory: Array<{
     attemptId: string;
     placementTestId: string;
@@ -689,6 +722,7 @@ export interface AccountRoadmapOverviewDto {
     isZeroExperienceFastTrack: boolean;
     rewardCouponCode: string | null;
     rewardCouponExpiresAt: string | null;
+    rewardCoupon: PlacementRewardCouponDto | null;
     completedAt: string;
   }>;
   skillMasterySummary: Array<{

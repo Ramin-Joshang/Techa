@@ -16,6 +16,7 @@ import {
   UserModel,
 } from '../../src/models';
 import { adminAuditService } from '../../src/modules/admin/audit/audit.service';
+import { notificationService } from '../../src/modules/notifications/notification.service';
 import { enrollmentService } from '../../src/modules/learning/enrollment.service';
 import {
   formatSepCellNumber,
@@ -116,6 +117,7 @@ describe('Phase 9 — E-Commerce, SEP Payment Gateway v3.6 & Security Safeguards
     process.env.SEP_SANDBOX_ENABLED = 'false';
     process.env.FRONTEND_ORIGIN = 'https://techa.ir';
     vi.spyOn(adminAuditService, 'record').mockResolvedValue(undefined as any);
+    vi.spyOn(notificationService, 'createForUser').mockResolvedValue(null);
   });
 
   afterEach(() => {

@@ -20,6 +20,7 @@ export interface AdminNavItem {
     | 'pages'
     | 'settings'
     | 'sms'
+    | 'notifications'
     | 'users'
     | 'revisions'
     | 'audit';
@@ -161,6 +162,14 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
         permission: 'sms:read',
         iconName: 'sms',
         matchPrefixes: ['/admin/sms'],
+      },
+      {
+        key: 'notifications',
+        label: 'اعلان‌ها و پیام‌رسان',
+        href: '/admin/notifications',
+        permission: 'notifications:read',
+        iconName: 'notifications',
+        matchPrefixes: ['/admin/notifications'],
       },
       {
         key: 'users',

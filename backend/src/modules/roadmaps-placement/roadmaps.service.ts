@@ -5,9 +5,11 @@ import {
   AdminRoadmapDto,
   AdminRoadmapListQuery,
   AdminUpdateRoadmapDto,
+  PlacementRewardCouponDto,
   PublicRoadmapDetailDto,
   PublicRoadmapListItemDto,
   RoadmapLinkedCourseSummaryDto,
+  RoadmapPhasePreviewDto,
   computeCoursePricing,
 } from '@techa/shared';
 import { RoadmapModel, RoadmapRaw } from '../../models/roadmap.model';
@@ -396,31 +398,55 @@ export class RoadmapsService {
         }
       }
 
-      let userSummary: PublicRoadmapListItemDto['userSummary'] = null;
-      if (userObjectId) {
-        const placementScoreBySkillKey = new Map<
-          string,
-          { scorePercent: number; isMastered: boolean }
-        >();
-        if (latestAtt && Array.isArray(latestAtt.skillBreakdown)) {
-          for (const item of latestAtt.skillBreakdown) {
-            if (item.totalCount > 0 || item.isMastered) {
-              placementScoreBySkillKey.set(item.skillKey.toLowerCase(), {
-                scorePercent: item.scorePercent,
-                isMastered: item.isMastered,
-              });
-            }
+      const placementScoreBySkillKey = new Map<
+        string,
+        { scorePercent: number; isMastered: boolean }
+      >();
+      if (userObjectId && latestAtt && Array.isArray(latestAtt.skillBreakdown)) {
+        for (const item of latestAtt.skillBreakdown) {
+          if (item.totalCount > 0 || item.isMastered) {
+            placementScoreBySkillKey.set(item.skillKey.toLowerCase(), {
+              scorePercent: item.scorePercent,
+              isMastered: item.isMastered,
+            });
           }
         }
+      }
 
-        const synced = computeSyncedRoadmap({
-          phases: toSyncPhases(roadmap),
-          coursesById,
-          activeEnrolledCourseIds,
-          progressByCourseId,
-          placementScoreBySkillKey,
-        });
+      const synced = computeSyncedRoadmap({
+        phases: toSyncPhases(roadmap),
+        coursesById,
+        activeEnrolledCourseIds: userObjectId ? activeEnrolledCourseIds : new Set<string>(),
+        progressByCourseId: userObjectId ? progressByCourseId : new Map<string, number>(),
+        placementScoreBySkillKey,
+      });
 
+      const phasesPreview: RoadmapPhasePreviewDto[] = synced.phases.map((phase) => ({
+        phaseId: phase.phaseId,
+        title: phase.title,
+        description: phase.description,
+        order: phase.order,
+        nodes: phase.nodes.map((node) => ({
+          nodeId: node.nodeId,
+          skillKey: node.skillKey,
+          title: node.title,
+          statusType: node.statusType,
+          courseId: node.courseId,
+          courseSlug: node.course?.slug ?? null,
+          courseTitle: node.course?.title ?? null,
+          courseLevel: node.course?.level ?? null,
+          isOptional: node.isOptional,
+          estimatedHours: node.estimatedHours,
+          order: node.order,
+          userStatus: node.userStatus,
+          isEnrolled: node.isEnrolled,
+          courseProgressPercent: node.courseProgressPercent,
+          placementScorePercent: node.placementScorePercent,
+        })),
+      }));
+
+      let userSummary: PublicRoadmapListItemDto['userSummary'] = null;
+      if (userObjectId) {
         userSummary = {
           masteredNodesCount: synced.stats.masteredNodesCount,
           inProgressNodesCount: synced.stats.inProgressNodesCount,
@@ -446,6 +472,7 @@ export class RoadmapsService {
         phasesCount: (roadmap.phases || []).length,
         nodesCount,
         coursesCount,
+        phasesPreview,
         placementTest: pt
           ? {
               id: pt._id.toString(),
@@ -495,7 +522,7 @@ export class RoadmapsService {
     const [tests, attemptRoadmaps] = await Promise.all([
       testIds.length > 0
         ? PlacementTestModel.find({ _id: { $in: testIds } })
-            .select({ _id: 1, slug: 1, title: 1 })
+            .select({ _id: 1, slug: 1, title: 1, rewardCouponConfig: 1 })
             .lean<PlacementTestRaw[]>()
         : Promise.resolve([]),
       roadmapIds.length > 0
@@ -508,10 +535,41 @@ export class RoadmapsService {
     const testMap = new Map((tests || []).map((t) => [t._id.toString(), t]));
     const roadmapMap = new Map((attemptRoadmaps || []).map((r) => [r._id.toString(), r]));
 
+    // Dynamic import avoids circular initialization between roadmapsService and placementService
+    const { hydratePlacementRewardCoupons } = await import('./placement.service');
+    const testMetaById = new Map(
+      (tests || []).map((t) => [
+        t._id.toString(),
+        {
+          title: t.title,
+          discountPercent: t.rewardCouponConfig?.discountPercent ?? 15,
+          maxDiscountAmount: t.rewardCouponConfig?.maxDiscountAmount ?? null,
+        },
+      ])
+    );
+    const hydratedCouponsByAttemptId = await hydratePlacementRewardCoupons(
+      attempts || [],
+      userId,
+      testMetaById
+    );
+
+    const activeRewardCoupons: PlacementRewardCouponDto[] = [];
+    const seenCouponCodes = new Set<string>();
+
     const placementHistory: AccountRoadmapOverviewDto['placementHistory'] = (attempts || []).map(
       (att) => {
         const pt = testMap.get(att.placementTestId.toString());
         const rm = roadmapMap.get(att.roadmapId.toString());
+        const rewardCoupon = hydratedCouponsByAttemptId.get(att._id.toString()) ?? null;
+
+        if (rewardCoupon && !rewardCoupon.isUsed && !rewardCoupon.isExpired) {
+          const upper = rewardCoupon.code.toUpperCase();
+          if (!seenCouponCodes.has(upper)) {
+            seenCouponCodes.add(upper);
+            activeRewardCoupons.push(rewardCoupon);
+          }
+        }
+
         return {
           attemptId: att._id.toString(),
           placementTestId: att.placementTestId.toString(),
@@ -523,10 +581,13 @@ export class RoadmapsService {
           overallScorePercent: att.overallScorePercent,
           determinedLevel: att.determinedLevel,
           isZeroExperienceFastTrack: Boolean(att.isZeroExperienceFastTrack),
-          rewardCouponCode: att.rewardCouponCode ?? null,
-          rewardCouponExpiresAt: att.rewardCouponExpiresAt
-            ? new Date(att.rewardCouponExpiresAt).toISOString()
-            : null,
+          rewardCouponCode: rewardCoupon?.code ?? att.rewardCouponCode ?? null,
+          rewardCouponExpiresAt:
+            rewardCoupon?.expiresAt ??
+            (att.rewardCouponExpiresAt
+              ? new Date(att.rewardCouponExpiresAt).toISOString()
+              : null),
+          rewardCoupon,
           completedAt: (att.completedAt ? new Date(att.completedAt) : new Date(att.createdAt)).toISOString(),
         };
       }
@@ -582,6 +643,7 @@ export class RoadmapsService {
     return {
       activeRoadmaps: allRoadmaps,
       primaryRoadmap,
+      activeRewardCoupons,
       placementHistory,
       skillMasterySummary: skillMasterySummary.slice(0, 24),
     };

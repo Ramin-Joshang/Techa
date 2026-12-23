@@ -45,6 +45,15 @@ export interface PlacementSkillBreakdownRaw {
   isMastered: boolean;
 }
 
+export interface PlacementRewardCouponSnapshotRaw {
+  discountPercent: number;
+  maxDiscountAmount?: number | null;
+  courseId?: Types.ObjectId | null;
+  courseSlug?: string | null;
+  courseTitle?: string | null;
+  isRoadmapWide?: boolean;
+}
+
 export interface PlacementAttemptRaw {
   _id: Types.ObjectId;
   placementTestId: Types.ObjectId;
@@ -65,6 +74,7 @@ export interface PlacementAttemptRaw {
   rewardCouponId?: Types.ObjectId | null;
   rewardCouponCode?: string | null;
   rewardCouponExpiresAt?: Date | null;
+  rewardCouponSnapshot?: PlacementRewardCouponSnapshotRaw | null;
   completedAt?: Date | null;
   createdAt: Date;
   updatedAt: Date;
@@ -219,6 +229,20 @@ export const PlacementAttemptSchema = new Schema<PlacementAttemptRaw>(
     },
     rewardCouponExpiresAt: {
       type: Date,
+      default: null,
+    },
+    rewardCouponSnapshot: {
+      type: new Schema<PlacementRewardCouponSnapshotRaw>(
+        {
+          discountPercent: { type: Number, required: true, min: 1, max: 100 },
+          maxDiscountAmount: { type: Number, default: null },
+          courseId: { type: Schema.Types.ObjectId, ref: 'Course', default: null },
+          courseSlug: { type: String, default: null, trim: true },
+          courseTitle: { type: String, default: null, trim: true },
+          isRoadmapWide: { type: Boolean, default: false },
+        },
+        { _id: false }
+      ),
       default: null,
     },
     completedAt: {

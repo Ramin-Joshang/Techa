@@ -11,6 +11,7 @@ import {
   LogIn,
   ShieldCheck,
   ShoppingCart,
+  Tag,
   Trash2,
   X,
 } from 'lucide-react';
@@ -36,6 +37,15 @@ export default function CartPage() {
 
   const [clearModalOpen, setClearModalOpen] = useState(false);
   const [clearing, setClearing] = useState(false);
+  const [pendingCoupon, setPendingCoupon] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const raw = new URLSearchParams(window.location.search).get('coupon');
+    if (raw && raw.trim()) {
+      setPendingCoupon(raw.trim().toUpperCase());
+    }
+  }, []);
 
   useEffect(() => {
     if (!authLoading && isAuthenticated) {
@@ -92,7 +102,11 @@ export default function CartPage() {
           </div>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
             <Link
-              href="/login?redirect=%2Fcart"
+              href={
+                pendingCoupon
+                  ? `/login?redirect=${encodeURIComponent(`/cart?coupon=${pendingCoupon}`)}`
+                  : '/login?redirect=%2Fcart'
+              }
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#042A1B] hover:bg-[#053723] text-white px-6 py-3 text-sm font-extrabold transition-colors"
             >
               <LogIn className="h-4 w-4 text-[#7AE36A]" />
@@ -164,8 +178,9 @@ export default function CartPage() {
             <div className="space-y-1.5 max-w-md mx-auto">
               <h2 className="text-lg font-extrabold text-slate-950">سبد خرید شما خالی است</h2>
               <p className="text-sm text-slate-600 leading-7">
-                هنوز دوره‌ای به سبد خرید اضافه نکرده‌اید. می‌توانید فهرست دوره‌های تخصصی تکا را بررسی
-                کرده و مسیر یادگیری خود را آغاز کنید.
+                {pendingCoupon
+                  ? `کد تخفیف ${pendingCoupon} آماده استفاده است. یک دوره به سبد خرید اضافه کنید تا در مرحله تسویه حساب به‌صورت خودکار اعمال شود.`
+                  : 'هنوز دوره‌ای به سبد خرید اضافه نکرده‌اید. می‌توانید فهرست دوره‌های تخصصی تکا را بررسی کرده و مسیر یادگیری خود را آغاز کنید.'}
               </p>
             </div>
             <div className="pt-2">
@@ -324,13 +339,30 @@ export default function CartPage() {
                 </div>
               </dl>
 
-              <p className="text-xs text-slate-500 leading-6">
-                کد تخفیف را می‌توانید در مرحله بعد (تسویه حساب) وارد و اعمال کنید.
-              </p>
+              {pendingCoupon ? (
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50/80 p-3 flex items-start gap-2 text-xs text-emerald-900">
+                  <Tag className="h-4 w-4 text-emerald-700 shrink-0 mt-0.5" />
+                  <p className="leading-5">
+                    کد تخفیف{' '}
+                    <code dir="ltr" className="font-mono font-black text-emerald-950">
+                      {pendingCoupon}
+                    </code>{' '}
+                    در مرحله تسویه حساب به‌صورت خودکار اعمال می‌شود.
+                  </p>
+                </div>
+              ) : (
+                <p className="text-xs text-slate-500 leading-6">
+                  کد تخفیف را می‌توانید در مرحله بعد (تسویه حساب) وارد و اعمال کنید.
+                </p>
+              )}
 
               {purchasableItems.length > 0 ? (
                 <Link
-                  href="/checkout"
+                  href={
+                    pendingCoupon
+                      ? `/checkout?coupon=${encodeURIComponent(pendingCoupon)}`
+                      : '/checkout'
+                  }
                   className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#042A1B] hover:bg-[#053723] text-white py-3.5 px-5 text-sm font-extrabold transition-colors"
                 >
                   <span>ادامه جهت تسویه حساب</span>

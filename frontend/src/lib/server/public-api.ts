@@ -15,7 +15,9 @@ import {
   CourseListQuerySchema,
   CourseSlugParamSchema,
   LessonSlugParamsSchema,
+  type PublicRoadmapListItemDto,
 } from '@techa/shared';
+import { getApiBaseUrl } from './api-config';
 import { fetchFromPublicApi } from './api-client';
 import { NotFoundError } from './api-errors';
 
@@ -270,3 +272,32 @@ export const getPublishedSitePage = reactCache(async (pageKey: string) => {
 
   return result.data;
 });
+
+/**
+ * 9. GET /api/v1/roadmaps
+ * Fetches published learning roadmaps with phasesPreview for SSR showcase.
+ * Gracefully returns [] on any error so the homepage never crashes.
+ */
+export async function getPublishedRoadmapsServer(): Promise<PublicRoadmapListItemDto[]> {
+  try {
+    const publicBase = getApiBaseUrl().replace(/\/+$/, '');
+    const v1Base = publicBase.endsWith('/public')
+      ? publicBase.slice(0, -'/public'.length)
+      : publicBase;
+
+    const res = await fetch(`${v1Base}/roadmaps`, {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+      cache: 'no-store',
+    });
+    if (!res.ok) return [];
+    const json = (await res.json().catch(() => null)) as {
+      success?: boolean;
+      data?: PublicRoadmapListItemDto[];
+    } | null;
+    if (!json?.success || !Array.isArray(json.data)) return [];
+    return json.data;
+  } catch {
+    return [];
+  }
+}

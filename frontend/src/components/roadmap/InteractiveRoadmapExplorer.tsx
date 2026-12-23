@@ -31,6 +31,7 @@ import { useToast } from '../ui/ToastProvider';
 interface InteractiveRoadmapExplorerProps {
   roadmap: PublicRoadmapDetailDto;
   compactHeader?: boolean;
+  initialNodeId?: string | null;
 }
 
 function renderStatusIcon(status: RoadmapNodeSyncedDto['userStatus'], className = 'h-4 w-4') {
@@ -51,6 +52,7 @@ function renderStatusIcon(status: RoadmapNodeSyncedDto['userStatus'], className 
 export default function InteractiveRoadmapExplorer({
   roadmap,
   compactHeader = false,
+  initialNodeId = null,
 }: InteractiveRoadmapExplorerProps) {
   const router = useRouter();
   const { isAuthenticated } = useAuth();
@@ -61,6 +63,17 @@ export default function InteractiveRoadmapExplorer({
   const [statusFilter, setStatusFilter] = useState<
     'all' | 'recommended_start' | 'in_progress' | 'mastered' | 'upcoming'
   >('all');
+
+  useEffect(() => {
+    if (!initialNodeId) return;
+    for (const phase of roadmap.phases || []) {
+      const matched = (phase.nodes || []).find((n) => n.nodeId === initialNodeId);
+      if (matched) {
+        setSelectedNode(matched);
+        break;
+      }
+    }
+  }, [initialNodeId, roadmap.phases]);
 
   useEffect(() => {
     if (!selectedNode) return;

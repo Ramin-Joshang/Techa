@@ -5,6 +5,7 @@ import RoadmapDetailClient from './RoadmapDetailClient';
 
 interface RoadmapSlugPageProps {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ node?: string | string[] }>;
 }
 
 export async function generateMetadata({ params }: RoadmapSlugPageProps): Promise<Metadata> {
@@ -17,7 +18,10 @@ export async function generateMetadata({ params }: RoadmapSlugPageProps): Promis
   });
 }
 
-export default async function RoadmapSlugPage({ params }: RoadmapSlugPageProps) {
+export default async function RoadmapSlugPage({ params, searchParams }: RoadmapSlugPageProps) {
   const { slug } = await params;
-  return <RoadmapDetailClient slug={slug} />;
+  const sp = await searchParams;
+  const rawNode = Array.isArray(sp?.node) ? sp.node[0] : sp?.node;
+  const initialNodeId = typeof rawNode === 'string' && rawNode.trim() ? rawNode.trim() : null;
+  return <RoadmapDetailClient slug={slug} initialNodeId={initialNodeId} />;
 }

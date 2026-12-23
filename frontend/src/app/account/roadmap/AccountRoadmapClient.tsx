@@ -14,12 +14,14 @@ import {
   History,
   Loader2,
   RotateCcw,
+  ShoppingCart,
   Target,
 } from 'lucide-react';
 import type { AccountRoadmapOverviewDto, PublicRoadmapDetailDto } from '@techa/shared';
 import {
   PLACEMENT_LEVEL_META,
   formatPersianInt,
+  formatToman,
   roadmapsClient,
 } from '../../../lib/roadmaps-placement-client';
 import { useToast } from '../../../components/ui/ToastProvider';
@@ -159,6 +161,76 @@ export default function AccountRoadmapClient() {
           </Link>
         </div>
       </header>
+
+      {/* Active Personal Welcome Coupons */}
+      {overview.activeRewardCoupons && overview.activeRewardCoupons.length > 0 && (
+        <section
+          aria-label="کدهای تخفیف فعال شما"
+          className="rounded-2xl border border-[#7AE36A]/40 bg-gradient-to-l from-[#042A1B] via-[#063824] to-[#042A1B] p-5 sm:p-6 text-white shadow-md space-y-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-sm font-black text-[#7AE36A]">
+              <Gift className="h-4 w-4" />
+              <span>کدهای تخفیف فعال شما</span>
+            </div>
+            <span className="text-xs text-white/70 tabular-nums">
+              {formatPersianInt(overview.activeRewardCoupons.length)} کد قابل استفاده
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            {overview.activeRewardCoupons.map((coupon) => (
+              <div
+                key={coupon.code}
+                className="rounded-xl border border-white/15 bg-slate-950/40 p-4 flex flex-col justify-between gap-3"
+              >
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-black text-white">
+                      {formatPersianInt(coupon.discountPercent)}٪ تخفیف اختصاصی
+                    </span>
+                    <span className="text-[11px] text-emerald-100/75 tabular-nums">
+                      اعتبار تا {formatPersianDate(coupon.expiresAt)}
+                    </span>
+                  </div>
+                  <p className="text-xs text-emerald-50/80">
+                    {coupon.isRoadmapWide || !coupon.courseTitle
+                      ? 'قابل استفاده برای دوره‌های تخصصی این نقشه راه'
+                      : `ویژه دوره «${coupon.courseTitle}»`}
+                    {coupon.maxDiscountAmount
+                      ? ` · سقف ${formatToman(coupon.maxDiscountAmount)}`
+                      : ''}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <div className="inline-flex items-center gap-2 rounded-lg border border-[#7AE36A]/35 bg-[#031F14] px-3 py-1.5">
+                    <code dir="ltr" className="font-mono text-xs font-black text-[#7AE36A]">
+                      {coupon.code}
+                    </code>
+                    <button
+                      type="button"
+                      onClick={() => void handleCopyCoupon(coupon.code)}
+                      className="text-white/80 hover:text-[#7AE36A] transition-colors"
+                      aria-label={`کپی کد ${coupon.code}`}
+                    >
+                      <Copy className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+
+                  <Link
+                    href={`/cart?coupon=${encodeURIComponent(coupon.code)}`}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#7AE36A] hover:bg-[#6ad45a] px-3 py-1.5 text-xs font-extrabold text-[#042A1B] transition-colors"
+                  >
+                    <ShoppingCart className="h-3.5 w-3.5" />
+                    <span>استفاده در سبد خرید</span>
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Empty State when no published roadmaps exist or user hasn't started */}
       {!hasAnyRoadmaps ? (
@@ -378,10 +450,15 @@ export default function AccountRoadmapClient() {
           <div className="divide-y divide-slate-100">
             {overview.placementHistory.map((item) => {
               const lvl = PLACEMENT_LEVEL_META[item.determinedLevel];
-              const couponActive =
-                Boolean(item.rewardCouponCode) &&
-                (!item.rewardCouponExpiresAt ||
-                  new Date(item.rewardCouponExpiresAt).getTime() > Date.now());
+              const hydratedCoupon = item.rewardCoupon;
+              const couponIsUsed = Boolean(hydratedCoupon?.isUsed);
+              const couponIsExpired = hydratedCoupon
+                ? Boolean(hydratedCoupon.isExpired)
+                : Boolean(
+                    item.rewardCouponExpiresAt &&
+                      new Date(item.rewardCouponExpiresAt).getTime() <= Date.now()
+                  );
+              const couponActive = Boolean(item.rewardCouponCode) && !couponIsUsed && !couponIsExpired;
 
               return (
                 <div
@@ -434,19 +511,33 @@ export default function AccountRoadmapClient() {
                         </span>
                         <code
                           dir="ltr"
-                          className="font-mono font-bold text-slate-900 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-md"
+                          className={`font-mono font-bold bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-md ${
+                            couponActive ? 'text-slate-900' : 'text-slate-400 line-through'
+                          }`}
                         >
                           {item.rewardCouponCode}
                         </code>
                         {couponActive ? (
-                          <button
-                            type="button"
-                            onClick={() => void handleCopyCoupon(item.rewardCouponCode!)}
-                            className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 hover:underline"
-                          >
-                            <Copy className="h-3 w-3" />
-                            <span>کپی</span>
-                          </button>
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => void handleCopyCoupon(item.rewardCouponCode!)}
+                              className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 hover:underline"
+                            >
+                              <Copy className="h-3 w-3" />
+                              <span>کپی</span>
+                            </button>
+                            <Link
+                              href={`/cart?coupon=${encodeURIComponent(item.rewardCouponCode)}`}
+                              className="inline-flex items-center gap-1 text-[11px] font-bold text-[#042A1B] hover:underline"
+                            >
+                              <span>استفاده</span>
+                            </Link>
+                          </>
+                        ) : couponIsUsed ? (
+                          <span className="text-[11px] font-semibold text-emerald-700">
+                            (استفاده شده)
+                          </span>
                         ) : (
                           <span className="text-[11px] text-slate-400">(منقضی شده)</span>
                         )}

@@ -19,10 +19,12 @@ import {
   getHomepage,
   getPublishedCourses,
   getCourseOutline,
+  getPublishedRoadmapsServer,
 } from '../lib/server';
 import CoursesProgressGrid from '../components/docs/CoursesProgressGrid';
 import DocsRetryButton from '../components/docs/DocsRetryButton';
 import LearningRoadmap from '../components/roadmap/LearningRoadmap';
+import FlagshipRoadmapShowcase from '../components/roadmap/FlagshipRoadmapShowcase';
 import { formatPersianCount, formatReadingDuration } from '../lib/format-duration';
 import { buildPageMetadata, getSiteUrl } from '../lib/seo';
 
@@ -82,10 +84,16 @@ export default async function HomePage() {
   let totalCourses = 0;
   let coursesUnavailable = false;
 
-  const [homeRes, coursesRes] = await Promise.allSettled([
+  const [homeRes, coursesRes, roadmapsRes] = await Promise.allSettled([
     getHomepage({ noStore: true }),
     getPublishedCourses({ limit: 24, noStore: true }),
+    getPublishedRoadmapsServer(),
   ]);
+
+  const primaryPublishedRoadmap =
+    roadmapsRes.status === 'fulfilled' && roadmapsRes.value.length > 0
+      ? roadmapsRes.value[0]
+      : null;
 
   if (homeRes.status === 'fulfilled') {
     homeConfig = homeRes.value;
@@ -541,65 +549,48 @@ export default function Counter() {
       </section>
 
       {/* =========================================================================
-          5. INTERACTIVE 7-STAGE LEARNING ROADMAP (Linked to Real Courses)
+          5. FLAGSHIP INTERACTIVE LEARNING ROADMAP & PLACEMENT (Synced with /roadmaps)
           ========================================================================= */}
-      <section className="py-16 lg:py-20 bg-[#042A1B] text-white border-t border-[#7AE36A]/20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div className="space-y-2 max-w-2xl">
-              <div className="inline-flex items-center gap-2 text-xs font-bold text-[#7AE36A]">
-                <Compass className="h-4 w-4" />
-                <span>مسیر ۷ مرحله‌ای یادگیری تا بازار کار</span>
+      {primaryPublishedRoadmap ? (
+        <FlagshipRoadmapShowcase roadmap={primaryPublishedRoadmap} variant="homepage" />
+      ) : (
+        <section className="py-16 lg:py-20 bg-[#042A1B] text-white border-t border-[#7AE36A]/20">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+              <div className="space-y-2 max-w-2xl">
+                <div className="inline-flex items-center gap-2 text-xs font-bold text-[#7AE36A]">
+                  <Compass className="h-4 w-4" />
+                  <span>مسیر ۷ مرحله‌ای یادگیری تا بازار کار</span>
+                </div>
+                <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+                  نقشه راه جامع مهندسی نرم‌افزار وب
+                </h2>
+                <p className="text-white/75 text-sm leading-relaxed">
+                  روی هر مرحله کلیک کنید تا مهارت‌های کلیدی و دوره‌های مرتبط تکا برای آن گام را مشاهده کنید.
+                </p>
               </div>
-              <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-                نقشه راه جامع مهندسی نرم‌افزار وب
-              </h2>
-              <p className="text-white/75 text-sm leading-relaxed">
-                روی هر مرحله کلیک کنید تا مهارت‌های کلیدی و دوره‌های مرتبط تکا برای آن گام را مشاهده کنید.
-              </p>
+              <div className="flex flex-wrap items-center gap-3 shrink-0 self-start md:self-auto">
+                <Link
+                  href="/placement"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#7AE36A] text-[#042A1B] rounded-xl font-extrabold text-xs sm:text-sm hover:bg-[#6acf5a] transition-colors"
+                >
+                  <Target className="h-4 w-4" />
+                  <span>تعیین سطح هوشمند</span>
+                </Link>
+                <Link
+                  href="/roadmaps"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-white/10 hover:bg-white/15 text-white border border-white/20 rounded-xl font-bold text-xs sm:text-sm transition-colors"
+                >
+                  <span>نقشه‌های راه تعاملی</span>
+                  <ArrowLeft className="h-4 w-4" />
+                </Link>
+              </div>
             </div>
-            <div className="flex flex-wrap items-center gap-3 shrink-0 self-start md:self-auto">
-              <Link
-                href="/placement"
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#7AE36A] text-[#042A1B] rounded-xl font-extrabold text-xs sm:text-sm hover:bg-[#6acf5a] transition-colors"
-              >
-                <Target className="h-4 w-4" />
-                <span>تعیین سطح هوشمند</span>
-              </Link>
-              <Link
-                href="/roadmaps"
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-white/10 hover:bg-white/15 text-white border border-white/20 rounded-xl font-bold text-xs sm:text-sm transition-colors"
-              >
-                <span>نقشه‌های راه تعاملی</span>
-                <ArrowLeft className="h-4 w-4" />
-              </Link>
-            </div>
-          </div>
 
-          {/* Smart Placement Test Discovery Strip */}
-          <div className="rounded-2xl bg-[#031F14]/90 border border-[#7AE36A]/25 p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-            <div className="space-y-1.5 max-w-2xl">
-              <p className="text-xs font-bold text-[#7AE36A]">نمی‌دانید دقیقاً از کدام دوره شروع کنید؟</p>
-              <h3 className="text-base sm:text-lg font-black text-white">
-                در کمتر از ۱۰ دقیقه سطح واقعی مهارت‌هایتان را بسنجید و نقشه راه اختصاصی بگیرید
-              </h3>
-              <p className="text-xs sm:text-sm text-white/75 leading-relaxed">
-                آزمون رایگان تعیین سطح تکا مهارت‌های فعلی شما را تحلیل می‌کند (یا اگر از صفر شروع
-                می‌کنید مسیر مقدماتی را فوری می‌چیند) و نقطه شروع دقیق روی نقشه راه را مشخص می‌کند.
-              </p>
-            </div>
-            <Link
-              href="/placement"
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white text-[#042A1B] hover:bg-[#7AE36A] px-5 py-3 text-xs sm:text-sm font-extrabold transition-colors shrink-0"
-            >
-              <span>شروع آزمون تعیین سطح رایگان</span>
-              <ArrowLeft className="h-4 w-4" />
-            </Link>
+            <LearningRoadmap courses={roadmapCourses} />
           </div>
-
-          <LearningRoadmap courses={roadmapCourses} />
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* =========================================================================
           6. BOTTOM CALL TO ACTION

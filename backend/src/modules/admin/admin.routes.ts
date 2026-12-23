@@ -14,6 +14,7 @@ import { examsController } from '../exams/exams.controller';
 import { roadmapsPlacementController } from '../roadmaps-placement/roadmaps-placement.controller';
 import { contentReportsController } from '../content-reports/content-reports.controller';
 import { adminSmsController } from './sms/admin-sms.controller';
+import { notificationsController } from '../notifications/notifications.controller';
 
 export const adminRoutes = Router();
 
@@ -758,4 +759,33 @@ adminRoutes.get(
   '/placement-tests/:testId/analytics',
   requirePermission('placement:read'),
   asyncHandler(roadmapsPlacementController.getAdminPlacementAnalytics)
+);
+
+// 17. Targeted Notification Broadcaster & Read-Rate Analytics
+adminRoutes.get(
+  '/notifications/users-search',
+  requirePermission('notifications:read'),
+  asyncHandler(notificationsController.searchAdminUsers)
+);
+adminRoutes.post(
+  '/notifications/preview-count',
+  requirePermission('notifications:send'),
+  asyncHandler(notificationsController.previewAdminCount)
+);
+adminRoutes.post(
+  '/notifications/send',
+  adminWriteRateLimiter,
+  requirePermission('notifications:send'),
+  asyncHandler(notificationsController.sendAdminBroadcast)
+);
+adminRoutes.get(
+  '/notifications/broadcasts',
+  requirePermission('notifications:read'),
+  asyncHandler(notificationsController.listAdminBroadcasts)
+);
+adminRoutes.delete(
+  '/notifications/broadcasts/:id',
+  adminWriteRateLimiter,
+  requirePermission('notifications:send'),
+  asyncHandler(notificationsController.deleteAdminBroadcast)
 );

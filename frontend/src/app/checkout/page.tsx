@@ -77,6 +77,10 @@ export default function CheckoutPage() {
         if (initialCoupon && data.appliedCoupon) {
           setAppliedCode(data.appliedCoupon.code);
           setCouponInput(data.appliedCoupon.code);
+          toast.success(`کد تخفیف ${data.appliedCoupon.code} به‌صورت خودکار اعمال شد.`);
+        } else if (initialCoupon && data.couponError) {
+          setAppliedCode(null);
+          toast.error(data.couponError);
         }
       })
       .catch((err: any) => {

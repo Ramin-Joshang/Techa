@@ -28,6 +28,38 @@ import {
   translateSepState,
 } from './payment-gateway.service';
 import { distributeCouponAcrossItems } from './pricing.helper';
+import { notificationService } from '../notifications/notification.service';
+
+async function notifyOrderPaid(order: {
+  _id: Types.ObjectId;
+  userId: Types.ObjectId;
+  orderNumber: string;
+  items: Array<{ courseTitle: string }>;
+}): Promise<void> {
+  const courseTitles = (order.items || [])
+    .map((item) => item.courseTitle)
+    .filter(Boolean)
+    .slice(0, 3)
+    .join('، ');
+  const extraCount = Math.max(0, (order.items || []).length - 3);
+  const coursesLabel = courseTitles
+    ? extraCount > 0
+      ? `${courseTitles} و ${extraCount} دوره دیگر`
+      : courseTitles
+    : 'دوره‌های انتخاب‌شده';
+
+  await notificationService.createForUser({
+    userId: order.userId,
+    type: 'order',
+    title: `سفارش ${order.orderNumber} با موفقیت فعال شد`,
+    message: `دسترسی شما به ${coursesLabel} هم‌اکنون فعال است و می‌توانید یادگیری را شروع کنید.`,
+    actionUrl: '/account/courses',
+    actionLabel: 'مشاهده دوره‌های من',
+    metadata: {
+      orderId: order._id,
+    },
+  });
+}
 
 function generateOrderNumber(): string {
   const now = new Date();
@@ -358,6 +390,7 @@ export class CheckoutService {
 
       await this.grantEnrollmentsForOrder(order.toObject());
       await cartService.clearCart(userId);
+      await notifyOrderPaid(order);
 
       return {
         mode: 'free',
@@ -573,6 +606,7 @@ export class CheckoutService {
       await order.save();
       await this.grantEnrollmentsForOrder(order.toObject());
       await cartService.clearCart(userId);
+      await notifyOrderPaid(order);
       return {
         mode: 'free',
         order: toOrderDto(order),
@@ -1026,6 +1060,8 @@ export class CheckoutService {
       await cartService.clearCart(order.userId.toString()).catch((cartErr) => {
         logger.warn({ cartErr, orderId: orderIdStr }, 'Non-fatal error clearing cart after paid order');
       });
+
+      await notifyOrderPaid(order);
 
       const message = 'پرداخت شما با موفقیت انجام و تایید شد. دسترسی شما به دوره‌ها فعال است.';
       return {

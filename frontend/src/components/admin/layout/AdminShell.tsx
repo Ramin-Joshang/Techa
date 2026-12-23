@@ -29,6 +29,7 @@ import {
   Award,
   Compass,
   Target,
+  Bell,
 } from 'lucide-react';
 import { useAdminAuth } from '../../../context/AdminAuthContext';
 import { adminClient } from '../../../lib/admin/admin-client';
@@ -66,6 +67,8 @@ function NavIcon({ name, className }: { name: AdminNavItem['iconName']; classNam
       return <Settings className={className} />;
     case 'sms':
       return <MessageSquareText className={className} />;
+    case 'notifications':
+      return <Bell className={className} />;
     case 'users':
       return <Users className={className} />;
     case 'revisions':

@@ -11,7 +11,13 @@ import {
 } from '../../../lib/roadmaps-placement-client';
 import InteractiveRoadmapExplorer from '../../../components/roadmap/InteractiveRoadmapExplorer';
 
-export default function RoadmapDetailClient({ slug }: { slug: string }) {
+export default function RoadmapDetailClient({
+  slug,
+  initialNodeId = null,
+}: {
+  slug: string;
+  initialNodeId?: string | null;
+}) {
   const [roadmap, setRoadmap] = useState<PublicRoadmapDetailDto | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -150,7 +156,7 @@ export default function RoadmapDetailClient({ slug }: { slug: string }) {
 
       {/* Interactive Roadmap Explorer */}
       <main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
-        <InteractiveRoadmapExplorer roadmap={roadmap} />
+        <InteractiveRoadmapExplorer roadmap={roadmap} initialNodeId={initialNodeId} />
       </main>
     </div>
   );

@@ -35,9 +35,10 @@ import {
 } from '../../models/placement-attempt.model';
 import { CourseModel, CourseRaw } from '../../models/course.model';
 import { CourseEnrollmentModel } from '../../models/course-enrollment.model';
-import { CouponModel } from '../../models/coupon.model';
+import { CouponModel, CouponRaw } from '../../models/coupon.model';
 import { OrderModel } from '../../models/order.model';
 import { UserModel } from '../../models/user.model';
+import { notificationService } from '../notifications/notification.service';
 import {
   BadRequestError,
   ConflictError,
@@ -136,9 +137,167 @@ function sanitizeSnapshotQuestion(
 }
 
 function generatePersonalCouponCode(prefix: string): string {
-  const cleanPrefix = (prefix || 'TECHA-PL').replace(/[^A-Z0-9_-]/gi, '').toUpperCase().slice(0, 12) || 'TECHA-PL';
+  const cleanPrefix =
+    (prefix || 'TECHA-PLC').replace(/[^A-Z0-9_-]/gi, '').toUpperCase().slice(0, 12) || 'TECHA-PLC';
   const rand = crypto.randomBytes(3).toString('hex').toUpperCase();
   return `${cleanPrefix}-${rand}`;
+}
+
+export async function hydratePlacementRewardCoupons(
+  attempts: PlacementAttemptRaw[],
+  userId?: string,
+  testConfigById?: Map<string, { title?: string; discountPercent?: number; maxDiscountAmount?: number | null }>
+): Promise<Map<string, PlacementRewardCouponDto>> {
+  const result = new Map<string, PlacementRewardCouponDto>();
+  const withCoupon = attempts.filter((a) => Boolean(a.rewardCouponCode || a.rewardCouponId));
+  if (withCoupon.length === 0) return result;
+
+  const couponIds = Array.from(
+    new Set(
+      withCoupon
+        .map((a) => a.rewardCouponId?.toString())
+        .filter((id): id is string => Boolean(id && Types.ObjectId.isValid(id)))
+    )
+  ).map((id) => new Types.ObjectId(id));
+
+  const couponCodes = Array.from(
+    new Set(
+      withCoupon
+        .map((a) => a.rewardCouponCode?.trim().toUpperCase())
+        .filter((c): c is string => Boolean(c))
+    )
+  );
+
+  const orQuery: Record<string, unknown>[] = [];
+  if (couponIds.length > 0) orQuery.push({ _id: { $in: couponIds } });
+  if (couponCodes.length > 0) orQuery.push({ code: { $in: couponCodes } });
+
+  const [coupons, paidOrders] = await Promise.all([
+    orQuery.length > 0 ? CouponModel.find({ $or: orQuery }).lean<CouponRaw[]>() : Promise.resolve([]),
+    userId && Types.ObjectId.isValid(userId) && couponCodes.length > 0
+      ? OrderModel.find({
+          userId: new Types.ObjectId(userId),
+          status: 'paid',
+          couponCode: { $in: couponCodes },
+        })
+          .select({ couponCode: 1, couponId: 1 })
+          .lean()
+      : Promise.resolve([]),
+  ]);
+
+  const couponById = new Map<string, CouponRaw>();
+  const couponByCode = new Map<string, CouponRaw>();
+  const referencedCourseIds = new Set<string>();
+
+  for (const c of coupons || []) {
+    couponById.set(c._id.toString(), c);
+    couponByCode.set(c.code.toUpperCase(), c);
+    if (Array.isArray(c.applicableCourseIds) && c.applicableCourseIds.length === 1) {
+      referencedCourseIds.add(c.applicableCourseIds[0].toString());
+    }
+  }
+
+  for (const att of withCoupon) {
+    const snapCourseId = att.rewardCouponSnapshot?.courseId?.toString();
+    const recCourseId = att.recommendedCourseId?.toString();
+    if (snapCourseId) referencedCourseIds.add(snapCourseId);
+    if (recCourseId) referencedCourseIds.add(recCourseId);
+  }
+
+  const courseObjIds = Array.from(referencedCourseIds)
+    .filter((id) => Types.ObjectId.isValid(id))
+    .map((id) => new Types.ObjectId(id));
+
+  const courses =
+    courseObjIds.length > 0
+      ? await CourseModel.find({ _id: { $in: courseObjIds } })
+          .select({ _id: 1, slug: 1, title: 1 })
+          .lean<Array<{ _id: Types.ObjectId; slug: string; title: string }>>()
+      : [];
+  const courseById = new Map(courses.map((c) => [c._id.toString(), c]));
+
+  const usedCodes = new Set<string>();
+  const usedIds = new Set<string>();
+  for (const o of paidOrders || []) {
+    if (o.couponCode) usedCodes.add(String(o.couponCode).toUpperCase());
+    if (o.couponId) usedIds.add(o.couponId.toString());
+  }
+
+  const now = Date.now();
+  for (const att of withCoupon) {
+    const attId = att._id.toString();
+    const coupon =
+      (att.rewardCouponId ? couponById.get(att.rewardCouponId.toString()) : undefined) ||
+      (att.rewardCouponCode ? couponByCode.get(att.rewardCouponCode.toUpperCase()) : undefined);
+
+    const code = coupon?.code || att.rewardCouponCode;
+    if (!code) continue;
+
+    const testMeta = testConfigById?.get(att.placementTestId.toString());
+    const snap = att.rewardCouponSnapshot;
+    const expiresAtDate = coupon?.expiresAt || att.rewardCouponExpiresAt || null;
+    const expiresAtIso = expiresAtDate
+      ? new Date(expiresAtDate).toISOString()
+      : new Date(now + 48 * 60 * 60 * 1000).toISOString();
+
+    const isExpired = expiresAtDate ? new Date(expiresAtDate).getTime() < now : false;
+    const isUsed = Boolean(
+      (coupon &&
+        coupon.usageLimit !== null &&
+        coupon.usageLimit !== undefined &&
+        coupon.usedCount >= coupon.usageLimit) ||
+        (coupon && usedIds.has(coupon._id.toString())) ||
+        usedCodes.has(code.toUpperCase())
+    );
+
+    const applicableCourseIds = coupon?.applicableCourseIds
+      ? coupon.applicableCourseIds.map((id) => id.toString())
+      : snap?.courseId
+        ? [snap.courseId.toString()]
+        : [];
+
+    const isRoadmapWide =
+      snap?.isRoadmapWide !== undefined
+        ? Boolean(snap.isRoadmapWide)
+        : applicableCourseIds.length !== 1;
+
+    const primaryCourseId =
+      applicableCourseIds.length === 1
+        ? applicableCourseIds[0]
+        : snap?.courseId?.toString() || att.recommendedCourseId?.toString() || null;
+
+    const primaryCourse = primaryCourseId ? courseById.get(primaryCourseId) : undefined;
+
+    result.set(attId, {
+      code,
+      discountPercent: coupon?.value ?? snap?.discountPercent ?? testMeta?.discountPercent ?? 15,
+      maxDiscountAmount:
+        coupon?.maxDiscountAmount ??
+        snap?.maxDiscountAmount ??
+        testMeta?.maxDiscountAmount ??
+        null,
+      expiresAt: expiresAtIso,
+      courseId: primaryCourse?._id?.toString() ?? primaryCourseId ?? null,
+      courseSlug: primaryCourse?.slug ?? snap?.courseSlug ?? null,
+      courseTitle:
+        primaryCourse?.title ??
+        snap?.courseTitle ??
+        (isRoadmapWide ? 'تمام دوره‌های پولی نقشه راه' : null),
+      isRoadmapWide,
+      isUsed,
+      isExpired,
+      applicableCourseIds,
+      placementTestTitle: testMeta?.title ?? null,
+    });
+  }
+
+  return result;
+}
+
+interface IssuedCouponResult {
+  couponId: Types.ObjectId | null;
+  dto: PlacementRewardCouponDto;
+  isNew: boolean;
 }
 
 export class PlacementService {
@@ -146,89 +305,226 @@ export class PlacementService {
   // Helper: One-Time Anti-Abuse Personal Welcome Coupon Generator
   // ===========================================================================
 
+  private async resolveCouponTargetCourses(params: {
+    userObjectId: Types.ObjectId;
+    roadmap: RoadmapRaw;
+    recommendedCourseId: string | null;
+  }): Promise<{
+    applicableCourseIds: Types.ObjectId[];
+    primaryCourse: CourseRaw | null;
+    isRoadmapWide: boolean;
+  }> {
+    // Collect ordered course IDs from roadmap
+    const roadmapCourseIds: Types.ObjectId[] = [];
+    const seen = new Set<string>();
+    const sortedPhases = [...(params.roadmap.phases || [])].sort(
+      (a, b) => (a.order ?? 0) - (b.order ?? 0)
+    );
+    for (const p of sortedPhases) {
+      const sortedNodes = [...(p.nodes || [])].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+      for (const n of sortedNodes) {
+        if (n.statusType === 'course' && n.courseId) {
+          const idStr = n.courseId.toString();
+          if (Types.ObjectId.isValid(idStr) && !seen.has(idStr)) {
+            seen.add(idStr);
+            roadmapCourseIds.push(new Types.ObjectId(idStr));
+          }
+        }
+      }
+    }
+
+    if (
+      params.recommendedCourseId &&
+      Types.ObjectId.isValid(params.recommendedCourseId) &&
+      !seen.has(params.recommendedCourseId)
+    ) {
+      seen.add(params.recommendedCourseId);
+      roadmapCourseIds.unshift(new Types.ObjectId(params.recommendedCourseId));
+    }
+
+    const [courses, activeEnrollments] = await Promise.all([
+      roadmapCourseIds.length > 0
+        ? CourseModel.find({ _id: { $in: roadmapCourseIds }, status: 'published' })
+            .select({ _id: 1, slug: 1, title: 1, price: 1, discountPrice: 1, isFree: 1 })
+            .lean<CourseRaw[]>()
+        : Promise.resolve([]),
+      roadmapCourseIds.length > 0
+        ? CourseEnrollmentModel.find({
+            userId: params.userObjectId,
+            courseId: { $in: roadmapCourseIds },
+            status: 'active',
+          })
+            .select({ courseId: 1 })
+            .lean()
+        : Promise.resolve([]),
+    ]);
+
+    const courseById = new Map((courses || []).map((c) => [c._id.toString(), c]));
+    const ownedSet = new Set((activeEnrollments || []).map((e) => e.courseId.toString()));
+
+    const isPaidCourse = (c: CourseRaw): boolean => {
+      const pricing = computeCoursePricing({
+        price: c.price,
+        discountPrice: c.discountPrice,
+        isFree: c.isFree,
+      });
+      return !pricing.isFree && pricing.effectivePrice > 0;
+    };
+
+    // 1. Prefer recommendedCourseId if published, paid, and not already owned
+    if (params.recommendedCourseId) {
+      const recCourse = courseById.get(params.recommendedCourseId);
+      if (recCourse && isPaidCourse(recCourse) && !ownedSet.has(recCourse._id.toString())) {
+        return {
+          applicableCourseIds: [recCourse._id],
+          primaryCourse: recCourse,
+          isRoadmapWide: false,
+        };
+      }
+    }
+
+    // 2. Fallback: next unowned paid course in roadmap phase/node order
+    for (const cId of roadmapCourseIds) {
+      const idStr = cId.toString();
+      const course = courseById.get(idStr);
+      if (course && isPaidCourse(course) && !ownedSet.has(idStr)) {
+        return {
+          applicableCourseIds: [course._id],
+          primaryCourse: course,
+          isRoadmapWide: false,
+        };
+      }
+    }
+
+    // 3. Fallback: valid for all paid courses in the roadmap (if any)
+    const allRoadmapPaidCourses = roadmapCourseIds
+      .map((id) => courseById.get(id.toString()))
+      .filter((c): c is CourseRaw => Boolean(c && isPaidCourse(c)));
+
+    if (allRoadmapPaidCourses.length > 0) {
+      return {
+        applicableCourseIds: allRoadmapPaidCourses.map((c) => c._id),
+        primaryCourse: allRoadmapPaidCourses[0],
+        isRoadmapWide: allRoadmapPaidCourses.length > 1,
+      };
+    }
+
+    // 4. Final fallback: empty applicableCourseIds (valid across platform paid courses) so enabled coupon is never silently skipped
+    return {
+      applicableCourseIds: [],
+      primaryCourse: null,
+      isRoadmapWide: true,
+    };
+  }
+
   private async issueWelcomeCouponIfEligible(params: {
     userId: string;
     test: PlacementTestRaw;
+    roadmap: RoadmapRaw;
     recommendedCourseId: string | null;
-  }): Promise<PlacementRewardCouponDto | null> {
+  }): Promise<IssuedCouponResult | null> {
     const cfg = params.test.rewardCouponConfig;
-    if (!cfg || !cfg.enabled || !params.recommendedCourseId) {
+    if (!cfg || !cfg.enabled) {
       return null;
     }
 
-    if (!Types.ObjectId.isValid(params.recommendedCourseId) || !Types.ObjectId.isValid(params.userId)) {
+    if (!Types.ObjectId.isValid(params.userId)) {
       return null;
     }
 
     const userObjectId = new Types.ObjectId(params.userId);
-    const courseObjectId = new Types.ObjectId(params.recommendedCourseId);
 
-    // Anti-abuse rule 1: Max 1 personal reward coupon per (userId, placementTestId) lifetime
-    const alreadyRewarded = await PlacementAttemptModel.exists({
+    // Check previous reward coupon issued to this user for this placement test
+    const previousRewardAttempt = await PlacementAttemptModel.findOne({
       userId: userObjectId,
       placementTestId: params.test._id,
-      rewardCouponCode: { $ne: null },
+      $or: [{ rewardCouponCode: { $ne: null } }, { rewardCouponId: { $ne: null } }],
+    })
+      .sort({ completedAt: -1, createdAt: -1 })
+      .lean<PlacementAttemptRaw>();
+
+    if (previousRewardAttempt) {
+      const hydrated = await hydratePlacementRewardCoupons(
+        [previousRewardAttempt],
+        params.userId,
+        new Map([
+          [
+            params.test._id.toString(),
+            {
+              title: params.test.title,
+              discountPercent: cfg.discountPercent,
+              maxDiscountAmount: cfg.maxDiscountAmount ?? null,
+            },
+          ],
+        ])
+      );
+      const existingDto = hydrated.get(previousRewardAttempt._id.toString());
+      // If user has an active, unused, unexpired coupon from an earlier attempt, return it!
+      if (existingDto && !existingDto.isUsed && !existingDto.isExpired) {
+        return {
+          couponId: previousRewardAttempt.rewardCouponId ?? null,
+          dto: existingDto,
+          isNew: false,
+        };
+      }
+      // Anti-abuse: if they already consumed or expired a reward coupon for this test, do not mint another
+      if (existingDto && (existingDto.isUsed || existingDto.isExpired)) {
+        return null;
+      }
+    }
+
+    const target = await this.resolveCouponTargetCourses({
+      userObjectId,
+      roadmap: params.roadmap,
+      recommendedCourseId: params.recommendedCourseId,
     });
-    if (alreadyRewarded) {
-      return null;
-    }
 
-    // Anti-abuse rule 2: Course must be published, paid (effectivePrice > 0), and NOT already owned by user
-    const [course, activeEnrollment] = await Promise.all([
-      CourseModel.findOne({ _id: courseObjectId, status: 'published' })
-        .select({ _id: 1, slug: 1, title: 1, price: 1, discountPrice: 1, isFree: 1 })
-        .lean<CourseRaw>(),
-      CourseEnrollmentModel.exists({
-        userId: userObjectId,
-        courseId: courseObjectId,
-        status: 'active',
-      }),
-    ]);
+    const validHours = Math.min(720, Math.max(1, Number(cfg.validHours) || 48));
+    const expiresAt = new Date(Date.now() + validHours * 60 * 60 * 1000);
+    const discountPercent = Math.min(100, Math.max(1, Math.round(cfg.discountPercent || 15)));
 
-    if (!course || activeEnrollment) {
-      return null;
-    }
-
-    const pricing = computeCoursePricing({
-      price: course.price,
-      discountPrice: course.discountPrice,
-      isFree: course.isFree,
-    });
-    if (pricing.isFree || pricing.effectivePrice <= 0) {
-      return null;
-    }
-
-    const expiresAt = new Date(Date.now() + (cfg.validHours || 48) * 60 * 60 * 1000);
-
-    // Generate unique personal coupon bound strictly to this user and this course
+    // Generate unique personal coupon bound strictly to this user
     for (let attempt = 0; attempt < 5; attempt++) {
-      const code = generatePersonalCouponCode(cfg.codePrefix || 'TECHA-PL');
+      const code = generatePersonalCouponCode(cfg.codePrefix || 'TECHA-PLC');
       try {
         const coupon = await CouponModel.create({
           code,
           description: `کد تخفیف خوش‌آمدگویی تعیین سطح «${params.test.title}»`,
           type: 'percent',
-          value: Math.min(100, Math.max(1, Math.round(cfg.discountPercent || 15))),
+          value: discountPercent,
           maxDiscountAmount: cfg.maxDiscountAmount ?? null,
           minOrderAmount: 0,
           usageLimit: 1,
           usedCount: 0,
           perUserLimit: 1,
-          applicableCourseIds: [course._id],
+          applicableCourseIds: target.applicableCourseIds,
           restrictedUserId: userObjectId,
           startsAt: new Date(),
           expiresAt,
           isActive: true,
         });
 
-        return {
+        const dto: PlacementRewardCouponDto = {
           code: coupon.code,
           discountPercent: coupon.value,
           maxDiscountAmount: coupon.maxDiscountAmount ?? null,
           expiresAt: expiresAt.toISOString(),
-          courseId: course._id.toString(),
-          courseSlug: course.slug,
-          courseTitle: course.title,
+          courseId: target.primaryCourse ? target.primaryCourse._id.toString() : null,
+          courseSlug: target.primaryCourse ? target.primaryCourse.slug : null,
+          courseTitle: target.isRoadmapWide
+            ? `تمام دوره‌های نقشه راه «${params.roadmap.title}»`
+            : target.primaryCourse?.title ?? null,
+          isRoadmapWide: target.isRoadmapWide,
+          isUsed: false,
+          isExpired: false,
+          applicableCourseIds: target.applicableCourseIds.map((id) => id.toString()),
+          placementTestTitle: params.test.title,
+        };
+
+        return {
+          couponId: coupon._id,
+          dto,
+          isNew: true,
         };
       } catch (err: any) {
         if (err?.code === 11000) continue; // Retry on rare code collision
@@ -237,6 +533,52 @@ export class PlacementService {
     }
 
     return null;
+  }
+
+  private async notifyWelcomeCouponIssued(params: {
+    userId: string;
+    attemptId: string;
+    testTitle: string;
+    coupon: PlacementRewardCouponDto;
+  }): Promise<void> {
+    const expiryHours = Math.max(
+      1,
+      Math.round((new Date(params.coupon.expiresAt).getTime() - Date.now()) / (60 * 60 * 1000))
+    );
+    const scopeText = params.coupon.courseTitle
+      ? `برای «${params.coupon.courseTitle}»`
+      : 'برای شروع مسیر یادگیری شما';
+
+    await notificationService.createForUser({
+      userId: params.userId,
+      type: 'coupon',
+      title: `کد تخفیف ${params.coupon.discountPercent}٪ خوش‌آمدگویی شما آماده است!`,
+      message: `بابت تکمیل آزمون تعیین سطح «${params.testTitle}»، کد تخفیف اختصاصی ${params.coupon.code} ${scopeText} صادر شد. مهلت استفاده: حدود ${expiryHours} ساعت.`,
+      actionUrl: `/placement/result/${params.attemptId}`,
+      actionLabel: 'ثبت‌نام با تخفیف',
+      metadata: {
+        couponCode: params.coupon.code,
+        discountPercent: params.coupon.discountPercent,
+        expiresAt: params.coupon.expiresAt,
+        courseId: params.coupon.courseId,
+        courseSlug: params.coupon.courseSlug,
+        attemptId: params.attemptId,
+      },
+    });
+  }
+
+  private buildCouponSnapshotField(issued: IssuedCouponResult) {
+    return {
+      discountPercent: issued.dto.discountPercent,
+      maxDiscountAmount: issued.dto.maxDiscountAmount ?? null,
+      courseId:
+        issued.dto.courseId && Types.ObjectId.isValid(issued.dto.courseId)
+          ? new Types.ObjectId(issued.dto.courseId)
+          : null,
+      courseSlug: issued.dto.courseSlug ?? null,
+      courseTitle: issued.dto.courseTitle ?? null,
+      isRoadmapWide: Boolean(issued.dto.isRoadmapWide),
+    };
   }
 
   private async buildGuestLockedResult(
@@ -284,7 +626,7 @@ export class PlacementService {
       ? attempt.recommendedCourseId.toString()
       : null;
 
-    const [coursesMap, enrolledRecommended, syncedRoadmap] = await Promise.all([
+    const [coursesMap, enrolledRecommended, syncedRoadmap, hydratedCoupons] = await Promise.all([
       recommendedCourseId ? buildLinkedCoursesSummaryMap([recommendedCourseId], false) : Promise.resolve(new Map()),
       recommendedCourseId && Types.ObjectId.isValid(userId)
         ? CourseEnrollmentModel.exists({
@@ -294,22 +636,24 @@ export class PlacementService {
           })
         : Promise.resolve(null),
       roadmapsService.buildSyncedRoadmapDetail(roadmap, userId, attempt),
+      hydratePlacementRewardCoupons(
+        [attempt],
+        userId,
+        new Map([
+          [
+            test._id.toString(),
+            {
+              title: test.title,
+              discountPercent: test.rewardCouponConfig?.discountPercent ?? 15,
+              maxDiscountAmount: test.rewardCouponConfig?.maxDiscountAmount ?? null,
+            },
+          ],
+        ])
+      ),
     ]);
 
     const recommendedCourse = recommendedCourseId ? coursesMap.get(recommendedCourseId) ?? null : null;
-
-    let rewardCoupon: PlacementRewardCouponDto | null = null;
-    if (attempt.rewardCouponCode && attempt.rewardCouponExpiresAt && recommendedCourse) {
-      rewardCoupon = {
-        code: attempt.rewardCouponCode,
-        discountPercent: test.rewardCouponConfig?.discountPercent || 15,
-        maxDiscountAmount: test.rewardCouponConfig?.maxDiscountAmount ?? null,
-        expiresAt: new Date(attempt.rewardCouponExpiresAt).toISOString(),
-        courseId: recommendedCourse.id,
-        courseSlug: recommendedCourse.slug,
-        courseTitle: recommendedCourse.title,
-      };
-    }
+    const rewardCoupon = hydratedCoupons.get(attempt._id.toString()) ?? null;
 
     const correctAnswersCount = (attempt.answers || []).filter((a) => a.isCorrect).length;
     const dontKnowCount = (attempt.answers || []).filter((a) => a.isDontKnow).length;
@@ -620,11 +964,12 @@ export class PlacementService {
       const fastTrackGrading = buildZeroExperienceFastTrackResult(roadmapNodes);
       const now = new Date();
 
-      let rewardCoupon: PlacementRewardCouponDto | null = null;
+      let issuedCoupon: IssuedCouponResult | null = null;
       if (userObjectId) {
-        rewardCoupon = await this.issueWelcomeCouponIfEligible({
+        issuedCoupon = await this.issueWelcomeCouponIfEligible({
           userId: userObjectId.toString(),
           test,
+          roadmap,
           recommendedCourseId: fastTrackGrading.recommendedCourseId,
         });
       }
@@ -647,10 +992,21 @@ export class PlacementService {
         recommendedCourseId: fastTrackGrading.recommendedCourseId
           ? new Types.ObjectId(fastTrackGrading.recommendedCourseId)
           : null,
-        rewardCouponCode: rewardCoupon?.code ?? null,
-        rewardCouponExpiresAt: rewardCoupon ? new Date(rewardCoupon.expiresAt) : null,
+        rewardCouponId: issuedCoupon?.couponId ?? null,
+        rewardCouponCode: issuedCoupon?.dto.code ?? null,
+        rewardCouponExpiresAt: issuedCoupon ? new Date(issuedCoupon.dto.expiresAt) : null,
+        rewardCouponSnapshot: issuedCoupon ? this.buildCouponSnapshotField(issuedCoupon) : null,
         completedAt: now,
       });
+
+      if (userObjectId && issuedCoupon?.isNew) {
+        await this.notifyWelcomeCouponIssued({
+          userId: userObjectId.toString(),
+          attemptId: attempt._id.toString(),
+          testTitle: test.title,
+          coupon: issuedCoupon.dto,
+        });
+      }
 
       const attemptObj = attempt.toObject();
       if (userObjectId) {
@@ -824,11 +1180,12 @@ export class PlacementService {
         ? userId
         : null;
 
-    let rewardCoupon: PlacementRewardCouponDto | null = null;
+    let issuedCoupon: IssuedCouponResult | null = null;
     if (finalUserId) {
-      rewardCoupon = await this.issueWelcomeCouponIfEligible({
+      issuedCoupon = await this.issueWelcomeCouponIfEligible({
         userId: finalUserId,
         test,
+        roadmap,
         recommendedCourseId: grading.recommendedCourseId,
       });
     }
@@ -860,9 +1217,11 @@ export class PlacementService {
       if (isAuthenticatedClaimingGuest) {
         updateSet.claimedFromGuest = true;
       }
-      if (rewardCoupon) {
-        updateSet.rewardCouponCode = rewardCoupon.code;
-        updateSet.rewardCouponExpiresAt = new Date(rewardCoupon.expiresAt);
+      if (issuedCoupon) {
+        updateSet.rewardCouponId = issuedCoupon.couponId ?? null;
+        updateSet.rewardCouponCode = issuedCoupon.dto.code;
+        updateSet.rewardCouponExpiresAt = new Date(issuedCoupon.dto.expiresAt);
+        updateSet.rewardCouponSnapshot = this.buildCouponSnapshotField(issuedCoupon);
       }
       updateUnset.guestTokenHash = 1;
       updateUnset.guestExpiresAt = 1;
@@ -877,6 +1236,15 @@ export class PlacementService {
     ).lean<PlacementAttemptRaw>();
 
     const finalDoc = updated || (await PlacementAttemptModel.findById(attempt._id).lean<PlacementAttemptRaw>())!;
+
+    if (updated && finalUserId && issuedCoupon?.isNew) {
+      await this.notifyWelcomeCouponIssued({
+        userId: finalUserId,
+        attemptId: finalDoc._id.toString(),
+        testTitle: test.title,
+        coupon: issuedCoupon.dto,
+      });
+    }
 
     if (finalDoc.status === 'completed' && finalDoc.userId) {
       return this.buildFullAttemptResult(finalDoc, test, roadmap, finalDoc.userId.toString());
@@ -962,27 +1330,39 @@ export class PlacementService {
     }
 
     // Issue welcome coupon if eligible now that user identity is verified
-    const rewardCoupon = await this.issueWelcomeCouponIfEligible({
+    const issuedCoupon = await this.issueWelcomeCouponIfEligible({
       userId,
       test,
+      roadmap,
       recommendedCourseId: claimed.recommendedCourseId
         ? claimed.recommendedCourseId.toString()
         : null,
     });
 
     let finalDoc = claimed;
-    if (rewardCoupon) {
+    if (issuedCoupon) {
       const withCoupon = await PlacementAttemptModel.findByIdAndUpdate(
         claimed._id,
         {
           $set: {
-            rewardCouponCode: rewardCoupon.code,
-            rewardCouponExpiresAt: new Date(rewardCoupon.expiresAt),
+            rewardCouponId: issuedCoupon.couponId ?? null,
+            rewardCouponCode: issuedCoupon.dto.code,
+            rewardCouponExpiresAt: new Date(issuedCoupon.dto.expiresAt),
+            rewardCouponSnapshot: this.buildCouponSnapshotField(issuedCoupon),
           },
         },
         { returnDocument: 'after' }
       ).lean<PlacementAttemptRaw>();
       if (withCoupon) finalDoc = withCoupon;
+
+      if (issuedCoupon.isNew) {
+        await this.notifyWelcomeCouponIssued({
+          userId,
+          attemptId: finalDoc._id.toString(),
+          testTitle: test.title,
+          coupon: issuedCoupon.dto,
+        });
+      }
     }
 
     return this.buildFullAttemptResult(finalDoc, test, roadmap, userId);

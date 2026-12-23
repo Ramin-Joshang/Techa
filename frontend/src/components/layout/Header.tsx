@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import {
+  Bell,
   BookOpen,
   ChevronDown,
   ChevronLeft,
@@ -27,6 +28,7 @@ import { hasAnyAdminAccess } from '@techa/shared';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import GlobalSearchModal from '../search/GlobalSearchModal';
+import NotificationBell from '../notifications/NotificationBell';
 
 const ROLE_LABELS: Record<string, string> = {
   super_admin: 'مدیر ارشد',
@@ -280,6 +282,9 @@ export default function Header() {
               )}
             </Link>
 
+            {/* Notifications Bell (Authenticated Users Only) */}
+            {isAuthenticated && user && <NotificationBell variant="dark" />}
+
             {/* Auth / Minimal Profile Dropdown */}
             {isAuthenticated && user ? (
               <div ref={profileRef} className="relative">
@@ -343,6 +348,16 @@ export default function Header() {
                       >
                         <LayoutDashboard className="h-4 w-4 text-emerald-700 shrink-0" />
                         <span>پنل کاربری</span>
+                      </Link>
+
+                      <Link
+                        href="/account/notifications"
+                        role="menuitem"
+                        onClick={() => setProfileOpen(false)}
+                        className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-gray-800 hover:bg-gray-50 hover:text-emerald-800 transition-colors"
+                      >
+                        <Bell className="h-4 w-4 text-emerald-700 shrink-0" />
+                        <span>اعلان‌های من</span>
                       </Link>
 
                       {hasAdmin && (
@@ -500,6 +515,14 @@ export default function Header() {
                     >
                       <LayoutDashboard className="h-4 w-4 text-[#7AE36A] shrink-0" />
                       <span>پنل کاربری</span>
+                    </Link>
+                    <Link
+                      href="/account/notifications"
+                      onClick={() => setDrawerOpen(false)}
+                      className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-white/90 hover:bg-white/10 transition-colors"
+                    >
+                      <Bell className="h-4 w-4 text-[#7AE36A] shrink-0" />
+                      <span>اعلان‌ها</span>
                     </Link>
                     {hasAdmin && (
                       <Link

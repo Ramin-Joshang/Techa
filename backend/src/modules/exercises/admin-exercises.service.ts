@@ -27,6 +27,7 @@ import { maskPhoneNumber } from '../auth/auth.security';
 import { AuthenticatedAdminActor } from '../admin/authz/permissions.middleware';
 import { adminAuditService } from '../admin/audit/audit.service';
 import { RequestAuditContext } from '../admin/media/media.service';
+import { notificationService } from '../notifications/notification.service';
 
 function escapeRegex(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -930,6 +931,33 @@ export class AdminExercisesService {
     sub.markModified('revisions');
 
     await sub.save();
+
+    const exerciseMeta = await ExerciseModel.findById(sub.exerciseId)
+      .select({ title: 1 })
+      .lean<{ title?: string } | null>();
+    const exerciseTitle = exerciseMeta?.title || 'تمرین';
+    const feedbackPreview = dto.feedback.trim().slice(0, 120);
+    const isApproved = dto.verdict === 'approved';
+    await notificationService.createForUser({
+      userId: sub.userId,
+      type: 'exercise_review',
+      title: isApproved
+        ? `تمرین «${exerciseTitle}» تایید شد`
+        : `بازخورد جدید برای تمرین «${exerciseTitle}»`,
+      message: isApproved
+        ? feedbackPreview
+          ? `منتور تکا پاسخ شما را تایید کرد. نظر منتور: ${feedbackPreview}${dto.feedback.trim().length > 120 ? '…' : ''}`
+          : 'منتور تکا پاسخ تمرین شما را بررسی و تایید نهایی کرد.'
+        : feedbackPreview
+          ? `تمرین شما نیاز به اصلاح دارد. بازخورد منتور: ${feedbackPreview}${dto.feedback.trim().length > 120 ? '…' : ''}`
+          : 'تمرین شما توسط منتور بررسی شد و نیاز به اصلاح دارد.',
+      actionUrl: `/exercises/${sub.exerciseId.toString()}`,
+      actionLabel: 'مشاهده بازخورد',
+      metadata: {
+        exerciseId: sub.exerciseId,
+        courseId: sub.courseId,
+      },
+    });
 
     await adminAuditService.record({
       actorUserId: actor.objectId,

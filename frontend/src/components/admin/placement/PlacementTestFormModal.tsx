@@ -376,6 +376,13 @@ export default function PlacementTestFormModal({
             </label>
           </div>
 
+          <p className="text-[11px] leading-5 text-emerald-900/80">
+            با فعال‌بودن این گزینه، هم در آزمون عادی و هم در حالت «شروع از صفر» یک کد تخفیف شخصی
+            صادر و به‌صورت اعلان درون‌برنامه‌ای به کاربر ارسال می‌شود. اگر دوره پیشنهادی رایگان یا
+            قبلاً خریداری شده باشد، کد به‌صورت خودکار روی دوره‌های پولی بعدی یا کل دوره‌های این نقشه
+            راه معتبر خواهد بود.
+          </p>
+
           {couponEnabled && (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 pt-1">
               <AdminField label="درصد تخفیف (٪)" htmlFor="pt-cp-pct">

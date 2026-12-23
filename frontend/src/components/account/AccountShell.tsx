@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import {
+  Bell,
   Bookmark,
   BookOpen,
   ChevronDown,
@@ -28,6 +29,11 @@ import { hasAnyAdminAccess } from '@techa/shared';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { exercisesClient } from '../../lib/exercises-client';
+import {
+  NOTIFICATIONS_UPDATED_EVENT,
+  notificationsClient,
+} from '../../lib/notifications-client';
+import NotificationBell from '../notifications/NotificationBell';
 import { useToast } from '../ui/ToastProvider';
 
 const ACCOUNT_NAV = [
@@ -36,6 +42,7 @@ const ACCOUNT_NAV = [
   { href: '/account/roadmap', label: 'نقشه راه من', icon: Compass, exact: false },
   { href: '/account/exercises', label: 'تمرین‌ها و بازخوردها', icon: Code2, exact: false },
   { href: '/account/exams', label: 'آزمون‌ها و کارنامه‌ها', icon: ClipboardCheck, exact: false },
+  { href: '/account/notifications', label: 'اعلان‌ها', icon: Bell, exact: false },
   { href: '/account/orders', label: 'سفارش‌ها و فاکتورها', icon: ReceiptText, exact: false },
   { href: '/account/bookmarks', label: 'نشان‌شده‌ها', icon: Bookmark, exact: false },
   { href: '/account/notes', label: 'یادداشت‌های من', icon: StickyNote, exact: false },
@@ -100,6 +107,7 @@ export default function AccountShell({ children }: { children: React.ReactNode }
 
   const [loggingOut, setLoggingOut] = useState(false);
   const [unreadExerciseFeedback, setUnreadExerciseFeedback] = useState(0);
+  const [unreadNotifications, setUnreadNotifications] = useState(0);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
 
@@ -164,6 +172,29 @@ export default function AccountShell({ children }: { children: React.ReactNode }
       });
     return () => {
       cancelled = true;
+    };
+  }, [isLoading, isAuthenticated, pathname]);
+
+  useEffect(() => {
+    if (isLoading || !isAuthenticated) return;
+    let cancelled = false;
+    const fetchUnread = () => {
+      notificationsClient
+        .getUnreadCount()
+        .then((res) => {
+          if (!cancelled) {
+            setUnreadNotifications(res.unreadCount || 0);
+          }
+        })
+        .catch(() => {
+          // Non-critical badge fetch; ignore quietly
+        });
+    };
+    fetchUnread();
+    window.addEventListener(NOTIFICATIONS_UPDATED_EVENT, fetchUnread);
+    return () => {
+      cancelled = true;
+      window.removeEventListener(NOTIFICATIONS_UPDATED_EVENT, fetchUnread);
     };
   }, [isLoading, isAuthenticated, pathname]);
 
@@ -258,6 +289,17 @@ export default function AccountShell({ children }: { children: React.ReactNode }
                   {unreadExerciseFeedback.toLocaleString('fa-IR')}
                 </span>
               )}
+              {item.href === '/account/notifications' && unreadNotifications > 0 && (
+                <span
+                  className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums ${
+                    active ? 'bg-[#7AE36A] text-[#042A1B]' : 'bg-emerald-700 text-white'
+                  }`}
+                >
+                  {unreadNotifications > 99
+                    ? '۹۹+'
+                    : unreadNotifications.toLocaleString('fa-IR')}
+                </span>
+              )}
             </Link>
           );
         })}
@@ -349,6 +391,8 @@ export default function AccountShell({ children }: { children: React.ReactNode }
               <ExternalLink className="h-3.5 w-3.5 text-emerald-700" />
               <span>مشاهده دوره‌ها</span>
             </Link>
+
+            <NotificationBell variant="light" />
 
             <Link
               href="/cart"

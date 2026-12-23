@@ -274,13 +274,21 @@ export default function PlacementResultClient({ attemptId }: PlacementResultClie
     }
   };
 
-  const handleApplyCouponAndCheckout = async (courseId: string, couponCode: string) => {
+  const handleApplyCouponAndCheckout = async (
+    targetCourseId: string | null,
+    couponCode: string
+  ) => {
     setApplyingCouponCta(true);
     try {
-      if (!isInCart(courseId)) {
-        await addCourse(courseId);
+      if (targetCourseId) {
+        if (!isInCart(targetCourseId)) {
+          await addCourse(targetCourseId);
+        }
+        router.push(`/checkout?coupon=${encodeURIComponent(couponCode)}`);
+        return;
       }
-      router.push(`/checkout?coupon=${encodeURIComponent(couponCode)}`);
+
+      router.push(`/cart?coupon=${encodeURIComponent(couponCode)}`);
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : 'خطا در افزودن دوره به سبد خرید.');
       setApplyingCouponCta(false);
@@ -898,103 +906,126 @@ export default function PlacementResultClient({ attemptId }: PlacementResultClie
 
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 mt-8 space-y-8">
         {/* Personal Welcome Discount Coupon Card (when issued) */}
-        {result.rewardCoupon && countdown && (
-          <section
-            aria-label="کد تخفیف اختصاصی خوش‌آمدگویی"
-            className="rounded-2xl bg-gradient-to-l from-[#042A1B] via-[#063824] to-[#042A1B] text-white border border-[#7AE36A]/40 p-6 shadow-lg"
-          >
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-              <div className="space-y-2.5 max-w-2xl">
-                <div className="inline-flex items-center gap-2 text-xs font-bold text-[#7AE36A]">
-                  <Gift className="h-4 w-4" />
-                  <span>هدیه اختصاصی شروع مسیر شما</span>
-                </div>
-                <h2 className="text-xl sm:text-2xl font-black tracking-tight">
-                  {formatPersianInt(result.rewardCoupon.discountPercent)}٪ تخفیف شخصی برای دوره «
-                  {result.rewardCoupon.courseTitle}»
-                </h2>
-                <p className="text-xs sm:text-sm text-white/80 leading-relaxed">
-                  این کد تخفیف منحصراً برای حساب کاربری شما ساخته شده و فقط یک‌بار قابل استفاده است.
-                  {result.rewardCoupon.maxDiscountAmount
-                    ? ` سقف تخفیف: ${formatToman(result.rewardCoupon.maxDiscountAmount)}.`
-                    : ''}
-                </p>
+        {result.rewardCoupon && countdown && (() => {
+          const coupon = result.rewardCoupon;
+          const isUsed = Boolean(coupon.isUsed);
+          const isExpired = Boolean(coupon.isExpired) || countdown.expired;
+          const isRoadmapWide = Boolean(coupon.isRoadmapWide) || !coupon.courseId;
+          const isUsable = !isUsed && !isExpired;
+          const targetCourseId =
+            coupon.courseId ||
+            (recommendedCourse && !recommendedCourse.isFree && !result.recommendedCourseAlreadyEnrolled
+              ? recommendedCourse.id
+              : null);
 
-                {/* Live Expiration Countdown */}
-                <div className="flex flex-wrap items-center gap-4 pt-1 text-xs tabular-nums">
-                  <span className="inline-flex items-center gap-1.5 text-white/85">
-                    <Clock className="h-4 w-4 text-[#7AE36A]" />
-                    {countdown.expired ? (
-                      <span className="text-rose-300 font-bold">مهلت استفاده به پایان رسید</span>
-                    ) : (
-                      <span>
-                        زمان باقی‌مانده:{' '}
-                        <strong className="font-mono text-[#7AE36A] text-sm font-black" dir="ltr">
-                          {countdown.formatted}
-                        </strong>
-                      </span>
-                    )}
-                  </span>
+          return (
+            <section
+              aria-label="کد تخفیف اختصاصی خوش‌آمدگویی"
+              className="rounded-2xl bg-gradient-to-l from-[#042A1B] via-[#063824] to-[#042A1B] text-white border border-[#7AE36A]/40 p-6 shadow-lg"
+            >
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div className="space-y-2.5 max-w-2xl">
+                  <div className="inline-flex items-center gap-2 text-xs font-bold text-[#7AE36A]">
+                    <Gift className="h-4 w-4" />
+                    <span>هدیه اختصاصی شروع مسیر شما</span>
+                  </div>
+                  <h2 className="text-xl sm:text-2xl font-black tracking-tight">
+                    {isRoadmapWide
+                      ? `${formatPersianInt(coupon.discountPercent)}٪ تخفیف شخصی روی دوره‌های تخصصی این مسیر`
+                      : `${formatPersianInt(coupon.discountPercent)}٪ تخفیف شخصی برای دوره «${coupon.courseTitle}»`}
+                  </h2>
+                  <p className="text-xs sm:text-sm text-white/80 leading-relaxed">
+                    این کد تخفیف منحصراً برای حساب کاربری شما ساخته شده، در بخش «نقشه راه من» و
+                    «اعلان‌ها» نیز ذخیره می‌شود و فقط یک‌بار قابل استفاده است.
+                    {coupon.maxDiscountAmount
+                      ? ` سقف تخفیف: ${formatToman(coupon.maxDiscountAmount)}.`
+                      : ''}
+                  </p>
+
+                  {/* Live Status / Expiration Countdown */}
+                  <div className="flex flex-wrap items-center gap-4 pt-1 text-xs tabular-nums">
+                    <span className="inline-flex items-center gap-1.5 text-white/85">
+                      <Clock className="h-4 w-4 text-[#7AE36A]" />
+                      {isUsed ? (
+                        <span className="text-[#7AE36A] font-bold">
+                          این کد تخفیف قبلاً استفاده شده است
+                        </span>
+                      ) : isExpired ? (
+                        <span className="text-rose-300 font-bold">مهلت استفاده به پایان رسید</span>
+                      ) : (
+                        <span>
+                          زمان باقی‌مانده:{' '}
+                          <strong className="font-mono text-[#7AE36A] text-sm font-black" dir="ltr">
+                            {countdown.formatted}
+                          </strong>
+                        </span>
+                      )}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex flex-col sm:flex-row lg:flex-col items-stretch gap-3 shrink-0 lg:min-w-[270px]">
+                  {/* Code Box + 1-Click Copy */}
+                  <div className="flex items-center justify-between gap-2 rounded-xl bg-[#031F14] border border-[#7AE36A]/40 px-3.5 py-2.5">
+                    <code
+                      dir="ltr"
+                      className={`font-mono text-sm sm:text-base font-black tracking-wider ${
+                        isUsable ? 'text-[#7AE36A]' : 'text-white/50 line-through'
+                      }`}
+                    >
+                      {coupon.code}
+                    </code>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyCoupon(coupon.code)}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 hover:bg-white/20 px-2.5 py-1.5 text-xs font-bold text-white transition-colors shrink-0"
+                    >
+                      {copiedCode ? (
+                        <>
+                          <Check className="h-3.5 w-3.5 text-[#7AE36A]" />
+                          <span>کپی شد</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3.5 w-3.5" />
+                          <span>کپی کد</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+
+                  {isUsable && (
+                    <button
+                      type="button"
+                      disabled={
+                        applyingCouponCta ||
+                        Boolean(targetCourseId && pendingCourseId === targetCourseId)
+                      }
+                      onClick={() => handleApplyCouponAndCheckout(targetCourseId, coupon.code)}
+                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#7AE36A] hover:bg-[#6acf5a] text-[#042A1B] px-4 py-3 text-xs sm:text-sm font-extrabold transition-colors disabled:opacity-60"
+                    >
+                      {applyingCouponCta ? (
+                        <>
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                          <span>در حال انتقال...</span>
+                        </>
+                      ) : (
+                        <>
+                          <ShoppingCart className="h-4 w-4" />
+                          <span>
+                            {targetCourseId
+                              ? 'ثبت‌نام در دوره با اعمال تخفیف'
+                              : 'استفاده از کد تخفیف در سبد خرید'}
+                          </span>
+                        </>
+                      )}
+                    </button>
+                  )}
                 </div>
               </div>
-
-              <div className="flex flex-col sm:flex-row lg:flex-col items-stretch gap-3 shrink-0 lg:min-w-[270px]">
-                {/* Code Box + 1-Click Copy */}
-                <div className="flex items-center justify-between gap-2 rounded-xl bg-[#031F14] border border-[#7AE36A]/40 px-3.5 py-2.5">
-                  <code
-                    dir="ltr"
-                    className="font-mono text-sm sm:text-base font-black tracking-wider text-[#7AE36A]"
-                  >
-                    {result.rewardCoupon.code}
-                  </code>
-                  <button
-                    type="button"
-                    onClick={() => handleCopyCoupon(result.rewardCoupon!.code)}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 hover:bg-white/20 px-2.5 py-1.5 text-xs font-bold text-white transition-colors shrink-0"
-                  >
-                    {copiedCode ? (
-                      <>
-                        <Check className="h-3.5 w-3.5 text-[#7AE36A]" />
-                        <span>کپی شد</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-3.5 w-3.5" />
-                        <span>کپی کد</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-
-                {!countdown.expired && (
-                  <button
-                    type="button"
-                    disabled={applyingCouponCta || pendingCourseId === result.rewardCoupon.courseId}
-                    onClick={() =>
-                      handleApplyCouponAndCheckout(
-                        result.rewardCoupon!.courseId,
-                        result.rewardCoupon!.code
-                      )
-                    }
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#7AE36A] hover:bg-[#6acf5a] text-[#042A1B] px-4 py-3 text-xs sm:text-sm font-extrabold transition-colors disabled:opacity-60"
-                  >
-                    {applyingCouponCta ? (
-                      <>
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                        <span>در حال انتقال به تسویه حساب...</span>
-                      </>
-                    ) : (
-                      <>
-                        <ShoppingCart className="h-4 w-4" />
-                        <span>ثبت‌نام در دوره با اعمال تخفیف</span>
-                      </>
-                    )}
-                  </button>
-                )}
-              </div>
-            </div>
-          </section>
-        )}
+            </section>
+          );
+        })()}
 
         {/* Recommended Starting Course + Skill Mastery Breakdown Grid */}
         <div className="grid lg:grid-cols-12 gap-8 items-start">
