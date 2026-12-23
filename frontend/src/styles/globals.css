@@ -483,13 +483,45 @@ body .cm-editor .cm-selectionMatch {
   }
 }
 
+@keyframes hudFloatSlow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+@keyframes hudFloatReverse {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, 7px, 0);
+  }
+}
+
 .animate-float-astronaut {
   animation: floatAstronaut 6s ease-in-out infinite;
   will-change: transform;
 }
 
+.animate-hud-float-slow {
+  animation: hudFloatSlow 7s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-hud-float-reverse {
+  animation: hudFloatReverse 8.5s ease-in-out infinite;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-float-astronaut {
+  .animate-float-astronaut,
+  .animate-hud-float-slow,
+  .animate-hud-float-reverse {
     animation: none;
   }
 }

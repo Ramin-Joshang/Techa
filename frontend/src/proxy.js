@@ -374,6 +374,7 @@ export function proxy(request) {
     pathname.startsWith('/api/v1/search') ||
     pathname.startsWith('/api/v1/qa') ||
     pathname.startsWith('/api/v1/interviews') ||
+    pathname.startsWith('/api/v1/landing') ||
     pathname.startsWith('/api/admin') ||
     pathname.startsWith('/api/account') ||
     pathname.startsWith('/api/progress') ||
@@ -395,6 +396,7 @@ export function proxy(request) {
     pathname.startsWith('/api/search') ||
     pathname.startsWith('/api/qa') ||
     pathname.startsWith('/api/interviews') ||
+    pathname.startsWith('/api/landing') ||
     pathname === '/api/internal/revalidate' ||
     pathname.startsWith('/api-docs') ||
     pathname === '/backend' ||

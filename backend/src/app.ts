@@ -44,6 +44,7 @@ import { notificationRoutes } from './modules/notifications/notifications.routes
 import { qaRoutes } from './modules/qa/qa.routes';
 import { interviewRoutes } from './modules/interviews/interview.routes';
 import { interviewController } from './modules/interviews/interview.controller';
+import { landingRoutes } from './modules/landing/landing.routes';
 import { openApiDocument } from './core/docs/openapi';
 import { getLandingPageHtml } from './core/docs/landing-page';
 
@@ -147,6 +148,7 @@ export function createApp(): Express {
   app.use('/api/v1/notifications', notificationRoutes);
   app.use('/api/v1/qa', qaRoutes);
   app.use('/api/v1/interviews', interviewRoutes);
+  app.use('/api/v1/landing', landingRoutes);
 
   // Compatibility aliases under /api/* for direct account/learning/commerce/exercise/admin calls
   app.use('/api/admin', adminRoutes);
@@ -189,6 +191,7 @@ export function createApp(): Express {
   app.use('/api/notifications', notificationRoutes);
   app.use('/api/qa', qaRoutes);
   app.use('/api/interviews', interviewRoutes);
+  app.use('/api/landing', landingRoutes);
 
   // 4. 404 Fallback
   app.use(notFoundHandler);

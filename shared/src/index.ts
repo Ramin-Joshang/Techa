@@ -28,6 +28,7 @@ export * from './schemas/roadmap-placement.schema';
 export * from './schemas/notification.schema';
 export * from './schemas/qa.schema';
 export * from './schemas/interview.schema';
+export * from './schemas/landing.schema';
 export * from './schemas/platform-features.schema';
 export * from './schemas/admin.schema';
 export * from './types/api.types';
