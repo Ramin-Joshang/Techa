@@ -9,6 +9,7 @@ import {
   Layers,
 } from 'lucide-react';
 import {
+  getPublishedCourseDetail,
   getPublishedLessonDetail,
   getCourseOutline,
   getServerLessonUserState,
@@ -26,6 +27,7 @@ import {
   CopyLessonLinkButton,
 } from '../../../../components/docs/LessonReadingTools';
 import ContentReportButton from '../../../../components/docs/ContentReportButton';
+import QaSectionWidget from '../../../../components/qa/QaSectionWidget';
 import { formatPersianCount, formatReadingDuration } from '../../../../lib/format-duration';
 import { buildPageMetadata, getSiteUrl } from '../../../../lib/seo';
 
@@ -72,12 +74,17 @@ export default async function LessonPage({ params }: LessonPageProps) {
 
   let lesson;
   let outline;
+  let courseIsFree = true;
 
   try {
-    [lesson, outline] = await Promise.all([
+    const [lessonRes, outlineRes, courseRes] = await Promise.all([
       getPublishedLessonDetail(courseSlug, lessonSlug),
       getCourseOutline(courseSlug),
+      getPublishedCourseDetail(courseSlug).catch(() => null),
     ]);
+    lesson = lessonRes;
+    outline = outlineRes;
+    courseIsFree = courseRes ? Boolean(courseRes.isFree) : true;
   } catch (err: unknown) {
     if (isNotFoundError(err)) {
       notFound();
@@ -299,6 +306,18 @@ export default async function LessonPage({ params }: LessonPageProps) {
             lessonId={lesson.id}
             lessonTitle={lesson.title}
             variant="card"
+          />
+
+          {/* Contextual Lesson Q&A */}
+          <QaSectionWidget
+            mode="lesson"
+            courseId={lesson.courseId}
+            courseSlug={courseSlug}
+            courseTitle={outline?.course?.title || courseSlug}
+            courseIsFree={courseIsFree}
+            lessonId={lesson.id}
+            lessonSlug={lessonSlug}
+            lessonTitle={lesson.title}
           />
 
           {/* Sequential Prev / Next Lesson Navigation */}

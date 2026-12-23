@@ -7,6 +7,7 @@ import { commerceController } from '../commerce/commerce.controller';
 import { exercisesController } from '../exercises/exercises.controller';
 import { examsController } from '../exams/exams.controller';
 import { roadmapsPlacementController } from '../roadmaps-placement/roadmaps-placement.controller';
+import { qaController } from '../qa/qa.controller';
 
 const avatarUploadRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -54,3 +55,6 @@ accountRoutes.get('/exams', asyncHandler(examsController.getAccountExams));
 
 // Student Personalized Roadmaps & Placement History
 accountRoutes.get('/roadmap', asyncHandler(roadmapsPlacementController.getAccountRoadmap));
+
+// Student Q&A Questions, Answers & Upvote Stats
+accountRoutes.get('/qa', asyncHandler(qaController.getAccountQa));

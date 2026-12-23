@@ -32,3 +32,6 @@ export * from './placement-attempt.model';
 export * from './content-report.model';
 export * from './notification.model';
 export * from './notification-broadcast.model';
+export * from './qa-question.model';
+export * from './qa-answer.model';
+export * from './qa-vote.model';

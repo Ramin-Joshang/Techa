@@ -29,6 +29,7 @@ import CourseCoverMedia from '../../../components/docs/CourseCoverMedia';
 import CoursePurchaseCard from '../../../components/docs/CoursePurchaseCard';
 import CourseExercisesSummarySection from '../../../components/docs/exercises/CourseExercisesSummarySection';
 import CourseExamsSummarySection from '../../../components/docs/exams/CourseExamsSummarySection';
+import QaSectionWidget from '../../../components/qa/QaSectionWidget';
 
 export const dynamic = 'force-dynamic';
 
@@ -382,6 +383,15 @@ export default async function CourseOverviewPage({ params }: CourseOverviewPageP
             chapters={safeChapters}
           />
         </section>
+
+        {/* Unified Course Q&A (Pre-purchase & Accessible Lesson Questions) */}
+        <QaSectionWidget
+          mode="course"
+          courseId={course.id}
+          courseSlug={course.slug}
+          courseTitle={course.title}
+          courseIsFree={course.isFree}
+        />
 
         {/* Topic Tags */}
         {course.tags && course.tags.length > 0 && (

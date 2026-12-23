@@ -14,6 +14,7 @@ export interface AdminNavItem {
     | 'roadmaps'
     | 'placement'
     | 'contentReports'
+    | 'qa'
     | 'orders'
     | 'coupons'
     | 'media'
@@ -125,6 +126,14 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
         permission: 'content_reports:read',
         iconName: 'contentReports',
         matchPrefixes: ['/admin/content-reports'],
+      },
+      {
+        key: 'qa',
+        label: 'پرسش و پاسخ و پشتیبانی',
+        href: '/admin/qa',
+        permission: 'qa:read',
+        iconName: 'qa',
+        matchPrefixes: ['/admin/qa'],
       },
       {
         key: 'media',

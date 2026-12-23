@@ -112,6 +112,22 @@ function isAllowedPublicRoute(pathname) {
     }
   }
 
+  // 9. Unified Hybrid Q&A Hub & Detail: /qa and /qa/:slugOrId
+  if (normalized === '/qa') {
+    return true;
+  }
+  if (normalized.startsWith('/qa/')) {
+    const subPath = normalized.slice('/qa/'.length);
+    if (
+      !subPath.includes('/') &&
+      subPath.length >= 1 &&
+      subPath.length <= 140 &&
+      (SLUG_REGEX.test(subPath) || OBJECT_ID_REGEX.test(subPath))
+    ) {
+      return true;
+    }
+  }
+
   return false;
 }
 
@@ -135,6 +151,7 @@ function isAllowedAdminRoute(pathname) {
     normalized === '/admin/roadmaps/new' ||
     normalized === '/admin/placement-tests' ||
     normalized === '/admin/content-reports' ||
+    normalized === '/admin/qa' ||
     normalized === '/admin/sms' ||
     normalized === '/admin/notifications' ||
     normalized === '/admin/coupons' ||
@@ -252,6 +269,7 @@ function isAllowedAccountRoute(pathname) {
     normalized === '/account/orders' ||
     normalized === '/account/bookmarks' ||
     normalized === '/account/notes' ||
+    normalized === '/account/qa' ||
     normalized === '/account/notifications' ||
     normalized === '/account/profile' ||
     normalized === '/account/security'
@@ -336,6 +354,7 @@ export function proxy(request) {
     pathname.startsWith('/api/v1/content-reports') ||
     pathname.startsWith('/api/v1/notifications') ||
     pathname.startsWith('/api/v1/search') ||
+    pathname.startsWith('/api/v1/qa') ||
     pathname.startsWith('/api/admin') ||
     pathname.startsWith('/api/account') ||
     pathname.startsWith('/api/progress') ||
@@ -355,6 +374,7 @@ export function proxy(request) {
     pathname.startsWith('/api/content-reports') ||
     pathname.startsWith('/api/notifications') ||
     pathname.startsWith('/api/search') ||
+    pathname.startsWith('/api/qa') ||
     pathname === '/api/internal/revalidate' ||
     pathname.startsWith('/api-docs') ||
     pathname === '/backend' ||

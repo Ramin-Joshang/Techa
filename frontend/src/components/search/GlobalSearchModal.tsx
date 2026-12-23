@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
   BookOpen,
+  CheckCircle2,
   Clock,
   CornerDownLeft,
   FileText,
@@ -12,6 +13,7 @@ import {
   History,
   Layers,
   Loader2,
+  MessageSquareText,
   Search,
   Sparkles,
   Trash2,
@@ -65,6 +67,15 @@ type FlatNavItem =
       url: string;
       tag: string;
       coursesCount: number;
+    }
+  | {
+      kind: 'qa';
+      key: string;
+      url: string;
+      title: string;
+      status: 'open' | 'solved' | 'closed';
+      answersCount: number;
+      courseTitle: string | null;
     };
 
 function HighlightedText({ text, query }: { text: string; query: string }) {
@@ -208,6 +219,17 @@ export default function GlobalSearchModal({ open, onOpen, onClose }: GlobalSearc
         coursesCount: t.coursesCount,
       });
     }
+    for (const qaItem of results.qa || []) {
+      list.push({
+        kind: 'qa',
+        key: `qa:${qaItem.id}`,
+        url: qaItem.url,
+        title: qaItem.title,
+        status: qaItem.status,
+        answersCount: qaItem.answersCount,
+        courseTitle: qaItem.courseTitle,
+      });
+    }
 
     return list;
   }, [results]);
@@ -280,7 +302,8 @@ export default function GlobalSearchModal({ open, onOpen, onClose }: GlobalSearc
     (results?.courses?.length || 0) +
       (results?.chapters?.length || 0) +
       (results?.lessons?.length || 0) +
-      (results?.tags?.length || 0) >
+      (results?.tags?.length || 0) +
+      (results?.qa?.length || 0) >
     0;
 
   return (
@@ -682,6 +705,84 @@ export default function GlobalSearchModal({ open, onOpen, onClose }: GlobalSearc
                       >
                         {tagItem.coursesCount.toLocaleString('fa-IR')}
                       </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {/* Group 5: Public Q&A Discussions */}
+          {results && results.qa && results.qa.length > 0 && (
+            <section className="space-y-1.5">
+              <div className="px-1.5 text-[11px] font-extrabold text-slate-500 flex items-center gap-1.5">
+                <MessageSquareText className="w-3.5 h-3.5 text-emerald-700" />
+                <span>پرسش و پاسخ‌ها</span>
+              </div>
+              <div className="space-y-1">
+                {results.qa.map((qaItem) => {
+                  const key = `qa:${qaItem.id}`;
+                  const idx = itemIndexMap.get(key) ?? -1;
+                  const active = idx === activeIndex;
+                  const navItem = flatItems[idx];
+
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      data-search-idx={idx}
+                      onMouseEnter={() => idx >= 0 && setActiveIndex(idx)}
+                      onClick={() => navItem && navigateToItem(navItem)}
+                      className={`w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-right transition-colors ${
+                        active
+                          ? 'bg-[#042A1B] text-white'
+                          : 'bg-white hover:bg-slate-50 text-slate-900'
+                      }`}
+                    >
+                      <div className="flex items-start gap-2.5 min-w-0">
+                        <div
+                          className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${
+                            active
+                              ? 'bg-[#7AE36A]/20 text-[#7AE36A]'
+                              : qaItem.status === 'solved'
+                                ? 'bg-emerald-50 text-emerald-700'
+                                : 'bg-slate-100 text-slate-700'
+                          }`}
+                        >
+                          {qaItem.status === 'solved' ? (
+                            <CheckCircle2 className="w-4 h-4" />
+                          ) : (
+                            <MessageSquareText className="w-4 h-4" />
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-sm font-bold truncate">
+                            <HighlightedText text={qaItem.title} query={trimmedQuery} />
+                          </div>
+                          <div
+                            className={`text-[11px] truncate mt-0.5 flex items-center gap-1.5 ${
+                              active ? 'text-white/75' : 'text-slate-500'
+                            }`}
+                          >
+                            <span>
+                              {qaItem.status === 'solved' ? 'حل‌شده' : qaItem.hasInstructorReply ? 'پاسخ مدرس' : 'انجمن تکا'}
+                            </span>
+                            <span className="opacity-50">·</span>
+                            <span className="tabular-nums">
+                              {qaItem.answersCount.toLocaleString('fa-IR')} پاسخ
+                            </span>
+                            {qaItem.courseTitle && (
+                              <>
+                                <span className="opacity-50">·</span>
+                                <span className="truncate">{qaItem.courseTitle}</span>
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                      <ArrowLeft
+                        className={`w-4 h-4 shrink-0 ${active ? 'text-[#7AE36A]' : 'text-slate-300'}`}
+                      />
                     </button>
                   );
                 })}

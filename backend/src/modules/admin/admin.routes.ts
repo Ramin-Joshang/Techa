@@ -15,6 +15,7 @@ import { roadmapsPlacementController } from '../roadmaps-placement/roadmaps-plac
 import { contentReportsController } from '../content-reports/content-reports.controller';
 import { adminSmsController } from './sms/admin-sms.controller';
 import { notificationsController } from '../notifications/notifications.controller';
+import { qaController } from '../qa/qa.controller';
 
 export const adminRoutes = Router();
 
@@ -788,4 +789,34 @@ adminRoutes.delete(
   adminWriteRateLimiter,
   requirePermission('notifications:send'),
   asyncHandler(notificationsController.deleteAdminBroadcast)
+);
+
+// 18. Unified Q&A Support Inbox & Moderation
+adminRoutes.get(
+  '/qa/stats',
+  requirePermission('qa:read'),
+  asyncHandler(qaController.getAdminStats)
+);
+adminRoutes.get(
+  '/qa/questions',
+  requirePermission('qa:read'),
+  asyncHandler(qaController.listAdminQuestions)
+);
+adminRoutes.patch(
+  '/qa/questions/:id/moderate',
+  adminWriteRateLimiter,
+  requirePermission('qa:manage'),
+  asyncHandler(qaController.moderateQuestion)
+);
+adminRoutes.delete(
+  '/qa/questions/:id',
+  adminWriteRateLimiter,
+  requirePermission('qa:manage'),
+  asyncHandler(qaController.deleteAdminQuestion)
+);
+adminRoutes.delete(
+  '/qa/answers/:id',
+  adminWriteRateLimiter,
+  requirePermission('qa:manage'),
+  asyncHandler(qaController.deleteAdminAnswer)
 );

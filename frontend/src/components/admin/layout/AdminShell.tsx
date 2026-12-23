@@ -26,6 +26,7 @@ import {
   Code2,
   Flag,
   MessageSquareText,
+  MessagesSquare,
   Award,
   Compass,
   Target,
@@ -33,6 +34,7 @@ import {
 } from 'lucide-react';
 import { useAdminAuth } from '../../../context/AdminAuthContext';
 import { adminClient } from '../../../lib/admin/admin-client';
+import { adminQaClient } from '../../../lib/qa-client';
 import { formatPersianNumber, USER_ROLE_LABELS } from '../../../lib/admin/admin-formatters';
 import { ReadinessResponse } from '../../../lib/admin/admin-types';
 import { ADMIN_NAV_SECTIONS, AdminNavItem, isAdminNavItemActive } from './admin-nav';
@@ -55,6 +57,8 @@ function NavIcon({ name, className }: { name: AdminNavItem['iconName']; classNam
       return <Target className={className} />;
     case 'contentReports':
       return <Flag className={className} />;
+    case 'qa':
+      return <MessagesSquare className={className} />;
     case 'orders':
       return <ReceiptText className={className} />;
     case 'coupons':
@@ -89,6 +93,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   const [readiness, setReadiness] = useState<ReadinessResponse | null>(null);
   const [pendingReviewsCount, setPendingReviewsCount] = useState(0);
   const [openReportsCount, setOpenReportsCount] = useState(0);
+  const [qaNeedsReplyCount, setQaNeedsReplyCount] = useState(0);
 
   const isLoginRoute = pathname === '/admin/login';
 
@@ -147,6 +152,27 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
     return () => {
       active = false;
       window.removeEventListener('techa:admin-content-reports-updated', fetchOpenReports);
+    };
+  }, [isLoginRoute, user, hasPermission, pathname]);
+
+  useEffect(() => {
+    if (isLoginRoute || !user || !hasPermission('qa:read')) return;
+    let active = true;
+    const fetchQaStats = () => {
+      adminQaClient
+        .getStats()
+        .then((stats) => {
+          if (active) setQaNeedsReplyCount(stats.needsInstructorReplyCount || 0);
+        })
+        .catch(() => {
+          // Non-critical sidebar badge
+        });
+    };
+    fetchQaStats();
+    window.addEventListener('techa:admin-qa-stats-updated', fetchQaStats);
+    return () => {
+      active = false;
+      window.removeEventListener('techa:admin-qa-stats-updated', fetchQaStats);
     };
   }, [isLoginRoute, user, hasPermission, pathname]);
 
@@ -218,6 +244,15 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
                     }`}
                   >
                     {formatPersianNumber(openReportsCount)}
+                  </span>
+                )}
+                {item.key === 'qa' && qaNeedsReplyCount > 0 && (!sidebarCollapsed || isMobile) && (
+                  <span
+                    className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums ${
+                      active ? 'bg-[#7AE36A] text-[#042A1B]' : 'bg-emerald-600 text-white'
+                    }`}
+                  >
+                    {formatPersianNumber(qaNeedsReplyCount)}
                   </span>
                 )}
               </Link>

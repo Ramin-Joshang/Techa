@@ -12,6 +12,7 @@ import { sendSuccess } from '../../core/utils/api-response';
 import { NotFoundError } from '../../core/errors/app-error';
 import { adminMediaService } from '../admin/media/media.service';
 import { resolveAvatarMimeByExt } from '../account/avatar-storage.service';
+import { resolveQaImageMimeByExt } from '../qa/qa-image-storage.service';
 
 export class PublicController {
   private setPublicCacheHeaders(res: Response, maxAge = 60, sMaxAge = 300): void {
@@ -164,6 +165,36 @@ export class PublicController {
       },
       cacheControl: 'public, max-age=31536000, immutable',
       notFoundMessage: 'تصویر پروفایل یافت نشد',
+    });
+  };
+
+  /**
+   * 11. GET /api/v1/public/qa-images/*storageKey
+   */
+  public servePublicQaImage = async (req: Request, res: Response): Promise<void> => {
+    const rawParam = (req.params as { storageKey?: string | string[] }).storageKey;
+    const rawKey = Array.isArray(rawParam) ? rawParam.join('/') : String(rawParam || '');
+    const parsedKey = StorageKeySchema.safeParse(rawKey);
+    if (!parsedKey.success || !parsedKey.data.startsWith('qa-images/')) {
+      throw new NotFoundError('تصویر پیوست یافت نشد');
+    }
+
+    const mimeType = resolveQaImageMimeByExt(parsedKey.data);
+    if (!mimeType) {
+      throw new NotFoundError('تصویر پیوست یافت نشد');
+    }
+
+    await adminMediaService.serveMediaStream({
+      req,
+      res,
+      media: {
+        storageKey: parsedKey.data,
+        mimeType,
+        mediaType: 'image',
+        originalFileName: parsedKey.data.split('/').pop() || 'qa-image',
+      },
+      cacheControl: 'public, max-age=31536000, immutable',
+      notFoundMessage: 'تصویر پیوست یافت نشد',
     });
   };
 }

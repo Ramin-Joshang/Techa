@@ -413,6 +413,19 @@ export interface QuickSearchTagItemDto {
   url: string;
 }
 
+export interface QuickSearchQaItemDto {
+  id: string;
+  slug: string;
+  title: string;
+  status: 'open' | 'solved' | 'closed';
+  scope: 'lesson' | 'course' | 'general';
+  answersCount: number;
+  upvotesCount: number;
+  hasInstructorReply: boolean;
+  courseTitle: string | null;
+  url: string;
+}
+
 export interface QuickSearchResponseDto {
   query: string;
   isSuggestions: boolean;
@@ -420,4 +433,5 @@ export interface QuickSearchResponseDto {
   chapters: QuickSearchChapterItemDto[];
   lessons: QuickSearchLessonItemDto[];
   tags: QuickSearchTagItemDto[];
+  qa: QuickSearchQaItemDto[];
 }
