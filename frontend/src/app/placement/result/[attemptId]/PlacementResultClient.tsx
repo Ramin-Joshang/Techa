@@ -324,12 +324,12 @@ export default function PlacementResultClient({ attemptId }: PlacementResultClie
   if (errorMessage || !result) {
     return (
       <div className="min-h-[70vh] bg-slate-50 flex items-center justify-center px-4 py-16">
-        <div className="max-w-lg w-full rounded-2xl border border-slate-200 bg-white p-8 text-center space-y-5 shadow-xs">
+        <div className="max-w-lg w-full rounded-2xl border border-slate-200 bg-white p-8 text-center space-y-5 shadow-sm">
           <div className="mx-auto h-12 w-12 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600">
             <AlertCircle className="h-6 w-6" />
           </div>
           <div className="space-y-1.5">
-            <h1 className="text-lg font-black text-slate-950">نتیجه تعیین سطح در دسترس نیست</h1>
+            <h1 className="text-lg font-black text-slate-900">نتیجه تعیین سطح در دسترس نیست</h1>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
               {errorMessage || 'این آزمون تعیین سطح یافت نشد یا به حساب کاربری دیگری تعلق دارد.'}
             </p>
@@ -337,7 +337,7 @@ export default function PlacementResultClient({ attemptId }: PlacementResultClie
           <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
             <Link
               href="/placement"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#042A1B] px-5 py-2.5 text-xs font-extrabold text-[#7AE36A] hover:bg-[#053723] transition-colors"
+              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-extrabold text-white hover:bg-emerald-700 transition-colors"
             >
               <Target className="h-4 w-4" />
               <span>مشاهده آزمون‌های تعیین سطح</span>
@@ -364,67 +364,67 @@ export default function PlacementResultClient({ attemptId }: PlacementResultClie
 
     return (
       <div className="min-h-screen bg-slate-50 text-slate-900">
-        {/* Teaser Hero */}
-        <section className="bg-[#042A1B] text-white border-b border-[#7AE36A]/20 py-10 sm:py-12">
+        {/* Light Editorial Teaser Hero */}
+        <section className="techa-page-hero py-10 sm:py-12">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-6">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-white/65">
-              <Link href="/placement" className="hover:text-[#7AE36A] transition-colors">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+              <Link href="/placement" className="hover:text-indigo-600 transition-colors">
                 آزمون‌های تعیین سطح
               </Link>
               <span>/</span>
-              <span className="text-white/90 font-semibold">{result.placementTest.title}</span>
+              <span className="text-slate-900 font-semibold">{result.placementTest.title}</span>
             </div>
 
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
               <div className="space-y-3 max-w-2xl">
-                <div className="inline-flex items-center gap-2 text-xs font-bold text-[#7AE36A]">
+                <div className="inline-flex items-center gap-2 text-xs font-bold text-indigo-600">
                   <Sparkles className="h-4 w-4" />
                   <span>تحلیل مهارت‌های شما تکمیل شد</span>
                 </div>
-                <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-balance">
+                <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 text-balance">
                   نتیجه تعیین سطح و نقشه راه اختصاصی شما آماده است
                 </h1>
-                <p className="text-sm text-white/80 leading-relaxed">
+                <p className="text-sm text-slate-600 leading-relaxed">
                   برای مشاهده نمودار کامل تسلط بر تک‌تک مهارت‌ها، نقطه شروع پیشنهادی روی نقشه راه «
                   {result.roadmap.title}» و ذخیره دائمی نتیجه در پنل کاربری، همین الان وارد شوید.
                 </p>
               </div>
 
               {/* Safe Real Summary KPI Strip */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-2xl bg-[#031F14]/90 border border-[#7AE36A]/25 p-4 text-center tabular-nums shrink-0">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-2xl bg-white border border-slate-200/90 shadow-sm p-4 text-center tabular-nums shrink-0">
                 <div className="px-2">
-                  <div className="text-base sm:text-lg font-black text-[#7AE36A]">
+                  <div className="text-base sm:text-lg font-black text-indigo-600">
                     {levelMeta.shortLabel}
                   </div>
-                  <div className="text-[11px] text-white/70 mt-0.5">سطح تشخیص‌داده‌شده</div>
+                  <div className="text-[11px] text-slate-500 mt-0.5">سطح تشخیص‌داده‌شده</div>
                 </div>
-                <div className="px-2 border-r border-white/10">
-                  <div className="text-base sm:text-lg font-black text-white">
+                <div className="px-2 border-r border-slate-200">
+                  <div className="text-base sm:text-lg font-black text-slate-900">
                     {formatPersianInt(result.overallScorePercent)}٪
                   </div>
-                  <div className="text-[11px] text-white/70 mt-0.5">امتیاز کلی</div>
+                  <div className="text-[11px] text-slate-500 mt-0.5">امتیاز کلی</div>
                 </div>
-                <div className="px-2 border-r border-white/10">
-                  <div className="text-base sm:text-lg font-black text-white">
+                <div className="px-2 border-r border-slate-200">
+                  <div className="text-base sm:text-lg font-black text-slate-900">
                     {formatPersianInt(result.skillsAnalyzedCount)}
                   </div>
-                  <div className="text-[11px] text-white/70 mt-0.5">مهارت تحلیل‌شده</div>
+                  <div className="text-[11px] text-slate-500 mt-0.5">مهارت تحلیل‌شده</div>
                 </div>
-                <div className="px-2 border-r border-white/10">
-                  <div className="text-base sm:text-lg font-black text-emerald-300">
+                <div className="px-2 border-r border-slate-200">
+                  <div className="text-base sm:text-lg font-black text-emerald-600">
                     {formatPersianInt(result.masteredSkillsCount)}
                   </div>
-                  <div className="text-[11px] text-white/70 mt-0.5">مهارت مسلط</div>
+                  <div className="text-[11px] text-slate-500 mt-0.5">مهارت مسلط</div>
                 </div>
               </div>
             </div>
 
             {result.hasPotentialWelcomeCoupon && result.welcomeDiscountPercent && (
-              <div className="rounded-xl bg-[#7AE36A]/15 border border-[#7AE36A]/40 px-4 py-3 flex flex-wrap items-center gap-3 text-xs sm:text-sm">
-                <Gift className="h-5 w-5 text-[#7AE36A] shrink-0" />
-                <p className="text-white/95 font-medium">
+              <div className="rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 flex flex-wrap items-center gap-3 text-xs sm:text-sm">
+                <Gift className="h-5 w-5 text-amber-600 shrink-0" />
+                <p className="text-amber-950 font-medium">
                   هدیه خوش‌آمدگویی برای شما فعال است: پس از ورود،{' '}
-                  <strong className="text-[#7AE36A] font-black">
+                  <strong className="text-amber-700 font-black">
                     کد تخفیف شخصی {formatPersianInt(result.welcomeDiscountPercent)}٪
                   </strong>{' '}
                   برای اولین دوره پیشنهادی مسیرتان در اختیارتان قرار می‌گیرد.
@@ -439,13 +439,13 @@ export default function PlacementResultClient({ attemptId }: PlacementResultClie
           <div className="grid lg:grid-cols-12 gap-8 items-start">
             {/* Sticky Unlock Auth Card (Right/First on Mobile) */}
             <div className="lg:col-span-5 lg:order-2 lg:sticky lg:top-24">
-              <div className="rounded-2xl border-2 border-[#042A1B]/15 bg-white p-6 shadow-xl space-y-5">
+              <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-md space-y-5">
                 <div className="space-y-1.5">
                   <div className="inline-flex items-center gap-2 text-xs font-bold text-emerald-700">
                     <Lock className="h-4 w-4" />
                     <span>باز کردن رایگان کارنامه کامل</span>
                   </div>
-                  <h2 className="text-lg font-black text-slate-950">
+                  <h2 className="text-lg font-black text-slate-900">
                     ورود سریع برای مشاهده نتیجه کامل
                   </h2>
                   <p className="text-xs text-slate-600 leading-relaxed">
@@ -464,11 +464,11 @@ export default function PlacementResultClient({ attemptId }: PlacementResultClie
                     }}
                     className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition-colors ${
                       authTab === 'otp'
-                        ? 'bg-white text-slate-950 shadow-xs'
+                        ? 'bg-white text-slate-900 shadow-sm'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
-                    <MessageSquare className="h-3.5 w-3.5 text-emerald-700" />
+                    <MessageSquare className="h-3.5 w-3.5 text-emerald-600" />
                     <span>ورود پیامکی (OTP)</span>
                   </button>
                   <button
@@ -479,11 +479,11 @@ export default function PlacementResultClient({ attemptId }: PlacementResultClie
                     }}
                     className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition-colors ${
                       authTab === 'password'
-                        ? 'bg-white text-slate-950 shadow-xs'
+                        ? 'bg-white text-slate-900 shadow-sm'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
-                    <KeyRound className="h-3.5 w-3.5 text-emerald-700" />
+                    <KeyRound className="h-3.5 w-3.5 text-emerald-600" />
                     <span>ورود با رمز عبور</span>
                   </button>
                 </div>
@@ -527,7 +527,7 @@ export default function PlacementResultClient({ attemptId }: PlacementResultClie
                       <button
                         type="submit"
                         disabled={authSubmitting}
-                        className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#042A1B] hover:bg-[#053723] text-[#7AE36A] py-3 px-4 text-xs sm:text-sm font-extrabold transition-colors disabled:opacity-60"
+                        className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white py-3 px-4 text-xs sm:text-sm font-extrabold transition-colors shadow-sm disabled:opacity-60"
                       >
                         {authSubmitting ? (
                           <>
@@ -590,7 +590,7 @@ export default function PlacementResultClient({ attemptId }: PlacementResultClie
                       <button
                         type="submit"
                         disabled={authSubmitting}
-                        className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#042A1B] hover:bg-[#053723] text-[#7AE36A] py-3 px-4 text-xs sm:text-sm font-extrabold transition-colors disabled:opacity-60"
+                        className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white py-3 px-4 text-xs sm:text-sm font-extrabold transition-colors shadow-sm disabled:opacity-60"
                       >
                         {authSubmitting ? (
                           <>
@@ -673,7 +673,7 @@ export default function PlacementResultClient({ attemptId }: PlacementResultClie
                     <button
                       type="submit"
                       disabled={authSubmitting}
-                      className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#042A1B] hover:bg-[#053723] text-[#7AE36A] py-3 px-4 text-xs sm:text-sm font-extrabold transition-colors disabled:opacity-60"
+                      className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white py-3 px-4 text-xs sm:text-sm font-extrabold transition-colors shadow-sm disabled:opacity-60"
                     >
                       {authSubmitting ? (
                         <>
@@ -764,12 +764,12 @@ export default function PlacementResultClient({ attemptId }: PlacementResultClie
 
               {/* Crisp Lock Notice Overlay */}
               <div className="absolute inset-0 flex items-center justify-center p-4">
-                <div className="max-w-md rounded-2xl bg-[#042A1B]/95 text-white border border-[#7AE36A]/35 p-6 text-center shadow-2xl space-y-3">
-                  <div className="mx-auto h-11 w-11 rounded-xl bg-[#7AE36A]/15 border border-[#7AE36A]/40 flex items-center justify-center text-[#7AE36A]">
+                <div className="max-w-md rounded-2xl bg-white/95 backdrop-blur-md text-slate-900 border border-slate-200 p-6 text-center shadow-xl space-y-3">
+                  <div className="mx-auto h-11 w-11 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-center text-indigo-600">
                     <Lock className="h-5 w-5" />
                   </div>
-                  <h3 className="text-base font-black">کارنامه تحلیلی شما آماده باز شدن است</h3>
-                  <p className="text-xs text-white/80 leading-relaxed">
+                  <h3 className="text-base font-black text-slate-900">کارنامه تحلیلی شما آماده باز شدن است</h3>
+                  <p className="text-xs text-slate-600 leading-relaxed">
                     پس از ورود از کادر کنار، نمودار مهارت‌ها، دوره پیشنهادی شروع و نقشه راه
                     همگام‌سازی‌شده شما بدون محدودیت نمایش داده می‌شود.
                   </p>
@@ -793,28 +793,28 @@ export default function PlacementResultClient({ attemptId }: PlacementResultClie
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 pb-20">
-      {/* Hero Summary Banner */}
-      <section className="bg-[#042A1B] text-white border-b border-[#7AE36A]/20 py-10 sm:py-14">
+      {/* Light Editorial Hero Summary Banner */}
+      <section className="techa-page-hero py-10 sm:py-14">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-white/65">
-              <Link href="/placement" className="hover:text-[#7AE36A] transition-colors">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+              <Link href="/placement" className="hover:text-indigo-600 transition-colors">
                 آزمون‌های تعیین سطح
               </Link>
               <span>/</span>
               <Link
                 href={`/placement/${result.placementTest.slug}`}
-                className="hover:text-[#7AE36A] transition-colors"
+                className="hover:text-indigo-600 transition-colors"
               >
                 {result.placementTest.title}
               </Link>
               <span>/</span>
-              <span className="text-white/95 font-semibold">کارنامه تحلیلی</span>
+              <span className="text-slate-900 font-semibold">کارنامه تحلیلی</span>
             </div>
 
             <Link
               href="/account/roadmap"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#7AE36A] hover:text-white transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 hover:text-indigo-800 transition-colors"
             >
               <Compass className="h-4 w-4" />
               <span>مشاهده در «نقشه راه من»</span>
@@ -824,7 +824,7 @@ export default function PlacementResultClient({ attemptId }: PlacementResultClie
 
           <div className="grid lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-7 space-y-3.5">
-              <div className="inline-flex items-center gap-2 text-xs font-bold text-[#7AE36A]">
+              <div className="inline-flex items-center gap-2 text-xs font-bold text-indigo-600">
                 <Award className="h-4 w-4" />
                 <span>
                   {result.isZeroExperienceFastTrack
@@ -833,11 +833,11 @@ export default function PlacementResultClient({ attemptId }: PlacementResultClie
                 </span>
               </div>
 
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-balance">
-                سطح پیشنهادی شما: <span className="text-[#7AE36A]">{levelMeta.label}</span>
+              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-slate-900 text-balance">
+                سطح پیشنهادی شما: <span className="text-emerald-600">{levelMeta.label}</span>
               </h1>
 
-              <p className="text-sm sm:text-base text-white/80 leading-relaxed max-w-2xl">
+              <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl">
                 {result.isZeroExperienceFastTrack
                   ? `بر اساس انتخاب شما، مسیر استاندارد «${result.roadmap.title}» از اولین گام پایه‌ای برایتان چیده شده است تا بدون هیچ پیش‌نیازی با اطمینان شروع کنید.`
                   : levelMeta.description}
@@ -846,14 +846,14 @@ export default function PlacementResultClient({ attemptId }: PlacementResultClie
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <Link
                   href={`/roadmaps/${result.roadmap.slug}`}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#7AE36A] hover:bg-[#6acf5a] text-[#042A1B] px-5 py-2.5 text-xs sm:text-sm font-extrabold transition-colors"
+                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 text-xs sm:text-sm font-extrabold transition-colors shadow-sm"
                 >
                   <Compass className="h-4 w-4" />
                   <span>مشاهده صفحه کامل نقشه راه</span>
                 </Link>
                 <Link
                   href={`/placement/${result.placementTest.slug}`}
-                  className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 hover:bg-white/15 text-white px-4 py-2.5 text-xs sm:text-sm font-bold transition-colors"
+                  className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 px-4 py-2.5 text-xs sm:text-sm font-bold transition-colors"
                 >
                   <RotateCcw className="h-4 w-4" />
                   <span>صفحه آزمون تعیین سطح</span>
@@ -863,38 +863,38 @@ export default function PlacementResultClient({ attemptId }: PlacementResultClie
 
             {/* Numeric Metrics Summary */}
             <div className="lg:col-span-5">
-              <div className="rounded-2xl bg-[#031F14]/90 border border-[#7AE36A]/25 p-5 space-y-4 tabular-nums">
-                <div className="flex items-center justify-between border-b border-white/10 pb-3.5">
-                  <span className="text-xs text-white/75 font-medium">امتیاز کل تعیین سطح</span>
-                  <span className="text-3xl font-black text-[#7AE36A]">
+              <div className="rounded-2xl bg-white border border-slate-200/90 shadow-sm p-5 space-y-4 tabular-nums">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-3.5">
+                  <span className="text-xs text-slate-600 font-medium">امتیاز کل تعیین سطح</span>
+                  <span className="text-3xl font-black text-indigo-600">
                     {formatPersianInt(result.overallScorePercent)}٪
                   </span>
                 </div>
 
                 {result.isZeroExperienceFastTrack ? (
-                  <p className="text-xs text-white/75 leading-relaxed">
+                  <p className="text-xs text-slate-600 leading-relaxed">
                     شروع سریع از صفر (Fast-Track) — بدون نیاز به پاسخ‌گویی به سوالات کدنویسی، تمام
                     مراحل مسیر از پایه برایتان تنظیم شده است.
                   </p>
                 ) : (
                   <div className="grid grid-cols-3 gap-3 text-center">
-                    <div className="rounded-xl bg-white/5 p-3">
-                      <div className="text-lg font-black text-white">
+                    <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-3">
+                      <div className="text-lg font-black text-slate-900">
                         {formatPersianInt(result.totalQuestions)}
                       </div>
-                      <div className="text-[11px] text-white/65 mt-0.5">کل سوالات</div>
+                      <div className="text-[11px] text-slate-500 mt-0.5">کل سوالات</div>
                     </div>
-                    <div className="rounded-xl bg-emerald-500/10 border border-emerald-400/20 p-3">
-                      <div className="text-lg font-black text-[#7AE36A]">
+                    <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-3">
+                      <div className="text-lg font-black text-emerald-700">
                         {formatPersianInt(result.correctAnswersCount)}
                       </div>
-                      <div className="text-[11px] text-white/70 mt-0.5">پاسخ صحیح</div>
+                      <div className="text-[11px] text-emerald-700/80 mt-0.5">پاسخ صحیح</div>
                     </div>
-                    <div className="rounded-xl bg-white/5 p-3">
-                      <div className="text-lg font-black text-amber-300">
+                    <div className="rounded-xl bg-amber-50 border border-amber-200 p-3">
+                      <div className="text-lg font-black text-amber-700">
                         {formatPersianInt(result.dontKnowCount)}
                       </div>
-                      <div className="text-[11px] text-white/65 mt-0.5">نمی‌دانم</div>
+                      <div className="text-[11px] text-amber-700/80 mt-0.5">نمی‌دانم</div>
                     </div>
                   </div>
                 )}
@@ -905,7 +905,7 @@ export default function PlacementResultClient({ attemptId }: PlacementResultClie
       </section>
 
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 mt-8 space-y-8">
-        {/* Personal Welcome Discount Coupon Card (when issued) */}
+        {/* Celebratory Personal Welcome Discount Coupon Card (Emerald + Amber) */}
         {result.rewardCoupon && countdown && (() => {
           const coupon = result.rewardCoupon;
           const isUsed = Boolean(coupon.isUsed);
@@ -921,20 +921,20 @@ export default function PlacementResultClient({ attemptId }: PlacementResultClie
           return (
             <section
               aria-label="کد تخفیف اختصاصی خوش‌آمدگویی"
-              className="rounded-2xl bg-gradient-to-l from-[#042A1B] via-[#063824] to-[#042A1B] text-white border border-[#7AE36A]/40 p-6 shadow-lg"
+              className="rounded-2xl bg-gradient-to-l from-emerald-50/90 via-white to-amber-50/80 text-slate-900 border border-amber-200/90 p-6 shadow-sm"
             >
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                 <div className="space-y-2.5 max-w-2xl">
-                  <div className="inline-flex items-center gap-2 text-xs font-bold text-[#7AE36A]">
+                  <div className="inline-flex items-center gap-2 text-xs font-extrabold text-amber-700">
                     <Gift className="h-4 w-4" />
                     <span>هدیه اختصاصی شروع مسیر شما</span>
                   </div>
-                  <h2 className="text-xl sm:text-2xl font-black tracking-tight">
+                  <h2 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900">
                     {isRoadmapWide
                       ? `${formatPersianInt(coupon.discountPercent)}٪ تخفیف شخصی روی دوره‌های تخصصی این مسیر`
                       : `${formatPersianInt(coupon.discountPercent)}٪ تخفیف شخصی برای دوره «${coupon.courseTitle}»`}
                   </h2>
-                  <p className="text-xs sm:text-sm text-white/80 leading-relaxed">
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                     این کد تخفیف منحصراً برای حساب کاربری شما ساخته شده، در بخش «نقشه راه من» و
                     «اعلان‌ها» نیز ذخیره می‌شود و فقط یک‌بار قابل استفاده است.
                     {coupon.maxDiscountAmount
@@ -944,18 +944,18 @@ export default function PlacementResultClient({ attemptId }: PlacementResultClie
 
                   {/* Live Status / Expiration Countdown */}
                   <div className="flex flex-wrap items-center gap-4 pt-1 text-xs tabular-nums">
-                    <span className="inline-flex items-center gap-1.5 text-white/85">
-                      <Clock className="h-4 w-4 text-[#7AE36A]" />
+                    <span className="inline-flex items-center gap-1.5 text-slate-700">
+                      <Clock className="h-4 w-4 text-amber-600" />
                       {isUsed ? (
-                        <span className="text-[#7AE36A] font-bold">
+                        <span className="text-emerald-700 font-bold">
                           این کد تخفیف قبلاً استفاده شده است
                         </span>
                       ) : isExpired ? (
-                        <span className="text-rose-300 font-bold">مهلت استفاده به پایان رسید</span>
+                        <span className="text-rose-600 font-bold">مهلت استفاده به پایان رسید</span>
                       ) : (
                         <span>
                           زمان باقی‌مانده:{' '}
-                          <strong className="font-mono text-[#7AE36A] text-sm font-black" dir="ltr">
+                          <strong className="font-mono text-amber-700 text-sm font-black" dir="ltr">
                             {countdown.formatted}
                           </strong>
                         </span>
@@ -966,11 +966,11 @@ export default function PlacementResultClient({ attemptId }: PlacementResultClie
 
                 <div className="flex flex-col sm:flex-row lg:flex-col items-stretch gap-3 shrink-0 lg:min-w-[270px]">
                   {/* Code Box + 1-Click Copy */}
-                  <div className="flex items-center justify-between gap-2 rounded-xl bg-[#031F14] border border-[#7AE36A]/40 px-3.5 py-2.5">
+                  <div className="flex items-center justify-between gap-2 rounded-xl bg-white border border-amber-300 px-3.5 py-2.5 shadow-sm">
                     <code
                       dir="ltr"
                       className={`font-mono text-sm sm:text-base font-black tracking-wider ${
-                        isUsable ? 'text-[#7AE36A]' : 'text-white/50 line-through'
+                        isUsable ? 'text-slate-900' : 'text-slate-400 line-through'
                       }`}
                     >
                       {coupon.code}
@@ -978,11 +978,11 @@ export default function PlacementResultClient({ attemptId }: PlacementResultClie
                     <button
                       type="button"
                       onClick={() => handleCopyCoupon(coupon.code)}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 hover:bg-white/20 px-2.5 py-1.5 text-xs font-bold text-white transition-colors shrink-0"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-amber-100 hover:bg-amber-200/80 px-2.5 py-1.5 text-xs font-bold text-amber-900 transition-colors shrink-0"
                     >
                       {copiedCode ? (
                         <>
-                          <Check className="h-3.5 w-3.5 text-[#7AE36A]" />
+                          <Check className="h-3.5 w-3.5 text-emerald-600" />
                           <span>کپی شد</span>
                         </>
                       ) : (
@@ -1002,7 +1002,7 @@ export default function PlacementResultClient({ attemptId }: PlacementResultClie
                         Boolean(targetCourseId && pendingCourseId === targetCourseId)
                       }
                       onClick={() => handleApplyCouponAndCheckout(targetCourseId, coupon.code)}
-                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#7AE36A] hover:bg-[#6acf5a] text-[#042A1B] px-4 py-3 text-xs sm:text-sm font-extrabold transition-colors disabled:opacity-60"
+                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-3 text-xs sm:text-sm font-extrabold transition-colors shadow-sm disabled:opacity-60"
                     >
                       {applyingCouponCta ? (
                         <>
@@ -1032,7 +1032,7 @@ export default function PlacementResultClient({ attemptId }: PlacementResultClie
           {/* Skill Mastery Breakdown Chart */}
           <section
             aria-label="تحلیل مهارت‌ها به تفکیک سرفصل"
-            className={`${recommendedCourse ? 'lg:col-span-7' : 'lg:col-span-12'} rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-5`}
+            className={`${recommendedCourse ? 'lg:col-span-7' : 'lg:col-span-12'} rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-5`}
           >
             <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
               <div className="space-y-0.5">
@@ -1119,7 +1119,7 @@ export default function PlacementResultClient({ attemptId }: PlacementResultClie
           {recommendedCourse && (
             <aside
               aria-label="دوره پیشنهادی برای شروع"
-              className="lg:col-span-5 rounded-2xl border-2 border-[#042A1B]/15 bg-white p-6 shadow-sm space-y-5"
+              className="lg:col-span-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-5"
             >
               <div className="space-y-1.5">
                 <div className="inline-flex items-center gap-2 text-xs font-bold text-emerald-700">
@@ -1181,7 +1181,7 @@ export default function PlacementResultClient({ attemptId }: PlacementResultClie
                 {result.recommendedCourseAlreadyEnrolled ? (
                   <Link
                     href={`/docs/${recommendedCourse.slug}`}
-                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#042A1B] hover:bg-[#053723] text-[#7AE36A] py-3 px-4 text-xs sm:text-sm font-extrabold transition-colors"
+                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white py-3 px-4 text-xs sm:text-sm font-extrabold transition-colors shadow-sm"
                   >
                     <BookOpen className="h-4 w-4" />
                     <span>شما در این دوره عضو هستید — ادامه یادگیری</span>
@@ -1190,7 +1190,7 @@ export default function PlacementResultClient({ attemptId }: PlacementResultClie
                   <>
                     <Link
                       href={`/docs/${recommendedCourse.slug}`}
-                      className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#042A1B] hover:bg-[#053723] text-[#7AE36A] py-3 px-4 text-xs sm:text-sm font-extrabold transition-colors"
+                      className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white py-3 px-4 text-xs sm:text-sm font-extrabold transition-colors shadow-sm"
                     >
                       <span>مشاهده جزئیات و سرفصل دوره</span>
                       <ArrowLeft className="h-4 w-4" />

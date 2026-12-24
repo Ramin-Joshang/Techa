@@ -226,12 +226,12 @@ export default function AccountNotificationsClient() {
               type="button"
               onClick={handleMarkAllRead}
               disabled={markingAll}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#042A1B] px-4 py-2 text-xs font-bold text-white hover:bg-[#063c27] transition-colors disabled:opacity-50 whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 transition-colors disabled:opacity-50 whitespace-nowrap shadow-sm"
             >
               {markingAll ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
               ) : (
-                <CheckCheck className="h-3.5 w-3.5 text-[#7AE36A]" />
+                <CheckCheck className="h-3.5 w-3.5" />
               )}
               <span>خواندن همه</span>
             </button>
@@ -256,7 +256,7 @@ export default function AccountNotificationsClient() {
               onClick={() => handleTabChange(tab.id)}
               className={`rounded-xl px-3.5 py-2 text-xs font-bold transition-colors whitespace-nowrap shrink-0 border ${
                 active
-                  ? 'bg-[#042A1B] text-white border-[#042A1B]'
+                  ? 'bg-slate-900 text-white border-slate-900'
                   : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900'
               }`}
             >
@@ -264,7 +264,7 @@ export default function AccountNotificationsClient() {
               {tab.id === 'unread' && unreadCount > 0 && (
                 <span
                   className={`mr-1.5 inline-flex min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-black tabular-nums ${
-                    active ? 'bg-[#7AE36A] text-[#042A1B]' : 'bg-rose-600 text-white'
+                    active ? 'bg-emerald-500 text-white' : 'bg-rose-600 text-white'
                   }`}
                 >
                   {unreadCount.toLocaleString('fa-IR')}
@@ -394,9 +394,9 @@ export default function AccountNotificationsClient() {
                             <Link
                               href={`/cart?coupon=${encodeURIComponent(couponCode)}`}
                               onClick={() => handleMarkRead(item)}
-                              className="inline-flex items-center gap-1.5 rounded-xl bg-[#042A1B] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#063c27] transition-colors"
+                              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 transition-colors shadow-sm"
                             >
-                              <ShoppingCart className="h-3.5 w-3.5 text-[#7AE36A]" />
+                              <ShoppingCart className="h-3.5 w-3.5" />
                               <span>استفاده در سبد خرید</span>
                             </Link>
                           </>

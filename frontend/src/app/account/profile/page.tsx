@@ -149,7 +149,7 @@ export default function AccountProfilePage() {
         <button
           type="button"
           onClick={() => void loadProfile()}
-          className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#042A1B] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#053723] transition-colors"
+          className="mt-4 inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-slate-800 transition-colors"
         >
           <RefreshCw className="h-4 w-4" />
           <span>تلاش مجدد</span>
@@ -194,7 +194,7 @@ export default function AccountProfilePage() {
                 type="button"
                 disabled={uploadingAvatar || removingAvatar}
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#042A1B] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#053723] transition-colors disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-white hover:bg-slate-800 transition-colors disabled:opacity-60"
               >
                 {uploadingAvatar ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -321,7 +321,7 @@ export default function AccountProfilePage() {
           <button
             type="submit"
             disabled={savingProfile}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#042A1B] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#053723] transition-colors disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 transition-colors disabled:opacity-60 shadow-sm"
           >
             {savingProfile ? (
               <Loader2 className="h-4 w-4 animate-spin" />

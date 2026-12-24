@@ -245,8 +245,8 @@ export default function ExamAttemptWorkspace({ attemptId }: ExamAttemptWorkspace
   if (!isAuthenticated) {
     return (
       <div className="min-h-dvh bg-slate-50 flex items-center justify-center px-4">
-        <div className="max-w-md w-full rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-xs space-y-4">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#042A1B] text-[#7AE36A]">
+        <div className="max-w-md w-full rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm space-y-4">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-700">
             <Lock className="h-6 w-6" />
           </div>
           <h1 className="text-lg font-extrabold text-slate-950">ورود به حساب کاربری الزامی است</h1>
@@ -255,7 +255,7 @@ export default function ExamAttemptWorkspace({ attemptId }: ExamAttemptWorkspace
           </p>
           <Link
             href={`/login?redirect=${encodeURIComponent(`/exams/attempts/${attemptId}`)}`}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#042A1B] px-5 py-2.5 text-sm font-bold text-[#7AE36A] hover:bg-[#053723] transition-colors"
+            className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 transition-colors"
           >
             <span>ورود به حساب</span>
             <ArrowLeft className="h-4 w-4" />
@@ -268,7 +268,7 @@ export default function ExamAttemptWorkspace({ attemptId }: ExamAttemptWorkspace
   if (error || !attemptData) {
     return (
       <div className="min-h-dvh bg-slate-50 flex items-center justify-center px-4">
-        <div className="max-w-md w-full rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-xs space-y-4">
+        <div className="max-w-md w-full rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm space-y-4">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-700 border border-rose-200">
             <FileWarning className="h-6 w-6" />
           </div>
@@ -280,7 +280,7 @@ export default function ExamAttemptWorkspace({ attemptId }: ExamAttemptWorkspace
             <button
               type="button"
               onClick={() => void loadAttempt()}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#042A1B] px-4 py-2 text-xs font-bold text-white hover:bg-[#053723] transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 transition-colors"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               <span>تلاش مجدد</span>
@@ -405,7 +405,7 @@ export default function ExamAttemptWorkspace({ attemptId }: ExamAttemptWorkspace
           <span>نشان‌گذاری‌شده</span>
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded bg-[#042A1B] ring-2 ring-[#7AE36A] shrink-0" />
+          <span className="h-3 w-3 rounded bg-indigo-600 ring-2 ring-indigo-200 shrink-0" />
           <span>سوال فعلی</span>
         </span>
       </div>
@@ -421,7 +421,7 @@ export default function ExamAttemptWorkspace({ attemptId }: ExamAttemptWorkspace
           let tileClass =
             'border-slate-200 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-50';
           if (isCurrent) {
-            tileClass = 'border-[#042A1B] bg-[#042A1B] text-[#7AE36A] ring-2 ring-[#7AE36A]/70';
+            tileClass = 'border-indigo-600 bg-indigo-600 text-white ring-2 ring-indigo-200';
           } else if (isFlagged) {
             tileClass =
               'border-amber-400 bg-amber-50 text-amber-900 hover:bg-amber-100';
@@ -477,7 +477,7 @@ export default function ExamAttemptWorkspace({ attemptId }: ExamAttemptWorkspace
           setConfirmModalOpen(true);
         }}
         disabled={submitting}
-        className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#042A1B] px-4 py-2.5 text-xs font-extrabold text-[#7AE36A] hover:bg-[#053723] transition-colors disabled:opacity-60"
+        className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-emerald-700 transition-colors disabled:opacity-60"
       >
         <Send className="h-3.5 w-3.5" />
         <span>ثبت نهایی آزمون</span>
@@ -488,15 +488,15 @@ export default function ExamAttemptWorkspace({ attemptId }: ExamAttemptWorkspace
   return (
     <div className="min-h-dvh bg-slate-50 flex flex-col">
       {/* Sticky Distraction-Free Top Bar */}
-      <header className="sticky top-0 z-40 bg-[#042A1B] text-white border-b border-[#7AE36A]/20 shadow-sm">
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md text-slate-900 border-b border-slate-200 shadow-sm">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-3">
           {/* Exam Title & Course */}
           <div className="min-w-0 flex items-center gap-3">
             <div className="min-w-0">
-              <h1 className="text-xs sm:text-sm font-extrabold text-white truncate">
+              <h1 className="text-xs sm:text-sm font-extrabold text-slate-900 truncate">
                 {attemptData.examTitle}
               </h1>
-              <p className="text-[11px] text-white/65 truncate hidden sm:block">
+              <p className="text-[11px] text-slate-500 truncate hidden sm:block">
                 {attemptData.courseTitle} · تلاش {formatPersianCount(attemptData.attemptNumber)}
               </p>
             </div>
@@ -505,8 +505,8 @@ export default function ExamAttemptWorkspace({ attemptId }: ExamAttemptWorkspace
           {/* Live Server-Synced Timer + Answered Counter + Submit */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             {/* Answered Counter (desktop/tablet) */}
-            <div className="hidden md:flex items-center gap-1.5 rounded-xl bg-white/10 border border-white/10 px-3 py-1.5 text-xs font-bold tabular-nums">
-              <CheckCircle2 className="h-3.5 w-3.5 text-[#7AE36A]" />
+            <div className="hidden md:flex items-center gap-1.5 rounded-xl bg-slate-50 border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 tabular-nums">
+              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
               <span>
                 {formatPersianCount(stats.answered)} از {formatPersianCount(stats.total)}
               </span>
@@ -518,10 +518,10 @@ export default function ExamAttemptWorkspace({ attemptId }: ExamAttemptWorkspace
               aria-live={isTimerCritical ? 'assertive' : 'off'}
               className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-black font-mono tabular-nums border transition-colors ${
                 isTimerCritical
-                  ? 'bg-rose-600 text-white border-rose-400 animate-pulse'
+                  ? 'bg-rose-600 text-white border-rose-500 animate-pulse'
                   : isTimerWarning
-                    ? 'bg-amber-500/20 text-amber-200 border-amber-400/50'
-                    : 'bg-white/10 text-[#7AE36A] border-white/15'
+                    ? 'bg-amber-50 text-amber-800 border-amber-300'
+                    : 'bg-indigo-50 text-indigo-700 border-indigo-200'
               }`}
               dir="ltr"
             >
@@ -537,10 +537,10 @@ export default function ExamAttemptWorkspace({ attemptId }: ExamAttemptWorkspace
             <button
               type="button"
               onClick={() => setMobileNavigatorOpen(true)}
-              className="lg:hidden inline-flex items-center gap-1.5 rounded-xl bg-white/10 border border-white/15 px-2.5 py-1.5 text-xs font-bold text-white hover:bg-white/15 transition-colors"
+              className="lg:hidden inline-flex items-center gap-1.5 rounded-xl bg-slate-50 border border-slate-200 px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors"
               aria-label="باز کردن نقشه سوالات"
             >
-              <LayoutGrid className="h-4 w-4 text-[#7AE36A]" />
+              <LayoutGrid className="h-4 w-4 text-indigo-600" />
               <span className="hidden sm:inline tabular-nums">
                 {formatPersianCount(stats.answered)}/{formatPersianCount(stats.total)}
               </span>
@@ -551,7 +551,7 @@ export default function ExamAttemptWorkspace({ attemptId }: ExamAttemptWorkspace
               type="button"
               onClick={() => setConfirmModalOpen(true)}
               disabled={submitting}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#7AE36A] px-3 sm:px-4 py-1.5 sm:py-2 text-xs font-extrabold text-[#042A1B] hover:bg-[#6cd65c] transition-colors disabled:opacity-60 whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 sm:px-4 py-1.5 sm:py-2 text-xs font-extrabold text-white hover:bg-emerald-700 transition-colors disabled:opacity-60 whitespace-nowrap"
             >
               {submitting ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -569,11 +569,11 @@ export default function ExamAttemptWorkspace({ attemptId }: ExamAttemptWorkspace
         <div className="flex flex-col lg:flex-row items-start gap-6">
           {/* Active Question Card */}
           <div className="flex-1 min-w-0 w-full space-y-5">
-            <article className="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
+            <article className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
               {/* Card Header */}
               <div className="px-5 sm:px-6 py-4 bg-slate-50/80 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <span className="inline-flex items-center rounded-lg bg-[#042A1B] px-2.5 py-1 font-extrabold text-[#7AE36A] tabular-nums">
+                  <span className="inline-flex items-center rounded-lg bg-indigo-600 px-2.5 py-1 font-extrabold text-white tabular-nums">
                     سوال {formatPersianCount(currentIndex + 1)} از{' '}
                     {formatPersianCount(questions.length)}
                   </span>
@@ -652,7 +652,7 @@ export default function ExamAttemptWorkspace({ attemptId }: ExamAttemptWorkspace
                 )}
 
                 {isMultiple && (
-                  <p className="text-xs font-semibold text-sky-800 bg-sky-50 border border-sky-200/80 rounded-xl px-3.5 py-2">
+                  <p className="text-xs font-semibold text-indigo-800 bg-indigo-50 border border-indigo-200/80 rounded-xl px-3.5 py-2">
                     این سوال چندگزینه‌ای است؛ می‌توانید بیش از یک گزینه صحیح را انتخاب کنید.
                   </p>
                 )}
@@ -669,8 +669,8 @@ export default function ExamAttemptWorkspace({ attemptId }: ExamAttemptWorkspace
                         htmlFor={inputId}
                         className={`flex items-start gap-3 rounded-xl border p-4 cursor-pointer transition-all ${
                           checked
-                            ? 'border-[#042A1B] bg-emerald-50/60 ring-1 ring-[#042A1B] text-slate-950'
-                            : 'border-slate-200 bg-white text-slate-800 hover:border-emerald-400 hover:bg-slate-50/70'
+                            ? 'border-indigo-600 bg-indigo-50/60 ring-1 ring-indigo-600 text-slate-950'
+                            : 'border-slate-200 bg-white text-slate-800 hover:border-indigo-300 hover:bg-slate-50/70'
                         }`}
                       >
                         <input
@@ -680,7 +680,7 @@ export default function ExamAttemptWorkspace({ attemptId }: ExamAttemptWorkspace
                           checked={checked}
                           onChange={() => handleOptionToggle(option.id)}
                           disabled={submitting}
-                          className="mt-1 h-4 w-4 accent-[#042A1B] shrink-0 cursor-pointer"
+                          className="mt-1 h-4 w-4 accent-indigo-600 shrink-0 cursor-pointer"
                         />
                         <span className="text-sm sm:text-[15px] leading-relaxed whitespace-pre-line font-medium flex-1">
                           {option.text}
@@ -724,7 +724,7 @@ export default function ExamAttemptWorkspace({ attemptId }: ExamAttemptWorkspace
                     onClick={() =>
                       setCurrentIndex((idx) => Math.min(questions.length - 1, idx + 1))
                     }
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#042A1B] px-5 py-2.5 text-xs sm:text-sm font-bold text-[#7AE36A] hover:bg-[#053723] transition-colors"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-5 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-slate-800 transition-colors"
                   >
                     <span>سوال بعدی</span>
                     <ChevronLeft className="h-4 w-4" />
@@ -734,7 +734,7 @@ export default function ExamAttemptWorkspace({ attemptId }: ExamAttemptWorkspace
                     type="button"
                     onClick={() => setConfirmModalOpen(true)}
                     disabled={submitting}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-5 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-emerald-800 transition-colors"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-emerald-700 transition-colors"
                   >
                     <Send className="h-4 w-4" />
                     <span>ثبت نهایی آزمون</span>
@@ -755,7 +755,7 @@ export default function ExamAttemptWorkspace({ attemptId }: ExamAttemptWorkspace
           {/* Desktop Fixed Side Question Navigator */}
           <aside
             aria-label="ناوبری سوالات آزمون"
-            className="hidden lg:block w-72 shrink-0 sticky top-24 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
+            className="hidden lg:block w-72 shrink-0 sticky top-24 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
           >
             {renderQuestionNavigatorGrid()}
           </aside>
@@ -822,7 +822,7 @@ export default function ExamAttemptWorkspace({ attemptId }: ExamAttemptWorkspace
                 aria-label="بستن"
                 className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
               >
-                <X className="h-4.5 w-4.5" />
+                <X className="h-[18px] w-[18px]" />
               </button>
             </div>
 
@@ -881,7 +881,7 @@ export default function ExamAttemptWorkspace({ attemptId }: ExamAttemptWorkspace
                 type="button"
                 onClick={() => void handleFinalizeSubmit(false)}
                 disabled={submitting}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#042A1B] px-5 py-2.5 text-xs font-extrabold text-[#7AE36A] hover:bg-[#053723] transition-colors disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-extrabold text-white hover:bg-emerald-700 transition-colors disabled:opacity-60"
               >
                 {submitting ? (
                   <>

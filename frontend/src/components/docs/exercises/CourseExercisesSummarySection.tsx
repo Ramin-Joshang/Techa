@@ -76,7 +76,7 @@ export default function CourseExercisesSummarySection({
       {/* Header & Unboxed Difficulty Breakdown */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
-          <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#042A1B] text-[#7AE36A] shrink-0">
+          <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100 shrink-0">
             <Code2 className="h-5 w-5" />
           </span>
           <div className="space-y-1">
@@ -168,7 +168,7 @@ export default function CourseExercisesSummarySection({
           </p>
           <a
             href="#course-purchase"
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#042A1B] px-4 py-2 text-xs font-bold text-[#7AE36A] hover:bg-[#053723] transition-colors shrink-0 whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 transition-colors shrink-0 whitespace-nowrap"
           >
             <span>ثبت‌نام در دوره</span>
             <ArrowLeft className="h-3.5 w-3.5" />

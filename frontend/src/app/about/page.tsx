@@ -105,79 +105,81 @@ export default async function AboutPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutJsonLd) }}
       />
       {/* Hero Banner */}
-      <section className="bg-[#042A1B] text-white py-14 sm:py-20 border-b border-[#7AE36A]/20">
+      <section className="bg-gradient-to-b from-emerald-50/75 via-white to-slate-50/90 text-slate-900 py-14 sm:py-20 border-b border-slate-200/80">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-7 space-y-5">
-              <div className="inline-flex items-center gap-2 text-xs font-bold text-[#7AE36A]">
+              <div className="inline-flex items-center gap-2 text-xs font-bold text-emerald-700">
                 <Layers className="h-4 w-4" />
                 <span>درباره پلتفرم آموزشی و کارآموزی تکا</span>
               </div>
 
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black leading-tight text-white">
+              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black leading-tight text-slate-900">
                 پلی میان آموزش آکادمیک و مهندسی حرفه‌ای وب
               </h1>
 
-              <p className="text-sm sm:text-base text-white/80 leading-7 max-w-2xl text-right">
+              <p className="text-sm sm:text-base text-slate-600 leading-7 max-w-2xl text-right">
                 تکا با هدف توانمندسازی دانشجویان، برنامه‌نویسان جوان و تیم‌های فنی بنا شده است تا یادگیری مهندسی نرم‌افزار بر پایه مستندات شفاف، استانداردهای واقعی صنعت و تمرین عملی پیش برود.
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <Link
                   href="/docs"
-                  className="inline-flex items-center gap-2 px-6 py-3 bg-[#7AE36A] text-[#042A1B] font-bold text-sm rounded-xl hover:bg-[#6acf5a] transition-colors"
+                  className="inline-flex items-center gap-2 px-6 py-3 bg-emerald-600 text-white font-bold text-sm rounded-xl hover:bg-emerald-700 transition-colors shadow-sm"
                 >
                   <BookOpen className="h-4 w-4" />
                   <span>مشاهده کاتالوگ دوره‌ها</span>
                 </Link>
                 <Link
                   href="/roadmap"
-                  className="inline-flex items-center gap-2 px-6 py-3 bg-white/10 hover:bg-white/15 text-white font-semibold text-sm rounded-xl border border-white/20 transition-colors"
+                  className="inline-flex items-center gap-2 px-6 py-3 bg-white hover:bg-slate-50 text-slate-900 font-semibold text-sm rounded-xl border border-slate-200 transition-colors shadow-sm"
                 >
                   <span>بررسی نقشه راه یادگیری</span>
-                  <ArrowLeft className="h-4 w-4 text-[#7AE36A]" />
+                  <ArrowLeft className="h-4 w-4 text-indigo-600" />
                 </Link>
               </div>
             </div>
 
             {/* Key Platform Facts Card */}
             <div className="lg:col-span-5">
-              <div className="bg-[#053723] border border-[#7AE36A]/25 rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl">
-                <div className="flex items-center justify-between border-b border-white/10 pb-4">
+              <div className="bg-white border border-slate-200/80 rounded-3xl p-6 sm:p-8 space-y-6 shadow-[0_8px_30px_-12px_rgba(15,23,42,0.12)]">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-4">
                   <div className="relative w-28 h-8">
                     <Image
-                      src="/images/logo-light.svg"
+                      src="/images/logo-dark.svg"
                       alt="TECHA"
                       fill
                       className="object-contain"
                     />
                   </div>
-                  <span className="text-xs font-mono text-[#7AE36A]">TECHA 2.0</span>
+                  <span className="text-xs font-mono font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-2.5 py-0.5 rounded-lg">
+                    TECHA 2.0
+                  </span>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4 tabular-nums">
-                  <div className="bg-[#042A1B]/70 rounded-2xl p-4 border border-white/10">
-                    <p className="text-2xl font-black text-[#7AE36A]">۱۳</p>
-                    <p className="text-xs text-white/75 mt-1">قالب بلوک محتوایی تخصصی</p>
+                  <div className="bg-slate-50/90 rounded-2xl p-4 border border-slate-200/70">
+                    <p className="text-2xl font-black text-emerald-600">۱۳</p>
+                    <p className="text-xs text-slate-600 mt-1">قالب بلوک محتوایی تخصصی</p>
                   </div>
-                  <div className="bg-[#042A1B]/70 rounded-2xl p-4 border border-white/10">
-                    <p className="text-2xl font-black text-[#7AE36A]">
+                  <div className="bg-slate-50/90 rounded-2xl p-4 border border-slate-200/70">
+                    <p className="text-2xl font-black text-indigo-600">
                       {publishedCourseCount > 0 ? publishedCourseCount : '۴+'}
                     </p>
-                    <p className="text-xs text-white/75 mt-1">دوره و مستند منتشرشده</p>
+                    <p className="text-xs text-slate-600 mt-1">دوره و مستند منتشرشده</p>
                   </div>
-                  <div className="bg-[#042A1B]/70 rounded-2xl p-4 border border-white/10">
-                    <p className="text-2xl font-black text-white">۴ گام</p>
-                    <p className="text-xs text-white/75 mt-1">مسیر استاندارد تا بازار کار</p>
+                  <div className="bg-slate-50/90 rounded-2xl p-4 border border-slate-200/70">
+                    <p className="text-2xl font-black text-slate-900">۴ گام</p>
+                    <p className="text-xs text-slate-600 mt-1">مسیر استاندارد تا بازار کار</p>
                   </div>
-                  <div className="bg-[#042A1B]/70 rounded-2xl p-4 border border-white/10">
-                    <p className="text-2xl font-black text-white">۱۰۰٪</p>
-                    <p className="text-xs text-white/75 mt-1">مستندسازی بومی و استاندارد</p>
+                  <div className="bg-slate-50/90 rounded-2xl p-4 border border-slate-200/70">
+                    <p className="text-2xl font-black text-slate-900">۱۰۰٪</p>
+                    <p className="text-xs text-slate-600 mt-1">مستندسازی بومی و استاندارد</p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2.5 text-xs text-white/75 pt-1">
-                  <ShieldCheck className="h-4 w-4 text-[#7AE36A] shrink-0" />
+                <div className="flex items-center gap-2.5 text-xs text-slate-600 pt-1">
+                  <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0" />
                   <span>مستقر در مجموعه دانشگاهی و شتابدهنده تکا — تهران، خیابان آزادی</span>
                 </div>
               </div>
@@ -242,7 +244,7 @@ export default async function AboutPage() {
             {WORKFLOW_STEPS.map((item) => (
               <div
                 key={item.step}
-                className="bg-white rounded-2xl border border-gray-200 p-6 space-y-3 shadow-xs"
+                className="bg-white rounded-2xl border border-slate-200 p-6 space-y-3 shadow-sm"
               >
                 <span className="inline-block font-mono text-2xl font-black text-emerald-700 tabular-nums">
                   {item.step}
@@ -256,29 +258,29 @@ export default async function AboutPage() {
       </section>
 
       {/* Bottom CTA */}
-      <section className="py-14 bg-[#042A1B] text-white border-t border-[#7AE36A]/20">
+      <section className="py-14 bg-gradient-to-l from-emerald-50/80 via-white to-indigo-50/40 text-slate-900 border-t border-slate-200/80">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 text-center space-y-5">
-          <div className="inline-flex items-center gap-2 text-xs font-bold text-[#7AE36A]">
+          <div className="inline-flex items-center gap-2 text-xs font-bold text-emerald-700">
             <Users className="h-4 w-4" />
             <span>همراهی با جامعه برنامه‌نویسان تکا</span>
           </div>
-          <h2 className="text-2xl sm:text-3xl font-black">
+          <h2 className="text-2xl sm:text-3xl font-black text-slate-900">
             سوالی درباره سرفصل‌ها یا همکاری دانشگاهی دارید؟
           </h2>
-          <p className="text-sm text-white/75 max-w-xl mx-auto leading-relaxed">
+          <p className="text-sm text-slate-600 max-w-xl mx-auto leading-relaxed">
             تیم علمی و فنی تکا آماده پاسخگویی به پرسش‌های دانشجویان، اساتید و شرکت‌های متقاضی جذب کارآموز است.
           </p>
           <div className="pt-2 flex flex-wrap justify-center gap-3">
             <Link
               href="/contact"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-[#7AE36A] text-[#042A1B] rounded-xl font-bold text-sm hover:bg-[#6acf5a] transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-emerald-600 text-white rounded-xl font-bold text-sm hover:bg-emerald-700 transition-colors shadow-sm"
             >
               <span>تماس با تیم تکا</span>
               <ArrowLeft className="h-4 w-4" />
             </Link>
             <Link
               href="/docs"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-white/10 hover:bg-white/15 text-white rounded-xl font-semibold text-sm border border-white/20 transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-white hover:bg-slate-50 text-slate-900 rounded-xl font-semibold text-sm border border-slate-200 transition-colors shadow-sm"
             >
               <span>ورود به بخش مستندات</span>
             </Link>

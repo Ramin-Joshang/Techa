@@ -167,19 +167,19 @@ export default function VerifyOtpForm() {
   };
 
   return (
-    <div className="bg-[#042A1B]/90 backdrop-blur-md border border-[#7AE36A]/20 rounded-2xl p-4 sm:p-8 shadow-2xl">
+    <div className="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-8 shadow-xl shadow-slate-900/5">
       {/* Brand & Heading */}
       <div className="text-center mb-8">
-        <Link href="/" className="inline-block text-2xl font-black text-white tracking-wider mb-2">
-          TECH<span className="text-[#7AE36A]">A</span>
+        <Link href="/" className="inline-block text-2xl font-black text-slate-950 tracking-wider mb-2">
+          TECH<span className="text-emerald-600">A</span>
         </Link>
-        <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-[#7AE36A]/10 text-[#7AE36A] mb-3">
+        <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-600 mb-3">
           <ShieldCheck className="w-6 h-6" />
         </div>
-        <h1 className="text-xl sm:text-2xl font-bold text-white mb-2">{getPurposeLabel()}</h1>
-        <p className="text-sm text-slate-300">
+        <h1 className="text-xl sm:text-2xl font-extrabold text-slate-950 mb-2">{getPurposeLabel()}</h1>
+        <p className="text-sm text-slate-500">
           کد ۶ رقمی ارسال‌شده به شماره{' '}
-          <span className="font-mono text-[#7AE36A] font-semibold" dir="ltr">
+          <span className="font-mono text-emerald-700 font-bold" dir="ltr">
             {phone || 'موبایل شما'}
           </span>{' '}
           را وارد کنید
@@ -190,9 +190,9 @@ export default function VerifyOtpForm() {
       {errorMessage && (
         <div
           role="alert"
-          className="mb-6 p-4 rounded-xl bg-red-950/60 border border-red-500/40 text-red-200 text-sm flex items-start gap-3"
+          className="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm flex items-start gap-3"
         >
-          <AlertCircle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
+          <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
           <div className="leading-relaxed">{errorMessage}</div>
         </div>
       )}
@@ -200,9 +200,9 @@ export default function VerifyOtpForm() {
       {resendSuccess && (
         <div
           role="status"
-          className="mb-6 p-4 rounded-xl bg-emerald-950/60 border border-[#7AE36A]/40 text-[#7AE36A] text-sm flex items-center gap-2"
+          className="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex items-center gap-2"
         >
-          <RotateCw className="w-4 h-4 animate-spin text-[#7AE36A]" />
+          <RotateCw className="w-4 h-4 animate-spin text-emerald-600" />
           <span>کد جدید با موفقیت ارسال شد.</span>
         </div>
       )}
@@ -210,7 +210,7 @@ export default function VerifyOtpForm() {
       {/* 6-Digit OTP Form */}
       <form onSubmit={handleSubmit} className="space-y-6" noValidate>
         <div>
-          <label className="block text-xs font-semibold text-slate-300 mb-3 text-center">
+          <label className="block text-xs font-semibold text-slate-700 mb-3 text-center">
             کد اعتبارسنجی پیامکی
           </label>
           <div className="flex items-center justify-center gap-1.5 sm:gap-2.5" dir="ltr">
@@ -228,7 +228,7 @@ export default function VerifyOtpForm() {
                 onKeyDown={(e) => handleKeyDown(idx, e)}
                 onPaste={handlePaste}
                 disabled={isLoading}
-                className="w-9 h-11 sm:w-12 sm:h-14 text-center font-mono text-lg sm:text-2xl font-bold bg-[#02180F] border border-[#7AE36A]/30 text-white rounded-xl focus:outline-none focus:border-[#7AE36A] focus:ring-2 focus:ring-[#7AE36A]/30 transition-all disabled:opacity-50"
+                className="w-9 h-11 sm:w-12 sm:h-14 text-center font-mono text-lg sm:text-2xl font-bold bg-slate-50/70 border border-slate-200 text-slate-950 rounded-xl focus:bg-white focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 transition-all disabled:opacity-50"
               />
             ))}
           </div>
@@ -237,9 +237,9 @@ export default function VerifyOtpForm() {
         {/* Resend Cooldown Counter & Action */}
         <div className="text-center">
           {cooldown > 0 ? (
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-500">
               ارسال مجدد کد پس از{' '}
-              <span className="font-mono font-bold text-[#7AE36A]">
+              <span className="font-mono font-bold text-emerald-700">
                 {Math.floor(cooldown / 60)}:{String(cooldown % 60).padStart(2, '0')}
               </span>{' '}
               امکان‌پذیر است
@@ -249,7 +249,7 @@ export default function VerifyOtpForm() {
               type="button"
               onClick={handleResend}
               disabled={isResending || isLoading}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7AE36A] hover:underline cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 hover:text-emerald-800 hover:underline cursor-pointer disabled:opacity-50"
             >
               <RotateCw className={`w-3.5 h-3.5 ${isResending ? 'animate-spin' : ''}`} />
               <span>ارسال مجدد کد پیامکی</span>
@@ -261,7 +261,7 @@ export default function VerifyOtpForm() {
         <button
           type="submit"
           disabled={isLoading || digits.join('').length !== 6}
-          className="w-full py-3.5 px-4 bg-[#7AE36A] hover:bg-[#6bd65b] active:scale-[0.99] text-[#042A1B] font-bold text-sm rounded-xl shadow-lg shadow-[#7AE36A]/20 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+          className="w-full py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
         >
           {isLoading ? (
             <>
@@ -275,12 +275,12 @@ export default function VerifyOtpForm() {
       </form>
 
       {/* Return Links */}
-      <div className="mt-8 pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
-        <Link href="/login" className="hover:text-white transition-colors inline-flex items-center gap-1">
+      <div className="mt-8 pt-6 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+        <Link href="/login" className="hover:text-emerald-700 font-semibold transition-colors inline-flex items-center gap-1">
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>بازگشت به صفحه ورود</span>
         </Link>
-        <Link href="/" className="hover:text-white transition-colors">
+        <Link href="/" className="hover:text-slate-900 font-semibold transition-colors">
           صفحه اصلی
         </Link>
       </div>

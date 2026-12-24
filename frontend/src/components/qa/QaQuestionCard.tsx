@@ -61,7 +61,7 @@ export default function QaQuestionCard({
           aria-pressed={question.hasUserUpvoted}
           className={`w-12 py-2 rounded-xl border flex flex-col items-center justify-center gap-0.5 transition-colors tabular-nums ${
             question.hasUserUpvoted
-              ? 'bg-[#042A1B] border-[#042A1B] text-[#7AE36A]'
+              ? 'bg-emerald-600 border-emerald-600 text-white shadow-sm'
               : 'bg-slate-50 border-slate-200 text-slate-600 hover:border-emerald-400 hover:text-emerald-800 hover:bg-emerald-50/60'
           } disabled:cursor-default`}
         >
@@ -114,8 +114,8 @@ export default function QaQuestionCard({
             {question.hasInstructorReply && (
               <>
                 <span className="text-slate-300" aria-hidden="true">·</span>
-                <span className="inline-flex items-center gap-1 text-emerald-800">
-                  <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+                <span className="inline-flex items-center gap-1 text-indigo-700 font-bold">
+                  <ShieldCheck className="h-3.5 w-3.5 text-indigo-600" />
                   <span>پاسخ مدرس</span>
                 </span>
               </>

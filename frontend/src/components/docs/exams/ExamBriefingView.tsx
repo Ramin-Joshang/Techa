@@ -142,8 +142,8 @@ export default function ExamBriefingView({ examId }: ExamBriefingViewProps) {
   if (!isAuthenticated) {
     return (
       <div className="max-w-xl mx-auto px-4 py-16">
-        <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-xs space-y-4">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#042A1B] text-[#7AE36A]">
+        <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm space-y-4">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-700">
             <Lock className="h-6 w-6" />
           </div>
           <h1 className="text-xl font-extrabold text-slate-950">ورود به حساب کاربری الزامی است</h1>
@@ -153,7 +153,7 @@ export default function ExamBriefingView({ examId }: ExamBriefingViewProps) {
           <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
             <Link
               href={`/login?redirect=${encodeURIComponent(`/exams/${examId}`)}`}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#042A1B] px-5 py-2.5 text-sm font-bold text-[#7AE36A] hover:bg-[#053723] transition-colors"
+              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 transition-colors"
             >
               <span>ورود / ثبت‌نام</span>
               <ArrowLeft className="h-4 w-4" />
@@ -176,7 +176,7 @@ export default function ExamBriefingView({ examId }: ExamBriefingViewProps) {
 
     return (
       <div className="max-w-xl mx-auto px-4 py-16">
-        <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-xs space-y-4">
+        <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm space-y-4">
           <div
             className={`mx-auto flex h-12 w-12 items-center justify-center rounded-2xl ${
               isPaywall
@@ -201,7 +201,7 @@ export default function ExamBriefingView({ examId }: ExamBriefingViewProps) {
               <button
                 type="button"
                 onClick={() => void loadBriefing()}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#042A1B] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#053723] transition-colors"
+                className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 transition-colors"
               >
                 <RefreshCw className="h-4 w-4" />
                 <span>تلاش مجدد</span>
@@ -255,41 +255,41 @@ export default function ExamBriefingView({ examId }: ExamBriefingViewProps) {
       </nav>
 
       {/* Hero Overview Card */}
-      <section className="rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-xs">
-        <div className="bg-[#042A1B] text-white p-6 sm:p-8 border-b border-[#7AE36A]/20">
+      <section className="rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-sm">
+        <div className="bg-gradient-to-l from-indigo-50/75 via-white to-slate-50 text-slate-900 p-6 sm:p-8 border-b border-slate-200/80">
           <div className="flex flex-col md:flex-row md:items-start justify-between gap-5">
             <div className="space-y-3 min-w-0">
               <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 border border-white/15 px-2.5 py-1 font-bold text-[#7AE36A]">
+                <span className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-50 border border-indigo-200 px-2.5 py-1 font-bold text-indigo-700">
                   <ClipboardCheck className="h-3.5 w-3.5" />
                   <span>{typeMeta.label}</span>
                 </span>
                 {exam.chapterTitle && (
-                  <span className="text-white/75 font-medium">فصل: {exam.chapterTitle}</span>
+                  <span className="text-slate-500 font-medium">فصل: {exam.chapterTitle}</span>
                 )}
               </div>
 
-              <h1 className="text-2xl sm:text-3xl font-black tracking-tight leading-snug text-balance">
+              <h1 className="text-2xl sm:text-3xl font-black tracking-tight leading-snug text-balance text-slate-900">
                 {exam.title}
               </h1>
 
               {exam.description && (
-                <p className="text-sm text-white/80 leading-relaxed max-w-3xl">
+                <p className="text-sm text-slate-600 leading-relaxed max-w-3xl">
                   {exam.description}
                 </p>
               )}
             </div>
 
             {eligibility.passed && typeof eligibility.bestScorePercent === 'number' && (
-              <div className="shrink-0 rounded-2xl border border-[#7AE36A]/35 bg-[#7AE36A]/15 px-4 py-3 text-right">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-[#7AE36A]">
+              <div className="shrink-0 rounded-2xl border border-emerald-200 bg-emerald-50/80 px-4 py-3 text-right">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-700">
                   <CheckCircle2 className="h-4 w-4" />
                   <span>قبول‌شده در این آزمون</span>
                 </div>
-                <p className="mt-1 text-2xl font-black text-white tabular-nums">
+                <p className="mt-1 text-2xl font-black text-emerald-950 tabular-nums">
                   {formatPersianNumber(eligibility.bestScorePercent, 1)}٪
                 </p>
-                <p className="text-[11px] text-white/70">بهترین نمره ثبت‌شده</p>
+                <p className="text-[11px] text-emerald-800/75">بهترین نمره ثبت‌شده</p>
               </div>
             )}
           </div>
@@ -300,7 +300,7 @@ export default function ExamBriefingView({ examId }: ExamBriefingViewProps) {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <div className="rounded-xl border border-slate-200/90 bg-slate-50/70 p-4 space-y-1">
               <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
-                <HelpCircle className="h-4 w-4 text-emerald-700" />
+                <HelpCircle className="h-4 w-4 text-indigo-600" />
                 <span>تعداد سوالات</span>
               </div>
               <p className="text-base font-extrabold text-slate-950 tabular-nums">
@@ -315,7 +315,7 @@ export default function ExamBriefingView({ examId }: ExamBriefingViewProps) {
 
             <div className="rounded-xl border border-slate-200/90 bg-slate-50/70 p-4 space-y-1">
               <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
-                <Clock className="h-4 w-4 text-emerald-700" />
+                <Clock className="h-4 w-4 text-indigo-600" />
                 <span>مدت زمان آزمون</span>
               </div>
               <p className="text-base font-extrabold text-slate-950 tabular-nums">
@@ -326,7 +326,7 @@ export default function ExamBriefingView({ examId }: ExamBriefingViewProps) {
 
             <div className="rounded-xl border border-slate-200/90 bg-slate-50/70 p-4 space-y-1">
               <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
-                <Target className="h-4 w-4 text-emerald-700" />
+                <Target className="h-4 w-4 text-emerald-600" />
                 <span>حد نصاب قبولی</span>
               </div>
               <p className="text-base font-extrabold text-slate-950 tabular-nums">
@@ -337,7 +337,7 @@ export default function ExamBriefingView({ examId }: ExamBriefingViewProps) {
 
             <div className="rounded-xl border border-slate-200/90 bg-slate-50/70 p-4 space-y-1">
               <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
-                <ShieldAlert className="h-4 w-4 text-emerald-700" />
+                <ShieldAlert className="h-4 w-4 text-amber-600" />
                 <span>نمره منفی</span>
               </div>
               <p className="text-sm font-extrabold text-slate-950">
@@ -352,7 +352,7 @@ export default function ExamBriefingView({ examId }: ExamBriefingViewProps) {
 
             <div className="rounded-xl border border-slate-200/90 bg-slate-50/70 p-4 space-y-1">
               <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
-                <RotateCcw className="h-4 w-4 text-emerald-700" />
+                <RotateCcw className="h-4 w-4 text-indigo-600" />
                 <span>تعداد فرصت‌های شرکت</span>
               </div>
               <p className="text-sm font-extrabold text-slate-950 tabular-nums">{attemptsLabel}</p>
@@ -371,7 +371,7 @@ export default function ExamBriefingView({ examId }: ExamBriefingViewProps) {
 
             <div className="rounded-xl border border-slate-200/90 bg-slate-50/70 p-4 space-y-1">
               <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
-                <Eye className="h-4 w-4 text-emerald-700" />
+                <Eye className="h-4 w-4 text-indigo-600" />
                 <span>سیاست پاسخ‌نامه</span>
               </div>
               <p className="text-xs font-extrabold text-slate-950 leading-snug">{reviewMeta.label}</p>
@@ -426,7 +426,7 @@ export default function ExamBriefingView({ examId }: ExamBriefingViewProps) {
                 type="button"
                 onClick={handleStartExam}
                 disabled={starting}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#042A1B] px-6 py-3 text-sm font-extrabold text-[#7AE36A] hover:bg-[#053723] transition-colors disabled:opacity-60 shrink-0 whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-sm font-extrabold text-white hover:bg-emerald-700 shadow-sm transition-colors disabled:opacity-60 shrink-0 whitespace-nowrap"
               >
                 {starting ? (
                   <>
@@ -446,11 +446,11 @@ export default function ExamBriefingView({ examId }: ExamBriefingViewProps) {
               <div className="flex items-start gap-3">
                 <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-800">
                   {eligibility.blockReason === 'COOLDOWN_ACTIVE' ? (
-                    <Hourglass className="h-4.5 w-4.5" />
+                    <Hourglass className="h-[18px] w-[18px]" />
                   ) : eligibility.blockReason === 'INSUFFICIENT_COURSE_PROGRESS' ? (
-                    <Lock className="h-4.5 w-4.5" />
+                    <Lock className="h-[18px] w-[18px]" />
                   ) : (
-                    <AlertTriangle className="h-4.5 w-4.5" />
+                    <AlertTriangle className="h-[18px] w-[18px]" />
                   )}
                 </div>
                 <div className="space-y-1 min-w-0 flex-1">
@@ -475,7 +475,7 @@ export default function ExamBriefingView({ examId }: ExamBriefingViewProps) {
                   </div>
                   <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-[#042A1B] transition-all duration-500"
+                      className="h-full rounded-full bg-indigo-600 transition-all duration-500"
                       style={{
                         width: `${Math.min(100, Math.max(0, eligibility.currentCourseProgressPercent))}%`,
                       }}
@@ -494,11 +494,11 @@ export default function ExamBriefingView({ examId }: ExamBriefingViewProps) {
               )}
 
               {eligibility.blockReason === 'COOLDOWN_ACTIVE' && liveCooldownText && (
-                <div className="rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="font-semibold text-sky-900">
+                <div className="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="font-semibold text-indigo-900">
                     زمان باقی‌مانده تا بازگشایی تلاش بعدی:
                   </span>
-                  <span className="font-extrabold text-sky-800 tabular-nums">{liveCooldownText}</span>
+                  <span className="font-extrabold text-indigo-800 tabular-nums">{liveCooldownText}</span>
                 </div>
               )}
             </div>
@@ -507,10 +507,10 @@ export default function ExamBriefingView({ examId }: ExamBriefingViewProps) {
       </section>
 
       {/* Past Attempts History */}
-      <section className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs">
+      <section className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
         <div className="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
           <h2 className="text-base font-extrabold text-slate-950 flex items-center gap-2">
-            <Award className="h-4.5 w-4.5 text-emerald-700" />
+            <Award className="h-[18px] w-[18px] text-indigo-600" />
             <span>تاریخچه تلاش‌های شما</span>
           </h2>
           <span className="text-xs font-semibold text-slate-500 tabular-nums">

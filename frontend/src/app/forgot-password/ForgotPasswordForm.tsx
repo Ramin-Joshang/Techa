@@ -59,17 +59,17 @@ export default function ForgotPasswordForm() {
   };
 
   return (
-    <div className="bg-[#042A1B]/90 backdrop-blur-md border border-[#7AE36A]/20 rounded-2xl p-4 sm:p-8 shadow-2xl">
+    <div className="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-8 shadow-xl shadow-slate-900/5">
       {/* Brand & Heading */}
       <div className="text-center mb-8">
-        <Link href="/" className="inline-block text-2xl font-black text-white tracking-wider mb-2">
-          TECH<span className="text-[#7AE36A]">A</span>
+        <Link href="/" className="inline-block text-2xl font-black text-slate-950 tracking-wider mb-2">
+          TECH<span className="text-emerald-600">A</span>
         </Link>
-        <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-[#7AE36A]/10 text-[#7AE36A] mb-3">
+        <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-600 mb-3">
           <KeyRound className="w-6 h-6" />
         </div>
-        <h1 className="text-xl sm:text-2xl font-bold text-white mb-2">بازیابی رمز عبور</h1>
-        <p className="text-sm text-slate-300 leading-relaxed">
+        <h1 className="text-xl sm:text-2xl font-extrabold text-slate-950 mb-2">بازیابی رمز عبور</h1>
+        <p className="text-sm text-slate-500 leading-relaxed">
           شماره موبایل ثبت‌شده در حساب کاربری خود را وارد کنید تا کد بازیابی برای شما پیامک شود
         </p>
       </div>
@@ -78,9 +78,9 @@ export default function ForgotPasswordForm() {
       {errorMessage && (
         <div
           role="alert"
-          className="mb-6 p-4 rounded-xl bg-red-950/60 border border-red-500/40 text-red-200 text-sm flex items-start gap-3"
+          className="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm flex items-start gap-3"
         >
-          <AlertCircle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
+          <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
           <div className="leading-relaxed">{errorMessage}</div>
         </div>
       )}
@@ -88,7 +88,7 @@ export default function ForgotPasswordForm() {
       {/* Form */}
       <form onSubmit={handleSubmit} className="space-y-5" noValidate>
         <div>
-          <label htmlFor="forgot-phone" className="block text-xs font-semibold text-slate-300 mb-2 text-right">
+          <label htmlFor="forgot-phone" className="block text-xs font-semibold text-slate-700 mb-2 text-right">
             شماره موبایل
           </label>
           <div className="relative">
@@ -105,10 +105,10 @@ export default function ForgotPasswordForm() {
               placeholder="09123456789"
               autoComplete="tel"
               disabled={isLoading}
-              className="w-full bg-[#02180F] border border-[#7AE36A]/25 rounded-xl py-3 pr-10 pl-4 text-white text-sm placeholder-slate-500 focus:outline-none focus:border-[#7AE36A] focus:ring-1 focus:ring-[#7AE36A] transition-all disabled:opacity-50"
+              className="w-full bg-slate-50/70 border border-slate-200 rounded-xl py-3 pr-10 pl-4 text-slate-900 text-sm placeholder-slate-400 focus:bg-white focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/15 transition-all disabled:opacity-50"
             />
           </div>
-          <p className="text-[11px] text-slate-400 mt-1 text-right">
+          <p className="text-[11px] text-slate-500 mt-1 text-right">
             به دلایل امنیتی، در صورت وجود حساب فعال کد تایید ارسال خواهد شد.
           </p>
         </div>
@@ -117,7 +117,7 @@ export default function ForgotPasswordForm() {
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full py-3.5 px-4 bg-[#7AE36A] hover:bg-[#6bd65b] active:scale-[0.99] text-[#042A1B] font-bold text-sm rounded-xl shadow-lg shadow-[#7AE36A]/20 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+          className="w-full py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
         >
           {isLoading ? (
             <>
@@ -131,10 +131,10 @@ export default function ForgotPasswordForm() {
       </form>
 
       {/* Switch to Login */}
-      <div className="mt-8 pt-6 border-t border-white/10 text-center">
+      <div className="mt-8 pt-6 border-t border-slate-100 text-center">
         <Link
           href="/login"
-          className="text-xs text-slate-300 hover:text-[#7AE36A] transition-colors inline-flex items-center gap-1.5"
+          className="text-xs font-semibold text-slate-600 hover:text-emerald-700 transition-colors inline-flex items-center gap-1.5"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>بازگشت به صفحه ورود</span>

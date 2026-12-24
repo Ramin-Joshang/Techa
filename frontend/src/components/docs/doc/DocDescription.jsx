@@ -30,7 +30,7 @@ const DocDescription = ({ description }) => {
             </div>
             <button
                 onClick={() => setShowFullDescription(!showFullDescription)}
-                className="mt-2 flex items-center font-semibold gap-2 text-[#7AE36A]"
+                className="mt-2 flex items-center font-semibold gap-2 text-emerald-600 hover:text-emerald-700"
             >
                 {showFullDescription ? 'مشاهده کمتر' : 'مشاهده بیشتر'}
                 <span

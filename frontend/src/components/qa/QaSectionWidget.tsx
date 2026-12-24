@@ -154,7 +154,7 @@ export default function QaSectionWidget({
           <button
             type="button"
             onClick={handleOpenAsk}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#042A1B] hover:bg-[#053723] text-[#7AE36A] text-xs font-extrabold transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition-colors whitespace-nowrap shadow-sm"
           >
             <MessageSquarePlus className="h-4 w-4" />
             <span>طرح سوال</span>
@@ -176,7 +176,7 @@ export default function QaSectionWidget({
               onClick={() => setScopeFilter(tab.id)}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap ${
                 scopeFilter === tab.id
-                  ? 'bg-white text-slate-950 shadow-2xs'
+                  ? 'bg-white text-slate-950 shadow-sm'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >

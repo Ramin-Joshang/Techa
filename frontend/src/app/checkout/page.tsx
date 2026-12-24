@@ -197,7 +197,7 @@ export default function CheckoutPage() {
           <div className="flex items-center justify-center gap-3 pt-2">
             <Link
               href="/cart"
-              className="rounded-xl bg-[#042A1B] text-white px-5 py-2.5 text-sm font-bold"
+              className="rounded-xl bg-slate-900 hover:bg-slate-800 text-white px-5 py-2.5 text-sm font-bold transition-colors"
             >
               بازگشت به سبد خرید
             </Link>
@@ -225,7 +225,7 @@ export default function CheckoutPage() {
           <div className="flex items-center justify-center gap-3 pt-1">
             <Link
               href="/docs"
-              className="rounded-xl bg-[#042A1B] hover:bg-[#053723] text-white px-6 py-3 text-sm font-extrabold transition-colors"
+              className="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 text-sm font-extrabold transition-colors shadow-sm"
             >
               مشاهده دوره‌ها
             </Link>
@@ -445,7 +445,7 @@ export default function CheckoutPage() {
 
               <div className="pt-3.5 border-t border-slate-200/80 flex items-baseline justify-between">
                 <dt className="font-extrabold text-slate-950">مبلغ نهایی قابل پرداخت</dt>
-                <dd className="text-xl font-black text-[#042A1B]">
+                <dd className="text-xl font-black text-emerald-700">
                   {formatToman(preview.finalAmount)}
                 </dd>
               </div>
@@ -455,11 +455,11 @@ export default function CheckoutPage() {
               type="button"
               onClick={handleCheckoutSubmit}
               disabled={submitting || redirectingNotice}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#042A1B] hover:bg-[#053723] text-white py-3.5 px-5 text-sm font-extrabold transition-colors disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white py-3.5 px-5 text-sm font-extrabold transition-colors disabled:opacity-60 shadow-sm"
             >
               {submitting || redirectingNotice ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin text-[#7AE36A]" />
+                  <Loader2 className="h-4 w-4 animate-spin" />
                   <span>
                     {redirectingNotice
                       ? 'در حال انتقال به درگاه سامان...'
@@ -468,12 +468,12 @@ export default function CheckoutPage() {
                 </>
               ) : preview.isFreeCheckout ? (
                 <>
-                  <Sparkles className="h-4 w-4 text-[#7AE36A]" />
+                  <Sparkles className="h-4 w-4" />
                   <span>ثبت‌نام رایگان و فعال‌سازی فوری</span>
                 </>
               ) : (
                 <>
-                  <Lock className="h-4 w-4 text-[#7AE36A]" />
+                  <Lock className="h-4 w-4" />
                   <span>پرداخت آنلاین از طریق درگاه سامان</span>
                 </>
               )}

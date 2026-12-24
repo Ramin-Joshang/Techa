@@ -3,11 +3,11 @@ import { ChevronDown } from 'lucide-react';
 
 const AccordionItem = ({ title, content, isOpen, onClick }) => {
     return (
-        <div className="border-b border-[#D0DDD1] py-5 cursor-pointer">
+        <div className="border-b border-slate-200 py-5 cursor-pointer">
             <div className="flex items-center justify-between" onClick={onClick}>
-                <p className="text-[19px] font-medium text-black">{title}</p>
+                <p className="text-[19px] font-medium text-slate-900">{title}</p>
                 <span
-                    className={`text-[#7AE36A] transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`}
+                    className={`text-emerald-600 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`}
                 >
                     <ChevronDown />
                 </span>

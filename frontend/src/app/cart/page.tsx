@@ -90,7 +90,7 @@ export default function CartPage() {
     return (
       <div className="min-h-[65vh] bg-slate-50/70 border-t border-slate-200/80 py-14 px-4">
         <div className="mx-auto max-w-lg rounded-2xl border border-slate-200/90 bg-white p-8 text-center space-y-5">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#042A1B] text-[#7AE36A]">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 border border-emerald-200/80 text-emerald-600">
             <ShoppingCart className="h-7 w-7" />
           </div>
           <div className="space-y-2">
@@ -107,9 +107,9 @@ export default function CartPage() {
                   ? `/login?redirect=${encodeURIComponent(`/cart?coupon=${pendingCoupon}`)}`
                   : '/login?redirect=%2Fcart'
               }
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#042A1B] hover:bg-[#053723] text-white px-6 py-3 text-sm font-extrabold transition-colors"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 text-sm font-extrabold transition-colors shadow-sm"
             >
-              <LogIn className="h-4 w-4 text-[#7AE36A]" />
+              <LogIn className="h-4 w-4" />
               <span>ورود به حساب کاربری</span>
             </Link>
             <Link
@@ -186,9 +186,9 @@ export default function CartPage() {
             <div className="pt-2">
               <Link
                 href="/docs"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#042A1B] hover:bg-[#053723] text-white px-6 py-3 text-sm font-extrabold transition-colors"
+                className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 text-sm font-extrabold transition-colors shadow-sm"
               >
-                <BookOpen className="h-4 w-4 text-[#7AE36A]" />
+                <BookOpen className="h-4 w-4" />
                 <span>مشاهده فهرست دوره‌ها</span>
               </Link>
             </div>
@@ -333,7 +333,7 @@ export default function CartPage() {
 
                 <div className="pt-3 border-t border-slate-200/80 flex items-baseline justify-between">
                   <dt className="font-extrabold text-slate-950">مبلغ قابل پرداخت</dt>
-                  <dd className="text-lg font-black text-[#042A1B]">
+                  <dd className="text-lg font-black text-emerald-700">
                     {formatToman(cart?.payableAmount ?? 0)}
                   </dd>
                 </div>
@@ -363,10 +363,10 @@ export default function CartPage() {
                       ? `/checkout?coupon=${encodeURIComponent(pendingCoupon)}`
                       : '/checkout'
                   }
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#042A1B] hover:bg-[#053723] text-white py-3.5 px-5 text-sm font-extrabold transition-colors"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white py-3.5 px-5 text-sm font-extrabold transition-colors shadow-sm"
                 >
                   <span>ادامه جهت تسویه حساب</span>
-                  <ArrowLeft className="h-4 w-4 text-[#7AE36A]" />
+                  <ArrowLeft className="h-4 w-4" />
                 </Link>
               ) : (
                 <div className="rounded-xl bg-slate-100 px-4 py-3 text-center text-xs font-semibold text-slate-600">
@@ -394,7 +394,7 @@ export default function CartPage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="clear-cart-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 backdrop-blur-xs p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 backdrop-blur-sm p-4"
         >
           <div className="w-full max-w-md rounded-2xl bg-white border border-slate-200 shadow-2xl p-6 space-y-5">
             <div className="flex items-start justify-between gap-3">

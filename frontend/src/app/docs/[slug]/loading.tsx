@@ -6,18 +6,18 @@ export default function CourseDetailLoading() {
       <div className="h-4 w-64 rounded bg-slate-200" />
 
       <div className="rounded-2xl overflow-hidden border border-slate-200 bg-white">
-        <div className="bg-[#042A1B] p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div className="bg-slate-50 border-b border-slate-200 p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           <div className="lg:col-span-8 space-y-4">
-            <div className="h-4 w-60 rounded bg-white/15" />
-            <div className="h-9 w-3/4 rounded-xl bg-white/20" />
-            <div className="h-4 w-full rounded bg-white/10" />
-            <div className="h-4 w-5/6 rounded bg-white/10" />
+            <div className="h-4 w-60 rounded bg-slate-200" />
+            <div className="h-9 w-3/4 rounded-xl bg-slate-200" />
+            <div className="h-4 w-full rounded bg-slate-200/70" />
+            <div className="h-4 w-5/6 rounded bg-slate-200/70" />
             <div className="flex gap-3 pt-2">
-              <div className="h-11 w-44 rounded-xl bg-[#7AE36A]/40" />
-              <div className="h-11 w-36 rounded-xl bg-white/10" />
+              <div className="h-11 w-44 rounded-xl bg-emerald-200/70" />
+              <div className="h-11 w-36 rounded-xl bg-slate-200" />
             </div>
           </div>
-          <div className="lg:col-span-4 h-48 rounded-2xl bg-white/10" />
+          <div className="lg:col-span-4 h-48 rounded-2xl bg-slate-200/80" />
         </div>
 
         <div className="p-6 sm:p-8 lg:p-10 space-y-6">

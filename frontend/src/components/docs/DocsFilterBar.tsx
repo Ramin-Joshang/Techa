@@ -82,7 +82,7 @@ export default function DocsFilterBar({
   const activeLevel = currentLevel.toLowerCase();
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-4 space-y-3 shadow-xs">
+    <div className="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-4 space-y-3 shadow-sm">
       <div className="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
         {/* Search Input */}
         <form onSubmit={handleSearchSubmit} className="relative flex-1 flex items-center gap-2">
@@ -135,7 +135,7 @@ export default function DocsFilterBar({
                   aria-pressed={isSelected}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
                     isSelected
-                      ? 'bg-white text-emerald-800 shadow-xs border border-slate-200/80 font-bold'
+                      ? 'bg-white text-emerald-800 shadow-sm border border-slate-200/80 font-bold'
                       : 'text-slate-600 hover:text-slate-900'
                   } ${isPending ? 'opacity-70 cursor-wait' : ''}`}
                 >

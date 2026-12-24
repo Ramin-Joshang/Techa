@@ -156,23 +156,27 @@ export default function QaHubClient() {
 
   return (
     <div className="min-h-dvh bg-slate-50">
-      {/* Dark Brand Hero */}
-      <section className="relative overflow-hidden bg-[#042A1B] text-white border-b border-[#7AE36A]/20">
+      {/* Light Editorial Hero */}
+      <section className="relative overflow-hidden bg-gradient-to-b from-indigo-50/55 via-white to-white text-slate-900 border-b border-slate-200/80">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-28 -left-24 h-80 w-80 rounded-full bg-[#7AE36A]/10 blur-3xl"
+          className="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-indigo-200/25 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-16 right-1/4 h-56 w-56 rounded-full bg-emerald-200/20 blur-3xl"
         />
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div className="max-w-2xl space-y-3">
-              <div className="inline-flex items-center gap-2 text-xs font-extrabold text-[#7AE36A]">
-                <MessageSquareText className="h-4 w-4" />
+              <div className="inline-flex items-center gap-2 text-xs font-extrabold text-indigo-700">
+                <MessageSquareText className="h-4 w-4 text-indigo-600" />
                 <span>انجمن تخصصی برنامه‌نویسان تکا</span>
               </div>
-              <h1 className="text-2xl sm:text-4xl font-black tracking-tight leading-[1.2] text-balance">
+              <h1 className="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight leading-[1.2] text-balance">
                 مرکز پرسش و پاسخ یکپارچه
               </h1>
-              <p className="text-sm sm:text-[15px] text-white/80 leading-7">
+              <p className="text-sm sm:text-[15px] text-slate-600 leading-7">
                 سوالات فنی، خطاهای کدنویسی و پرسش‌های مربوط به دوره‌ها را مطرح کنید تا مدرسان تکا و
                 جامعه برنامه‌نویسان سریع و دقیق پاسخ دهند.
               </p>
@@ -182,14 +186,14 @@ export default function QaHubClient() {
               <button
                 type="button"
                 onClick={handleOpenAsk}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#7AE36A] hover:bg-[#6acf5a] text-[#042A1B] text-sm font-black transition-colors whitespace-nowrap shadow-lg shadow-[#7AE36A]/15"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-black transition-colors whitespace-nowrap shadow-sm"
               >
                 <MessageSquarePlus className="h-4 w-4" />
                 <span>طرح سوال جدید</span>
               </button>
               <Link
                 href="/docs"
-                className="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-sm font-bold transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 text-sm font-bold transition-colors whitespace-nowrap shadow-sm"
               >
                 <span>مشاهده دوره‌ها</span>
               </Link>
@@ -198,20 +202,20 @@ export default function QaHubClient() {
 
           {/* Embedded Search Bar */}
           <div className="mt-7 max-w-2xl relative">
-            <Search className="h-4 w-4 text-[#7AE36A] absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="h-4 w-4 text-slate-400 absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="جستجو در عنوان، متن یا برچسب سوالات (مثلاً useEffect، TypeScript، CORS)..."
-              className="w-full rounded-2xl bg-[#053723] border border-[#7AE36A]/30 focus:border-[#7AE36A] pr-11 pl-10 py-3.5 text-sm text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-[#7AE36A]/20"
+              className="w-full rounded-2xl bg-white border border-slate-200 focus:border-emerald-600 pr-11 pl-10 py-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-600/15 shadow-sm"
             />
             {searchInput && (
               <button
                 type="button"
                 onClick={() => setSearchInput('')}
                 aria-label="پاک کردن جستجو"
-                className="absolute left-3 top-1/2 -translate-y-1/2 p-1 rounded-lg text-white/60 hover:text-white hover:bg-white/10"
+                className="absolute left-3 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -240,7 +244,7 @@ export default function QaHubClient() {
                       }}
                       className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap ${
                         scope === t.value
-                          ? 'bg-[#042A1B] text-[#7AE36A] shadow-2xs'
+                          ? 'bg-slate-900 text-white shadow-sm'
                           : 'text-slate-600 hover:text-slate-900'
                       }`}
                     >
@@ -362,7 +366,7 @@ export default function QaHubClient() {
                   <button
                     type="button"
                     onClick={handleOpenAsk}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#042A1B] hover:bg-[#053723] text-[#7AE36A] text-xs font-extrabold transition-colors"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition-colors shadow-sm"
                   >
                     <MessageSquarePlus className="h-4 w-4" />
                     <span>طرح اولین سوال</span>
@@ -430,7 +434,7 @@ export default function QaHubClient() {
                         onClick={() => handleTagSelect(t.tag)}
                         className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono transition-colors ${
                           active
-                            ? 'bg-[#042A1B] text-[#7AE36A] font-bold'
+                            ? 'bg-slate-900 text-white font-bold'
                             : 'bg-slate-50 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800'
                         }`}
                         dir="ltr"

@@ -96,20 +96,20 @@ export default function ResetPasswordForm() {
 
   if (isSuccess) {
     return (
-      <div className="bg-[#042A1B]/95 backdrop-blur-md border border-[#7AE36A]/30 rounded-2xl p-4 sm:p-8 shadow-2xl text-center">
-        <div className="w-16 h-16 bg-[#7AE36A]/10 border border-[#7AE36A]/30 rounded-2xl flex items-center justify-center mx-auto mb-5 text-[#7AE36A]">
+      <div className="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-8 shadow-xl shadow-slate-900/5 text-center">
+        <div className="w-16 h-16 bg-emerald-50 border border-emerald-200 rounded-2xl flex items-center justify-center mx-auto mb-5 text-emerald-600">
           <CheckCircle2 className="w-9 h-9" />
         </div>
 
-        <h1 className="text-xl sm:text-2xl font-black text-white mb-3">رمز عبور با موفقیت تغییر کرد</h1>
+        <h1 className="text-xl sm:text-2xl font-black text-slate-950 mb-3">رمز عبور با موفقیت تغییر کرد</h1>
 
-        <p className="text-slate-300 text-sm leading-relaxed mb-6">
+        <p className="text-slate-600 text-sm leading-relaxed mb-6">
           کلیه نشست‌های فعال قبلی به دلایل امنیتی لغو شدند. در حال انتقال به صفحه ورود...
         </p>
 
         <Link
           href="/login"
-          className="inline-flex items-center justify-center gap-2 w-full py-3.5 px-4 bg-[#7AE36A] hover:bg-[#6bd65b] text-[#042A1B] font-bold text-sm rounded-xl shadow-lg shadow-[#7AE36A]/20 transition-all"
+          className="inline-flex items-center justify-center gap-2 w-full py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow-sm transition-all"
         >
           <span>ورود با رمز عبور جدید</span>
           <ArrowLeft className="w-4 h-4" />
@@ -119,17 +119,17 @@ export default function ResetPasswordForm() {
   }
 
   return (
-    <div className="bg-[#042A1B]/90 backdrop-blur-md border border-[#7AE36A]/20 rounded-2xl p-4 sm:p-8 shadow-2xl">
+    <div className="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-8 shadow-xl shadow-slate-900/5">
       {/* Brand & Heading */}
       <div className="text-center mb-8">
-        <Link href="/" className="inline-block text-2xl font-black text-white tracking-wider mb-2">
-          TECH<span className="text-[#7AE36A]">A</span>
+        <Link href="/" className="inline-block text-2xl font-black text-slate-950 tracking-wider mb-2">
+          TECH<span className="text-emerald-600">A</span>
         </Link>
-        <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-[#7AE36A]/10 text-[#7AE36A] mb-3">
+        <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-600 mb-3">
           <KeyRound className="w-6 h-6" />
         </div>
-        <h1 className="text-xl sm:text-2xl font-bold text-white mb-2">تعیین رمز عبور جدید</h1>
-        <p className="text-sm text-slate-300">
+        <h1 className="text-xl sm:text-2xl font-extrabold text-slate-950 mb-2">تعیین رمز عبور جدید</h1>
+        <p className="text-sm text-slate-500">
           کد تایید پیامکی و رمز عبور جدید خود را وارد نمایید
         </p>
       </div>
@@ -138,9 +138,9 @@ export default function ResetPasswordForm() {
       {errorMessage && (
         <div
           role="alert"
-          className="mb-6 p-4 rounded-xl bg-red-950/60 border border-red-500/40 text-red-200 text-sm flex items-start gap-3"
+          className="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm flex items-start gap-3"
         >
-          <AlertCircle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
+          <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
           <div className="leading-relaxed">{errorMessage}</div>
         </div>
       )}
@@ -149,8 +149,8 @@ export default function ResetPasswordForm() {
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
         {/* OTP Code */}
         <div>
-          <label htmlFor="reset-code" className="block text-xs font-semibold text-slate-300 mb-1.5 text-right">
-            کد ۶ رقمی پیامک‌شده <span className="text-[#7AE36A]">*</span>
+          <label htmlFor="reset-code" className="block text-xs font-semibold text-slate-700 mb-1.5 text-right">
+            کد ۶ رقمی پیامک‌شده <span className="text-rose-500">*</span>
           </label>
           <input
             id="reset-code"
@@ -162,14 +162,14 @@ export default function ResetPasswordForm() {
             onChange={(e) => setCode(e.target.value)}
             placeholder="123456"
             disabled={isLoading}
-            className="w-full bg-[#02180F] border border-[#7AE36A]/25 rounded-xl py-2.5 px-3 text-center text-white text-lg font-mono tracking-widest placeholder-slate-500 focus:outline-none focus:border-[#7AE36A] focus:ring-1 focus:ring-[#7AE36A] transition-all disabled:opacity-50"
+            className="w-full bg-slate-50/70 border border-slate-200 rounded-xl py-2.5 px-3 text-center text-slate-950 text-lg font-mono tracking-widest placeholder-slate-400 focus:bg-white focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/15 transition-all disabled:opacity-50"
           />
         </div>
 
         {/* New Password */}
         <div>
-          <label htmlFor="reset-password" className="block text-xs font-semibold text-slate-300 mb-1.5 text-right">
-            رمز عبور جدید <span className="text-[#7AE36A]">*</span> <span className="text-[11px] text-slate-400">(حداقل ۱۲ کاراکتر شامل حروف و اعداد)</span>
+          <label htmlFor="reset-password" className="block text-xs font-semibold text-slate-700 mb-1.5 text-right">
+            رمز عبور جدید <span className="text-rose-500">*</span> <span className="text-[11px] text-slate-400">(حداقل ۱۲ کاراکتر شامل حروف و اعداد)</span>
           </label>
           <div className="relative">
             <div className="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-slate-400">
@@ -185,14 +185,14 @@ export default function ResetPasswordForm() {
               placeholder="••••••••••••"
               autoComplete="new-password"
               disabled={isLoading}
-              className="w-full bg-[#02180F] border border-[#7AE36A]/25 rounded-xl py-2.5 pr-10 pl-11 text-white text-sm placeholder-slate-500 focus:outline-none focus:border-[#7AE36A] focus:ring-1 focus:ring-[#7AE36A] transition-all disabled:opacity-50 font-mono"
+              className="w-full bg-slate-50/70 border border-slate-200 rounded-xl py-2.5 pr-10 pl-11 text-slate-900 text-sm placeholder-slate-400 focus:bg-white focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/15 transition-all disabled:opacity-50 font-mono"
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
               aria-label={showPassword ? 'مخفی کردن رمز عبور' : 'نمایش رمز عبور'}
               disabled={isLoading}
-              className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 hover:text-[#7AE36A] transition-colors focus:outline-none"
+              className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 hover:text-slate-700 transition-colors focus:outline-none"
             >
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
@@ -201,8 +201,8 @@ export default function ResetPasswordForm() {
 
         {/* Confirm New Password */}
         <div>
-          <label htmlFor="reset-confirm-password" className="block text-xs font-semibold text-slate-300 mb-1.5 text-right">
-            تکرار رمز عبور جدید <span className="text-[#7AE36A]">*</span>
+          <label htmlFor="reset-confirm-password" className="block text-xs font-semibold text-slate-700 mb-1.5 text-right">
+            تکرار رمز عبور جدید <span className="text-rose-500">*</span>
           </label>
           <div className="relative">
             <div className="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-slate-400">
@@ -218,7 +218,7 @@ export default function ResetPasswordForm() {
               placeholder="••••••••••••"
               autoComplete="new-password"
               disabled={isLoading}
-              className="w-full bg-[#02180F] border border-[#7AE36A]/25 rounded-xl py-2.5 pr-10 pl-4 text-white text-sm placeholder-slate-500 focus:outline-none focus:border-[#7AE36A] focus:ring-1 focus:ring-[#7AE36A] transition-all disabled:opacity-50 font-mono"
+              className="w-full bg-slate-50/70 border border-slate-200 rounded-xl py-2.5 pr-10 pl-4 text-slate-900 text-sm placeholder-slate-400 focus:bg-white focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/15 transition-all disabled:opacity-50 font-mono"
             />
           </div>
         </div>
@@ -227,7 +227,7 @@ export default function ResetPasswordForm() {
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full mt-4 py-3.5 px-4 bg-[#7AE36A] hover:bg-[#6bd65b] active:scale-[0.99] text-[#042A1B] font-bold text-sm rounded-xl shadow-lg shadow-[#7AE36A]/20 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+          className="w-full mt-4 py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
         >
           {isLoading ? (
             <>
@@ -241,10 +241,10 @@ export default function ResetPasswordForm() {
       </form>
 
       {/* Switch to Login */}
-      <div className="mt-6 pt-5 border-t border-white/10 text-center">
+      <div className="mt-6 pt-5 border-t border-slate-100 text-center">
         <Link
           href="/login"
-          className="text-xs text-slate-300 hover:text-[#7AE36A] transition-colors inline-flex items-center gap-1.5"
+          className="text-xs font-semibold text-slate-600 hover:text-emerald-700 transition-colors inline-flex items-center gap-1.5"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>بازگشت به صفحه ورود</span>

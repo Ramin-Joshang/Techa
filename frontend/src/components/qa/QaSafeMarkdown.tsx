@@ -28,7 +28,7 @@ export function QaCodeBlockView({ code, language = 'plaintext', filename }: QaCo
     <div className="my-3 rounded-xl overflow-hidden border border-slate-800 bg-[#0d131a]">
       <div className="flex items-center justify-between gap-2 px-3.5 py-2 bg-[#141c26] border-b border-slate-800/80 text-xs">
         <div className="flex items-center gap-2 min-w-0 text-slate-300 font-mono" dir="ltr">
-          <FileCode2 className="h-3.5 w-3.5 text-[#7AE36A] shrink-0" />
+          <FileCode2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
           <span className="truncate font-semibold">{filename || language || 'code'}</span>
           {filename && language && (
             <span className="text-[11px] text-slate-500 uppercase shrink-0">{language}</span>
@@ -41,7 +41,7 @@ export function QaCodeBlockView({ code, language = 'plaintext', filename }: QaCo
         >
           {copied ? (
             <>
-              <Check className="h-3.5 w-3.5 text-[#7AE36A]" />
+              <Check className="h-3.5 w-3.5 text-emerald-400" />
               <span>کپی شد</span>
             </>
           ) : (

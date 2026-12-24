@@ -76,7 +76,7 @@ export default function ContactForm() {
           <button
             type="button"
             onClick={() => setSubmittedRecord(null)}
-            className="px-5 py-2.5 rounded-xl bg-[#042A1B] text-white text-xs font-bold hover:bg-[#063d28] transition-colors"
+            className="px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-colors"
           >
             ارسال پیام جدید
           </button>
@@ -88,7 +88,7 @@ export default function ContactForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-white rounded-3xl border border-gray-200 p-6 sm:p-8 space-y-5 shadow-xs"
+      className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-5 shadow-sm"
       noValidate
     >
       <div className="space-y-1">
@@ -177,9 +177,9 @@ export default function ContactForm() {
         </span>
         <button
           type="submit"
-          className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#042A1B] hover:bg-[#07422a] text-white font-bold text-sm transition-colors"
+          className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition-colors shadow-sm"
         >
-          <Send className="h-4 w-4 text-[#7AE36A]" />
+          <Send className="h-4 w-4 text-white" />
           <span>ثبت و ارسال پیام</span>
         </button>
       </div>

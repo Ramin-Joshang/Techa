@@ -148,7 +148,7 @@ export default function DocCard({ course, progress, progressLoading = false }: D
               <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
                 <div
                   className={`h-full rounded-full transition-all duration-500 ${
-                    isCompleted ? 'bg-emerald-600' : 'bg-[#042A1B]'
+                    isCompleted ? 'bg-emerald-600' : 'bg-emerald-500'
                   }`}
                   style={{
                     width: `${Math.min(100, Math.max(0, progress.progressPercent))}%`,
@@ -189,7 +189,7 @@ export default function DocCard({ course, progress, progressLoading = false }: D
               )}
             </div>
 
-            <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#042A1B] group-hover:text-emerald-700 shrink-0 whitespace-nowrap transition-colors">
+            <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-900 group-hover:text-emerald-700 shrink-0 whitespace-nowrap transition-colors">
               <span>مشاهده دوره</span>
               <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-x-1" />
             </span>

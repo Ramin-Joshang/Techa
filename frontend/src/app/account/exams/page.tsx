@@ -146,7 +146,7 @@ export default function AccountExamsPage() {
                 onClick={() => setStatusFilter(tab.key)}
                 className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                   active
-                    ? 'bg-[#042A1B] text-white'
+                    ? 'bg-slate-900 text-white'
                     : 'text-slate-600 hover:text-slate-950 hover:bg-slate-50'
                 }`}
               >
@@ -191,7 +191,7 @@ export default function AccountExamsPage() {
           <button
             type="button"
             onClick={() => void loadExams()}
-            className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#042A1B] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#053723] transition-colors"
+            className="mt-4 inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-slate-800 transition-colors"
           >
             <RefreshCw className="h-4 w-4" />
             <span>تلاش مجدد</span>
@@ -213,7 +213,7 @@ export default function AccountExamsPage() {
           {statusFilter === 'all' && !courseFilter && (
             <Link
               href="/account/courses"
-              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#042A1B] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#053723] transition-colors"
+              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 transition-colors shadow-sm"
             >
               <span>مشاهده دوره‌های من</span>
               <ArrowLeft className="h-4 w-4" />
@@ -282,7 +282,7 @@ function AccountExamCard({
   }
 
   return (
-    <article className="rounded-2xl border border-slate-200/90 bg-white overflow-hidden shadow-xs">
+    <article className="rounded-2xl border border-slate-200/90 bg-white overflow-hidden shadow-sm">
       <div className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1.5 min-w-0">
           <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -355,7 +355,7 @@ function AccountExamCard({
               )}
               <Link
                 href={`/exams/${item.examId}`}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#042A1B] px-4 py-2 text-xs font-bold text-[#7AE36A] hover:bg-[#053723] transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 transition-colors whitespace-nowrap shadow-sm"
               >
                 {item.attemptsUsed > 0 ? (
                   <>

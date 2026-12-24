@@ -51,7 +51,7 @@ const CodeMirrorPane = dynamic(() => import('../content/CodeMirrorPane'), {
   ssr: false,
   loading: () => (
     <div className="flex h-full w-full items-center justify-center bg-[#0d131a] text-xs text-slate-400">
-      <Loader2 className="h-4 w-4 animate-spin ml-2 text-[#7AE36A]" />
+      <Loader2 className="h-4 w-4 animate-spin ml-2 text-emerald-400" />
       <span>در حال آماده‌سازی ویرایشگر کد...</span>
     </div>
   ),
@@ -524,14 +524,14 @@ export default function ExerciseWorkspaceModal({
       role="dialog"
       aria-modal="true"
       aria-label={ex ? `فضای کاری تمرین: ${ex.title}` : 'فضای کاری تمرین'}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 backdrop-blur-xs lg:p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 backdrop-blur-sm lg:p-4"
     >
       <div className="relative flex h-full w-full flex-col overflow-hidden bg-white lg:h-[94vh] lg:max-w-[1440px] lg:rounded-2xl lg:border lg:border-slate-200 lg:shadow-2xl">
         {/* Top Workspace Header */}
         <header className="flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-200 bg-white px-4 py-3 sm:px-5 shrink-0">
           <div className="flex items-center gap-3 min-w-0 flex-1">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#042A1B] text-[#7AE36A]">
-              <Code2 className="h-4.5 w-4.5" />
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700">
+              <Code2 className="h-[18px] w-[18px]" />
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
@@ -610,7 +610,7 @@ export default function ExerciseWorkspaceModal({
               aria-label="بستن فضای کاری تمرین"
               className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition-colors"
             >
-              <X className="h-4.5 w-4.5" />
+              <X className="h-[18px] w-[18px]" />
             </button>
           </div>
         </header>
@@ -631,7 +631,7 @@ export default function ExerciseWorkspaceModal({
               <button
                 type="button"
                 onClick={() => void loadWorkspace()}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#042A1B] px-4 py-2 text-xs font-bold text-white hover:bg-[#053723] transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 transition-colors"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
                 تلاش مجدد
@@ -659,7 +659,7 @@ export default function ExerciseWorkspaceModal({
                   onClick={() => setMobileTab('problem')}
                   className={`rounded-lg py-1.5 text-xs font-bold transition-colors ${
                     mobileTab === 'problem'
-                      ? 'bg-white text-slate-950 shadow-xs'
+                      ? 'bg-white text-slate-950 shadow-sm'
                       : 'text-slate-600'
                   }`}
                 >
@@ -670,7 +670,7 @@ export default function ExerciseWorkspaceModal({
                   onClick={() => setMobileTab('editor')}
                   className={`rounded-lg py-1.5 text-xs font-bold transition-colors ${
                     mobileTab === 'editor'
-                      ? 'bg-white text-slate-950 shadow-xs'
+                      ? 'bg-white text-slate-950 shadow-sm'
                       : 'text-slate-600'
                   }`}
                 >
@@ -685,7 +685,7 @@ export default function ExerciseWorkspaceModal({
                     }}
                     className={`rounded-lg py-1.5 text-xs font-bold transition-colors ${
                       mobileTab === 'preview'
-                        ? 'bg-[#042A1B] text-white shadow-xs'
+                        ? 'bg-slate-900 text-white shadow-sm'
                         : 'text-slate-600'
                     }`}
                   >
@@ -963,7 +963,7 @@ export default function ExerciseWorkspaceModal({
                               {rev.review.suggestedCode && (
                                 <div className="overflow-hidden rounded-xl border border-slate-800 bg-[#0d131a]">
                                   <div className="flex items-center justify-between border-b border-slate-800 px-3 py-1.5">
-                                    <span className="text-[11px] font-bold text-[#7AE36A]">
+                                    <span className="text-[11px] font-bold text-emerald-400">
                                       کد پیشنهادی استاد
                                     </span>
                                     <button
@@ -978,7 +978,7 @@ export default function ExerciseWorkspaceModal({
                                     >
                                       {copiedSuggestedRev === rev.revisionNumber ? (
                                         <>
-                                          <Check className="h-3 w-3 text-[#7AE36A]" />
+                                          <Check className="h-3 w-3 text-emerald-400" />
                                           کپی شد
                                         </>
                                       ) : (
@@ -1041,7 +1041,7 @@ export default function ExerciseWorkspaceModal({
                                 onClick={() => setActiveCodeTab(tab.key)}
                                 className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-mono font-semibold transition-colors ${
                                   active
-                                    ? 'bg-[#042A1B] text-[#7AE36A] ring-1 ring-emerald-700/60'
+                                    ? 'bg-slate-800 text-emerald-400 ring-1 ring-emerald-500/40'
                                     : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
                                 }`}
                               >
@@ -1049,7 +1049,7 @@ export default function ExerciseWorkspaceModal({
                                 {hasContent && (
                                   <span
                                     className={`h-1.5 w-1.5 rounded-full ${
-                                      active ? 'bg-[#7AE36A]' : 'bg-slate-500'
+                                      active ? 'bg-emerald-400' : 'bg-slate-500'
                                     }`}
                                   />
                                 )}
@@ -1070,7 +1070,7 @@ export default function ExerciseWorkspaceModal({
                           <button
                             type="button"
                             onClick={handleRunPreview}
-                            className="inline-flex items-center gap-1 rounded-lg bg-[#7AE36A] px-3 py-1 text-[11px] font-extrabold text-[#042A1B] hover:bg-[#8be97d] transition-colors"
+                            className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1 text-[11px] font-extrabold text-white hover:bg-emerald-500 transition-colors"
                           >
                             <Play className="h-3 w-3 fill-current" />
                             <span>اجرا</span>
@@ -1342,7 +1342,7 @@ export default function ExerciseWorkspaceModal({
                           className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-extrabold transition-colors disabled:opacity-50 ${
                             sub.status === 'completed'
                               ? 'border border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-100'
-                              : 'bg-[#042A1B] text-white hover:bg-[#053723]'
+                              : 'bg-emerald-600 text-white hover:bg-emerald-700'
                           }`}
                         >
                           {togglingComplete ? (
@@ -1361,7 +1361,7 @@ export default function ExerciseWorkspaceModal({
                           type="button"
                           onClick={() => void handleSubmitForReview()}
                           disabled={!canSubmitMentor}
-                          className="inline-flex items-center gap-2 rounded-xl bg-[#042A1B] px-4 py-2.5 text-xs sm:text-sm font-extrabold text-white hover:bg-[#053723] disabled:opacity-45 disabled:cursor-not-allowed transition-colors"
+                          className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs sm:text-sm font-extrabold text-white hover:bg-emerald-700 disabled:opacity-45 disabled:cursor-not-allowed transition-colors"
                         >
                           {submitting ? (
                             <Loader2 className="h-4 w-4 animate-spin" />
@@ -1389,7 +1389,7 @@ export default function ExerciseWorkspaceModal({
             role="alertdialog"
             aria-modal="true"
             aria-label="تایید بازگردانی کد اولیه"
-            className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4"
+            className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4"
           >
             <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl space-y-4">
               <div className="flex items-start gap-3">

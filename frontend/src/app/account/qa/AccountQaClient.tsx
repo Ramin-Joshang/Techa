@@ -91,7 +91,7 @@ export default function AccountQaClient() {
 
         <Link
           href="/qa"
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#042A1B] hover:bg-[#053723] text-[#7AE36A] text-xs font-extrabold transition-colors whitespace-nowrap"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition-colors whitespace-nowrap shadow-sm"
         >
           <MessageSquarePlus className="h-4 w-4" />
           <span>ورود به مرکز پرسش و پاسخ</span>
@@ -120,7 +120,7 @@ export default function AccountQaClient() {
           onClick={() => setTab('questions')}
           className={`px-4 py-2 rounded-lg text-xs font-bold transition-colors whitespace-nowrap ${
             tab === 'questions'
-              ? 'bg-white text-slate-950 shadow-2xs'
+              ? 'bg-white text-slate-950 shadow-sm'
               : 'text-slate-600 hover:text-slate-900'
           }`}
         >
@@ -131,7 +131,7 @@ export default function AccountQaClient() {
           onClick={() => setTab('answers')}
           className={`px-4 py-2 rounded-lg text-xs font-bold transition-colors whitespace-nowrap ${
             tab === 'answers'
-              ? 'bg-white text-slate-950 shadow-2xs'
+              ? 'bg-white text-slate-950 shadow-sm'
               : 'text-slate-600 hover:text-slate-900'
           }`}
         >
@@ -151,7 +151,7 @@ export default function AccountQaClient() {
             </p>
             <Link
               href="/qa"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#042A1B] text-[#7AE36A] text-xs font-bold"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors shadow-sm"
             >
               <span>طرح سوال</span>
               <ArrowLeft className="h-3.5 w-3.5" />
@@ -199,8 +199,8 @@ export default function AccountQaClient() {
                     {ans.isInstructorReply && (
                       <>
                         <span className="text-slate-300" aria-hidden="true">·</span>
-                        <span className="inline-flex items-center gap-1 text-emerald-800 font-bold">
-                          <ShieldCheck className="h-3.5 w-3.5" />
+                        <span className="inline-flex items-center gap-1 text-indigo-700 font-bold">
+                          <ShieldCheck className="h-3.5 w-3.5 text-indigo-600" />
                           <span>پاسخ مدرس</span>
                         </span>
                       </>

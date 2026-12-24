@@ -186,11 +186,15 @@ export default async function CourseOverviewPage({ params }: CourseOverviewPageP
         initialProgress={initialCourseProgress}
         serverResolved={progressResolved}
       >
-        {/* Editorial Course Hero */}
-        <section className="relative overflow-hidden rounded-3xl bg-[#042A1B] text-white border border-[#0B4F38]/40 shadow-sm">
+        {/* Light Editorial Course Hero */}
+        <section className="relative overflow-hidden rounded-3xl bg-white text-slate-900 border border-slate-200/90 shadow-sm">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-32 -left-24 h-80 w-80 rounded-full bg-[#7AE36A]/10 blur-3xl"
+            className="pointer-events-none absolute -top-32 -left-24 h-80 w-80 rounded-full bg-emerald-100/45 blur-3xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-28 -right-24 h-72 w-72 rounded-full bg-indigo-100/40 blur-3xl"
           />
 
           <div className="relative p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
@@ -198,14 +202,14 @@ export default async function CourseOverviewPage({ params }: CourseOverviewPageP
             <div className="lg:col-span-7 xl:col-span-8 flex flex-col justify-between space-y-6 lg:py-2">
               <div className="space-y-4">
                 {/* Unboxed Metadata Strip */}
-                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-white/80 font-medium tabular-nums">
-                  <span className="text-[#7AE36A] font-extrabold">سطح {levelLabel}</span>
+                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-slate-600 font-medium tabular-nums">
+                  <span className="text-indigo-600 font-extrabold">سطح {levelLabel}</span>
 
                   {course.stats?.totalChapters !== undefined && (
                     <>
-                      <span className="text-white/25" aria-hidden="true">·</span>
+                      <span className="text-slate-300" aria-hidden="true">·</span>
                       <span className="inline-flex items-center gap-1">
-                        <Layers className="h-3.5 w-3.5 text-[#7AE36A]/90" />
+                        <Layers className="h-3.5 w-3.5 text-indigo-600" />
                         <span>{formatPersianCount(course.stats.totalChapters)} فصل</span>
                       </span>
                     </>
@@ -213,9 +217,9 @@ export default async function CourseOverviewPage({ params }: CourseOverviewPageP
 
                   {course.stats?.totalLessons !== undefined && (
                     <>
-                      <span className="text-white/25" aria-hidden="true">·</span>
+                      <span className="text-slate-300" aria-hidden="true">·</span>
                       <span className="inline-flex items-center gap-1">
-                        <BookOpen className="h-3.5 w-3.5 text-[#7AE36A]/90" />
+                        <BookOpen className="h-3.5 w-3.5 text-emerald-600" />
                         <span>{formatPersianCount(course.stats.totalLessons)} درس</span>
                       </span>
                     </>
@@ -223,9 +227,9 @@ export default async function CourseOverviewPage({ params }: CourseOverviewPageP
 
                   {exercisesCount > 0 && (
                     <>
-                      <span className="text-white/25" aria-hidden="true">·</span>
+                      <span className="text-slate-300" aria-hidden="true">·</span>
                       <span className="inline-flex items-center gap-1">
-                        <Code2 className="h-3.5 w-3.5 text-[#7AE36A]/90" />
+                        <Code2 className="h-3.5 w-3.5 text-emerald-600" />
                         <span>{formatPersianCount(exercisesCount)} تمرین</span>
                       </span>
                     </>
@@ -233,9 +237,9 @@ export default async function CourseOverviewPage({ params }: CourseOverviewPageP
 
                   {examsCount > 0 && (
                     <>
-                      <span className="text-white/25" aria-hidden="true">·</span>
+                      <span className="text-slate-300" aria-hidden="true">·</span>
                       <span className="inline-flex items-center gap-1">
-                        <ClipboardCheck className="h-3.5 w-3.5 text-[#7AE36A]/90" />
+                        <ClipboardCheck className="h-3.5 w-3.5 text-indigo-600" />
                         <span>{formatPersianCount(examsCount)} آزمون</span>
                       </span>
                     </>
@@ -243,20 +247,20 @@ export default async function CourseOverviewPage({ params }: CourseOverviewPageP
 
                   {readingDurationText && (
                     <>
-                      <span className="text-white/25" aria-hidden="true">·</span>
+                      <span className="text-slate-300" aria-hidden="true">·</span>
                       <span className="inline-flex items-center gap-1">
-                        <Clock className="h-3.5 w-3.5 text-[#7AE36A]/90" />
+                        <Clock className="h-3.5 w-3.5 text-slate-400" />
                         <span>{readingDurationText} مطالعه</span>
                       </span>
                     </>
                   )}
                 </div>
 
-                <h1 className="text-2xl sm:text-3xl lg:text-[36px] font-black text-white tracking-tight leading-[1.22] text-balance">
+                <h1 className="text-2xl sm:text-3xl lg:text-[36px] font-black text-slate-900 tracking-tight leading-[1.22] text-balance">
                   {course.title}
                 </h1>
 
-                <p className="text-sm sm:text-[15.5px] text-white/80 leading-7 max-w-2xl">
+                <p className="text-sm sm:text-[15.5px] text-slate-600 leading-7 max-w-2xl">
                   {course.summary}
                 </p>
               </div>
@@ -269,7 +273,7 @@ export default async function CourseOverviewPage({ params }: CourseOverviewPageP
                 />
 
                 {publishedDate && (
-                  <p className="inline-flex items-center gap-1.5 text-[11.5px] text-white/55 tabular-nums">
+                  <p className="inline-flex items-center gap-1.5 text-[11.5px] text-slate-500 tabular-nums">
                     <Calendar className="h-3.5 w-3.5" />
                     <span>آخرین انتشار: {publishedDate}</span>
                   </p>
@@ -280,7 +284,7 @@ export default async function CourseOverviewPage({ params }: CourseOverviewPageP
             {/* Unified Course Cover + Action / Enrolled Progress Card */}
             <div
               id="course-purchase"
-              className="lg:col-span-5 xl:col-span-4 rounded-2xl overflow-hidden bg-white border border-white/15 shadow-2xl shadow-black/25"
+              className="lg:col-span-5 xl:col-span-4 rounded-2xl overflow-hidden bg-white border border-slate-200/90 shadow-lg shadow-slate-900/[0.06]"
             >
               <CourseCoverMedia
                 title={course.title}

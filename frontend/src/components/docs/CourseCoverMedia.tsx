@@ -22,22 +22,24 @@ interface CourseCoverMediaProps {
   className?: string;
 }
 
-const SLUG_THEMES: Array<{ match: string; gradient: string; accent: string }> = [
-  { match: 'react', gradient: 'from-[#042A1B] via-[#063A27] to-[#0B4F38]', accent: 'text-[#7AE36A]' },
-  { match: 'next', gradient: 'from-[#091815] via-[#0B2B22] to-[#124536]', accent: 'text-emerald-300' },
-  { match: 'typescript', gradient: 'from-[#0B1E36] via-[#0E2F56] to-[#164275]', accent: 'text-sky-300' },
-  { match: 'js', gradient: 'from-[#2A2006] via-[#3F3108] to-[#56430C]', accent: 'text-amber-300' },
-  { match: 'css', gradient: 'from-[#0E223A] via-[#133357] to-[#1D4877]', accent: 'text-cyan-300' },
-  { match: 'html', gradient: 'from-[#33140A] via-[#4A1E0F] to-[#632915]', accent: 'text-orange-300' },
-  { match: 'sql', gradient: 'from-[#161B33] via-[#1F2749] to-[#2B3664]', accent: 'text-indigo-300' },
+const SLUG_THEMES: Array<{ match: string; gradient: string; accent: string; iconBg: string; label: string }> = [
+  { match: 'react', gradient: 'from-emerald-50 via-teal-50/80 to-slate-50', accent: 'text-emerald-600', iconBg: 'bg-white border-emerald-200/80', label: 'text-emerald-700/70' },
+  { match: 'next', gradient: 'from-slate-100 via-slate-50 to-white', accent: 'text-slate-900', iconBg: 'bg-white border-slate-200', label: 'text-slate-600' },
+  { match: 'typescript', gradient: 'from-indigo-50 via-sky-50/80 to-slate-50', accent: 'text-indigo-600', iconBg: 'bg-white border-indigo-200/80', label: 'text-indigo-700/70' },
+  { match: 'js', gradient: 'from-amber-50 via-yellow-50/70 to-slate-50', accent: 'text-amber-600', iconBg: 'bg-white border-amber-200/80', label: 'text-amber-700/70' },
+  { match: 'css', gradient: 'from-sky-50 via-cyan-50/70 to-slate-50', accent: 'text-sky-600', iconBg: 'bg-white border-sky-200/80', label: 'text-sky-700/70' },
+  { match: 'html', gradient: 'from-orange-50 via-amber-50/60 to-slate-50', accent: 'text-orange-600', iconBg: 'bg-white border-orange-200/80', label: 'text-orange-700/70' },
+  { match: 'sql', gradient: 'from-violet-50 via-indigo-50/70 to-slate-50', accent: 'text-violet-600', iconBg: 'bg-white border-violet-200/80', label: 'text-violet-700/70' },
 ];
 
 function getVisualTheme(slug?: string) {
   const lower = (slug || '').toLowerCase();
   return (
     SLUG_THEMES.find((item) => lower.includes(item.match)) || {
-      gradient: 'from-[#042A1B] via-[#063925] to-[#0B4D32]',
-      accent: 'text-[#7AE36A]',
+      gradient: 'from-emerald-50 via-slate-50 to-indigo-50/40',
+      accent: 'text-emerald-600',
+      iconBg: 'bg-white border-emerald-200/80',
+      label: 'text-slate-500',
     }
   );
 }
@@ -91,7 +93,7 @@ export default function CourseCoverMedia({
 
   if (coverUrl && !imgFailed) {
     return (
-      <div className={`relative w-full overflow-hidden bg-[#042A1B] ${className}`}>
+      <div className={`relative w-full overflow-hidden bg-slate-100 ${className}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={coverUrl}
@@ -115,15 +117,15 @@ export default function CourseCoverMedia({
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-15"
+        className="pointer-events-none absolute inset-0 opacity-40"
         style={{
           backgroundImage:
-            'radial-gradient(circle at 1px 1px, rgba(255,255,255,0.45) 1px, transparent 0)',
+            'radial-gradient(circle at 1px 1px, rgba(15,23,42,0.09) 1px, transparent 0)',
           backgroundSize: '20px 20px',
         }}
       />
       <div className="relative z-10 flex flex-col items-center gap-2 px-4 text-center">
-        <div className={`flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 border border-white/15 backdrop-blur-xs shadow-lg ${theme.accent}`}>
+        <div className={`flex h-14 w-14 items-center justify-center rounded-2xl border backdrop-blur-sm shadow-sm ${theme.iconBg} ${theme.accent}`}>
           {iconMediaUrl ? (
             /* eslint-disable-next-line @next/next/no-img-element */
             <img
@@ -140,7 +142,7 @@ export default function CourseCoverMedia({
         {slug && (
           <span
             dir="ltr"
-            className="text-[11px] font-mono tracking-wider uppercase text-white/60"
+            className={`text-[11px] font-mono tracking-wider uppercase font-semibold ${theme.label}`}
           >
             {slug}
           </span>

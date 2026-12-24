@@ -159,9 +159,9 @@ export function CourseHeroProgressBar({
     : `/docs/${courseSlug}`;
 
   return (
-    <div className="rounded-xl bg-white/10 border border-white/15 p-4 space-y-2.5 max-w-xl">
+    <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-4 space-y-2.5 max-w-xl">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span className="inline-flex items-center gap-1.5 font-bold text-[#7AE36A]">
+        <span className="inline-flex items-center gap-1.5 font-bold text-emerald-700">
           {isCompleted ? (
             <CheckCircle2 className="h-4 w-4" />
           ) : (
@@ -169,29 +169,29 @@ export function CourseHeroProgressBar({
           )}
           <span>{isCompleted ? 'این دوره را تکمیل کرده‌اید' : 'پیشرفت شما در این دوره'}</span>
         </span>
-        <span className="font-bold text-white tabular-nums">
+        <span className="font-bold text-slate-900 tabular-nums">
           {formatPersianCount(progress.completedCount)} از{' '}
           {formatPersianCount(progress.totalLessonsCount)} درس (
           {formatPersianCount(progress.progressPercent)}٪)
         </span>
       </div>
 
-      <div className="h-2 w-full rounded-full bg-white/15 overflow-hidden">
+      <div className="h-2 w-full rounded-full bg-slate-200/80 overflow-hidden">
         <div
-          className="h-full rounded-full bg-[#7AE36A] transition-all duration-500"
+          className="h-full rounded-full bg-emerald-600 transition-all duration-500"
           style={{ width: `${Math.min(100, Math.max(0, progress.progressPercent))}%` }}
         />
       </div>
 
       {progress.lastLessonSlug && (
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <p className="text-[11px] text-white/75 truncate">
+          <p className="text-[11px] text-slate-500 truncate">
             آخرین درس مشاهده‌شده:{' '}
-            <span className="font-semibold text-white">{progress.lastLessonTitle}</span>
+            <span className="font-semibold text-slate-900">{progress.lastLessonTitle}</span>
           </p>
           <Link
             href={continueHref}
-            className="inline-flex items-center gap-1 text-xs font-extrabold text-[#7AE36A] hover:text-white transition-colors shrink-0"
+            className="inline-flex items-center gap-1 text-xs font-extrabold text-emerald-700 hover:text-emerald-800 transition-colors shrink-0"
           >
             <span>ادامه از آخرین درس</span>
             <ArrowLeft className="h-3.5 w-3.5" />
@@ -220,8 +220,8 @@ export function CourseHeroPrimaryCta({
 
   if (!firstLessonSlug) {
     return (
-      <div className="inline-flex items-center gap-2 rounded-xl bg-white/10 border border-white/15 px-4 py-2.5 text-xs sm:text-sm text-white/85 font-medium">
-        <AlertCircle className="h-4 w-4 text-[#7AE36A] shrink-0" />
+      <div className="inline-flex items-center gap-2 rounded-xl bg-slate-50 border border-slate-200 px-4 py-2.5 text-xs sm:text-sm text-slate-700 font-medium">
+        <AlertCircle className="h-4 w-4 text-amber-600 shrink-0" />
         <span>سرفصل‌ها و درس‌های این دوره هنوز منتشر نشده است</span>
       </div>
     );
@@ -233,9 +233,9 @@ export function CourseHeroPrimaryCta({
       {hasResolved && !isEnrolled && (
         <Link
           href={`/docs/${courseSlug}/${firstLessonSlug}`}
-          className="inline-flex items-center gap-2 rounded-xl bg-white/12 hover:bg-white/18 border border-white/20 text-white px-4 py-2.5 text-xs sm:text-sm font-bold transition-colors"
+          className="inline-flex items-center gap-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white px-4 py-2.5 text-xs sm:text-sm font-bold transition-colors shadow-sm"
         >
-          <BookOpen className="h-4 w-4 text-[#7AE36A]" />
+          <BookOpen className="h-4 w-4 text-emerald-400" />
           <span>مطالعه پیش‌نمایش درس اول</span>
           <ArrowLeft className="h-3.5 w-3.5 text-white/80" />
         </Link>
@@ -243,9 +243,9 @@ export function CourseHeroPrimaryCta({
 
       <a
         href="#course-curriculum"
-        className="inline-flex items-center gap-1.5 rounded-xl bg-white/8 hover:bg-white/14 border border-white/15 px-4 py-2.5 text-xs sm:text-sm text-white/90 hover:text-white font-semibold transition-colors"
+        className="inline-flex items-center gap-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 px-4 py-2.5 text-xs sm:text-sm text-slate-800 font-semibold transition-colors"
       >
-        <Layers className="h-4 w-4 text-[#7AE36A]" />
+        <Layers className="h-4 w-4 text-indigo-600" />
         <span>مشاهده سرفصل‌ها</span>
       </a>
     </div>

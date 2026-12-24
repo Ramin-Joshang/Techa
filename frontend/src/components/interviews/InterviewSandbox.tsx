@@ -246,9 +246,9 @@ export default function InterviewSandbox({
   };
 
   return (
-    <div className="rounded-2xl border border-[#7AE36A]/20 bg-[#051b12] overflow-hidden shadow-xl">
+    <div className="rounded-2xl border border-slate-800 bg-[#0d131a] overflow-hidden shadow-lg">
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-4 py-2.5 bg-[#03140d] border-b border-white/10">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-4 py-2.5 bg-[#131b24] border-b border-slate-800">
         <div className="flex items-center gap-1 overflow-x-auto">
           {(['js', 'html', 'css'] as const).map((tab) => {
             const active = activeTab === tab;
@@ -259,7 +259,7 @@ export default function InterviewSandbox({
                 onClick={() => setActiveTab(tab)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold uppercase transition-colors shrink-0 ${
                   active
-                    ? 'bg-[#7AE36A]/20 text-[#7AE36A] border border-[#7AE36A]/40'
+                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'
                     : 'text-slate-300 hover:bg-white/5 border border-transparent'
                 }`}
               >
@@ -293,7 +293,7 @@ export default function InterviewSandbox({
             >
               {savedNotice ? (
                 <>
-                  <Check className="h-3.5 w-3.5 text-[#7AE36A]" />
+                  <Check className="h-3.5 w-3.5 text-emerald-400" />
                   <span>ذخیره شد</span>
                 </>
               ) : (
@@ -316,7 +316,7 @@ export default function InterviewSandbox({
           <button
             type="button"
             onClick={handleRun}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#7AE36A] hover:bg-[#6ad45a] text-[#042A1B] text-xs font-extrabold transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition-colors"
           >
             <Play className="h-3.5 w-3.5 fill-current" />
             <span>اجرا</span>
@@ -329,7 +329,7 @@ export default function InterviewSandbox({
         {/* Code Editor or Solution View */}
         <div className={compact ? 'border-b border-white/10' : 'lg:col-span-7 border-b lg:border-b-0 lg:border-l border-white/10'}>
           {activeTab === 'solution' && solutionCode ? (
-            <div className="p-3 sm:p-4 space-y-3 max-h-[420px] overflow-auto bg-[#071913]">
+            <div className="p-3 sm:p-4 space-y-3 max-h-[420px] overflow-auto bg-[#0d131a]">
               <div className="flex items-center justify-between text-xs text-sky-300 font-bold">
                 <span className="inline-flex items-center gap-1.5">
                   <Code2 className="h-4 w-4" />
@@ -374,7 +374,7 @@ export default function InterviewSandbox({
                     ? '<!-- Optional HTML markup -->'
                     : '/* Optional CSS styles */'
               }
-              className={`w-full resize-none bg-[#071913] text-slate-100 font-mono text-xs sm:text-[13px] leading-6 p-4 focus:outline-none focus:ring-1 focus:ring-[#7AE36A]/40 ${
+              className={`w-full resize-none bg-[#0d131a] text-slate-100 font-mono text-xs sm:text-[13px] leading-6 p-4 focus:outline-none focus:ring-1 focus:ring-emerald-400/50 ${
                 compact ? 'h-48' : 'h-72 lg:h-[360px]'
               }`}
             />
@@ -382,7 +382,7 @@ export default function InterviewSandbox({
         </div>
 
         {/* Isolated Preview + Console Output */}
-        <div className={`${compact ? '' : 'lg:col-span-5'} flex flex-col bg-[#04120d]`}>
+        <div className={`${compact ? '' : 'lg:col-span-5'} flex flex-col bg-[#0a0f15]`}>
           {showPreview && (
             <div className="border-b border-white/10">
               <div className="px-3 py-1.5 text-[11px] font-semibold text-slate-400 bg-white/[0.03] border-b border-white/5 flex items-center justify-between">
@@ -414,7 +414,7 @@ export default function InterviewSandbox({
           <div className="flex-1 flex flex-col min-h-[160px]">
             <div className="px-3 py-1.5 bg-white/[0.03] border-b border-white/5 flex items-center justify-between text-[11px]">
               <span className="inline-flex items-center gap-1.5 text-slate-300 font-bold">
-                <Terminal className="h-3.5 w-3.5 text-[#7AE36A]" />
+                <Terminal className="h-3.5 w-3.5 text-emerald-400" />
                 <span>کنسول خروجی</span>
               </span>
               <button

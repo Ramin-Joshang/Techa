@@ -95,7 +95,7 @@ export function UserAvatar({
   return (
     <div
       aria-hidden="true"
-      className={`${sizeClass} shrink-0 rounded-xl bg-[#042A1B] text-[#7AE36A] font-bold flex items-center justify-center ring-1 ring-emerald-950/15 select-none`}
+      className={`${sizeClass} shrink-0 rounded-xl bg-emerald-600 text-white font-bold flex items-center justify-center ring-1 ring-emerald-700/20 select-none`}
     >
       {initial}
     </div>
@@ -276,18 +276,18 @@ export default function AccountShell({ children }: { children: React.ReactNode }
               onClick={() => isDrawer && setMobileDrawerOpen(false)}
               className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13px] font-semibold transition-colors ${
                 active
-                  ? 'bg-[#042A1B] text-white'
-                  : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-950'
+                  ? 'bg-emerald-50 text-emerald-800 border border-emerald-200/80'
+                  : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-950 border border-transparent'
               }`}
             >
               <Icon
-                className={`h-4 w-4 shrink-0 ${active ? 'text-[#7AE36A]' : 'text-slate-400'}`}
+                className={`h-4 w-4 shrink-0 ${active ? 'text-emerald-600' : 'text-slate-400'}`}
               />
               <span className="flex-1 truncate">{item.label}</span>
               {item.href === '/account/exercises' && unreadExerciseFeedback > 0 && (
                 <span
                   className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums ${
-                    active ? 'bg-[#7AE36A] text-[#042A1B]' : 'bg-rose-600 text-white'
+                    active ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'
                   }`}
                 >
                   {unreadExerciseFeedback.toLocaleString('fa-IR')}
@@ -296,7 +296,7 @@ export default function AccountShell({ children }: { children: React.ReactNode }
               {item.href === '/account/notifications' && unreadNotifications > 0 && (
                 <span
                   className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums ${
-                    active ? 'bg-[#7AE36A] text-[#042A1B]' : 'bg-emerald-700 text-white'
+                    active ? 'bg-emerald-600 text-white' : 'bg-indigo-600 text-white'
                   }`}
                 >
                   {unreadNotifications > 99
@@ -364,7 +364,7 @@ export default function AccountShell({ children }: { children: React.ReactNode }
               className="inline-flex items-center gap-2 shrink-0"
               aria-label="پنل کاربری تکا"
             >
-              <div className="relative h-8 w-8 rounded-xl bg-[#042A1B] flex items-center justify-center p-1.5 shrink-0">
+              <div className="relative h-8 w-8 rounded-xl bg-emerald-600 flex items-center justify-center p-1.5 shrink-0 shadow-sm">
                 <Image
                   src="/images/favicon.svg"
                   alt="تکا"
@@ -405,7 +405,7 @@ export default function AccountShell({ children }: { children: React.ReactNode }
             >
               <ShoppingCart className="h-4 w-4" />
               {itemCount > 0 && (
-                <span className="absolute -top-1.5 -left-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#042A1B] text-[#7AE36A] text-[10px] font-black flex items-center justify-center tabular-nums">
+                <span className="absolute -top-1.5 -left-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-emerald-600 text-white text-[10px] font-black flex items-center justify-center tabular-nums">
                   {itemCount > 9 ? '۹+' : itemCount.toLocaleString('fa-IR')}
                 </span>
               )}

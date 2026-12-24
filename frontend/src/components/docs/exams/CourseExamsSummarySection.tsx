@@ -72,7 +72,7 @@ export default function CourseExamsSummarySection({
       <div className="p-5 sm:p-6 border-b border-slate-100">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
-            <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#042A1B] text-[#7AE36A] shrink-0">
+            <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100 shrink-0">
               <ClipboardCheck className="h-5 w-5" />
             </div>
             <div className="space-y-1">
@@ -116,7 +116,7 @@ export default function CourseExamsSummarySection({
           ) : (
             <a
               href="#course-purchase"
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#042A1B] px-4 py-2.5 text-xs font-bold text-[#7AE36A] hover:bg-[#053723] transition-colors shrink-0 whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-white hover:bg-slate-800 transition-colors shrink-0 whitespace-nowrap"
             >
               <Lock className="h-3.5 w-3.5" />
               <span>خرید دوره و دسترسی به آزمون‌ها</span>
@@ -247,7 +247,7 @@ function ExamRow({
               className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-colors whitespace-nowrap ${
                 exam.passed
                   ? 'border border-slate-200 bg-white text-slate-800 hover:border-emerald-400 hover:text-emerald-800'
-                  : 'bg-[#042A1B] text-[#7AE36A] hover:bg-[#053723]'
+                  : 'bg-emerald-600 text-white hover:bg-emerald-700'
               }`}
             >
               <span>

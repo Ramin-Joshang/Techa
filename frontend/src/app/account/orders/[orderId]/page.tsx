@@ -105,7 +105,7 @@ export default function AccountOrderInvoicePage() {
         <div className="pt-2">
           <Link
             href="/account/orders"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#042A1B] text-white px-5 py-2.5 text-xs font-bold"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white px-5 py-2.5 text-xs font-bold transition-colors"
           >
             <ArrowRight className="h-4 w-4" />
             <span>بازگشت به فهرست سفارش‌ها</span>
@@ -146,12 +146,12 @@ export default function AccountOrderInvoicePage() {
               type="button"
               onClick={handleRetry}
               disabled={retrying}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#042A1B] hover:bg-[#053723] text-white px-4 py-2.5 text-xs font-extrabold transition-colors disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 text-xs font-extrabold transition-colors disabled:opacity-60 shadow-sm"
             >
               {retrying ? (
-                <Loader2 className="h-4 w-4 animate-spin text-[#7AE36A]" />
+                <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
-                <RefreshCw className="h-4 w-4 text-[#7AE36A]" />
+                <RefreshCw className="h-4 w-4" />
               )}
               <span>تلاش مجدد برای پرداخت</span>
             </button>
@@ -171,13 +171,13 @@ export default function AccountOrderInvoicePage() {
       {/* Printable Official Invoice Sheet */}
       <article className="rounded-2xl border border-slate-200/90 bg-white overflow-hidden print:rounded-none print:border-0">
         {/* Invoice Brand Header */}
-        <div className="bg-[#042A1B] text-white p-6 sm:p-8 print:bg-white print:text-slate-950 print:border-b-2 print:border-slate-900 print:px-0">
+        <div className="bg-gradient-to-l from-emerald-50/90 via-white to-white border-b border-emerald-200/80 text-slate-900 p-6 sm:p-8 print:bg-white print:text-slate-950 print:border-b-2 print:border-slate-900 print:px-0">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="space-y-1">
-              <p className="text-xs font-bold tracking-wide text-[#7AE36A] print:text-slate-600">
+              <p className="text-xs font-bold tracking-wide text-emerald-700 print:text-slate-600">
                 آکادمی آموزش برنامه‌نویسی تکا (TECHA)
               </p>
-              <h1 className="text-xl sm:text-2xl font-black">صورت‌حساب سفارش آموزشی</h1>
+              <h1 className="text-xl sm:text-2xl font-black text-slate-950">صورت‌حساب سفارش آموزشی</h1>
             </div>
 
             <div className="text-right sm:text-left space-y-1.5 tabular-nums">
@@ -331,7 +331,7 @@ export default function AccountOrderInvoicePage() {
 
               <div className="pt-3 border-t border-slate-200 flex items-baseline justify-between">
                 <dt className="font-extrabold text-slate-950">مبلغ نهایی فاکتور</dt>
-                <dd className="text-lg font-black text-[#042A1B]">
+                <dd className="text-lg font-black text-emerald-700">
                   {formatToman(order.finalAmount)}
                 </dd>
               </div>

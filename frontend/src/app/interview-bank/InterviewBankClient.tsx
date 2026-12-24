@@ -205,41 +205,41 @@ export default function InterviewBankClient() {
   );
 
   return (
-    <div className="min-h-screen bg-[#03140d] text-white">
-      {/* Flagship Cyber-Tech Hero */}
-      <section className="relative overflow-hidden border-b border-[#7AE36A]/20 bg-gradient-to-b from-[#042A1B] via-[#042116] to-[#03140d]">
-        <div className="pointer-events-none absolute -top-28 right-1/4 h-80 w-80 rounded-full bg-[#7AE36A]/15 blur-3xl" />
-        <div className="pointer-events-none absolute bottom-0 left-10 h-64 w-64 rounded-full bg-emerald-400/10 blur-3xl" />
+    <div className="min-h-screen bg-slate-50/70 text-slate-900">
+      {/* Light Editorial Hero */}
+      <section className="relative overflow-hidden border-b border-slate-200/80 bg-gradient-to-b from-violet-50/60 via-white to-white">
+        <div className="pointer-events-none absolute -top-24 right-1/4 h-72 w-72 rounded-full bg-violet-200/30 blur-3xl" />
+        <div className="pointer-events-none absolute bottom-0 left-10 h-56 w-56 rounded-full bg-emerald-200/25 blur-3xl" />
 
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
           <div className="grid lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-8 space-y-4">
-              <div className="inline-flex items-center gap-2 text-xs font-extrabold text-[#7AE36A]">
-                <Briefcase className="h-4 w-4" />
+              <div className="inline-flex items-center gap-2 text-xs font-extrabold text-violet-700">
+                <Briefcase className="h-4 w-4 text-violet-600" />
                 <span>مسیر ۴ فازه استخدام و آمادگی مصاحبه فنی</span>
               </div>
 
-              <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight text-balance">
-                بانک سوالات مصاحبه و <span className="text-[#7AE36A]">شبیه‌ساز فنی تکا</span>
+              <h1 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-[1.2] text-balance">
+                بانک سوالات مصاحبه و <span className="text-violet-700">شبیه‌ساز فنی تکا</span>
               </h1>
 
-              <p className="text-sm sm:text-base text-slate-200/85 max-w-2xl leading-8">
+              <p className="text-sm sm:text-base text-slate-600 max-w-2xl leading-8">
                 از سوالات غربالگری جونیور تا تله‌های مصاحبه‌کننده، چالش‌های کدنویسی زنده درون سندباکس ایزوله و شبیه‌ساز زمان‌دار با کارنامه آمادگی ورود به بازار کار.
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <Link
                   href="/interview-bank/mock"
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#7AE36A] hover:bg-[#6ad45a] text-[#042A1B] text-sm font-extrabold transition-colors shadow-lg shadow-[#7AE36A]/15"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-extrabold transition-colors shadow-sm"
                 >
                   <PlayCircle className="h-4 w-4" />
                   <span>شروع شبیه‌ساز مصاحبه</span>
                 </Link>
                 <Link
                   href="/account/interviews"
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-white text-sm font-bold transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-900 text-sm font-bold transition-colors shadow-sm"
                 >
-                  <Sparkles className="h-4 w-4 text-[#7AE36A]" />
+                  <Sparkles className="h-4 w-4 text-emerald-600" />
                   <span>کارنامه آمادگی من</span>
                 </Link>
               </div>
@@ -247,25 +247,25 @@ export default function InterviewBankClient() {
 
             {/* Readiness Meter Card */}
             <div className="lg:col-span-4">
-              <div className="rounded-2xl border border-white/15 bg-white/[0.06] backdrop-blur-xl p-5 sm:p-6 space-y-4 shadow-2xl">
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 space-y-4 shadow-[0_8px_30px_-12px_rgba(15,23,42,0.1)]">
                 <div className="flex items-center justify-between gap-2">
                   <div className="space-y-0.5">
-                    <span className="text-xs font-bold text-slate-300">شاخص آمادگی مصاحبه</span>
-                    <div className="text-3xl font-black text-[#7AE36A] tabular-nums">
+                    <span className="text-xs font-bold text-slate-500">شاخص آمادگی مصاحبه</span>
+                    <div className="text-3xl font-black text-emerald-600 tabular-nums">
                       {formatFaNumber(summary?.readinessPercent ?? 0)}٪
                     </div>
                   </div>
                   {summary?.isInternshipGraduate && (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-fuchsia-500/20 border border-fuchsia-400/30 text-fuchsia-200 text-[11px] font-bold">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-violet-50 border border-violet-200 text-violet-700 text-[11px] font-bold">
                       <GraduationCap className="h-3.5 w-3.5" />
                       <span>فارغ‌التحصیل</span>
                     </span>
                   )}
                 </div>
 
-                <div className="h-2.5 rounded-full bg-white/10 overflow-hidden">
+                <div className="h-2.5 rounded-full bg-slate-100 overflow-hidden">
                   <div
-                    className="h-full rounded-full bg-gradient-to-l from-[#7AE36A] to-emerald-400 transition-all duration-500"
+                    className="h-full rounded-full bg-gradient-to-l from-emerald-600 to-emerald-400 transition-all duration-500"
                     style={{
                       width: `${Math.min(100, Math.max(0, summary?.readinessPercent ?? 0))}%`,
                     }}
@@ -273,30 +273,30 @@ export default function InterviewBankClient() {
                 </div>
 
                 <div className="grid grid-cols-3 gap-2 pt-1 text-center">
-                  <div className="rounded-xl bg-black/25 border border-white/10 px-2 py-2.5">
-                    <div className="text-base font-black text-white tabular-nums">
+                  <div className="rounded-xl bg-slate-50 border border-slate-200/80 px-2 py-2.5">
+                    <div className="text-base font-black text-slate-900 tabular-nums">
                       {formatFaNumber(summary?.unlockedCount ?? 0)}
                     </div>
-                    <div className="text-[10px] text-slate-300 mt-0.5 inline-flex items-center gap-1">
-                      <Unlock className="h-3 w-3 text-[#7AE36A]" />
+                    <div className="text-[10px] text-slate-600 mt-0.5 inline-flex items-center gap-1">
+                      <Unlock className="h-3 w-3 text-indigo-600" />
                       <span>باز شده</span>
                     </div>
                   </div>
-                  <div className="rounded-xl bg-black/25 border border-white/10 px-2 py-2.5">
-                    <div className="text-base font-black text-[#7AE36A] tabular-nums">
+                  <div className="rounded-xl bg-emerald-50/70 border border-emerald-200/70 px-2 py-2.5">
+                    <div className="text-base font-black text-emerald-700 tabular-nums">
                       {formatFaNumber(summary?.masteredCount ?? 0)}
                     </div>
-                    <div className="text-[10px] text-slate-300 mt-0.5 inline-flex items-center gap-1">
-                      <CheckCircle2 className="h-3 w-3 text-[#7AE36A]" />
+                    <div className="text-[10px] text-emerald-800 mt-0.5 inline-flex items-center gap-1">
+                      <CheckCircle2 className="h-3 w-3 text-emerald-600" />
                       <span>مسلط</span>
                     </div>
                   </div>
-                  <div className="rounded-xl bg-black/25 border border-white/10 px-2 py-2.5">
-                    <div className="text-base font-black text-amber-300 tabular-nums">
+                  <div className="rounded-xl bg-amber-50/70 border border-amber-200/70 px-2 py-2.5">
+                    <div className="text-base font-black text-amber-700 tabular-nums">
                       {formatFaNumber(summary?.needsReviewCount ?? 0)}
                     </div>
-                    <div className="text-[10px] text-slate-300 mt-0.5 inline-flex items-center gap-1">
-                      <RefreshCw className="h-3 w-3 text-amber-300" />
+                    <div className="text-[10px] text-amber-800 mt-0.5 inline-flex items-center gap-1">
+                      <RefreshCw className="h-3 w-3 text-amber-600" />
                       <span>مرور</span>
                     </div>
                   </div>
@@ -305,10 +305,10 @@ export default function InterviewBankClient() {
                 {!summary?.isAuthenticated && (
                   <Link
                     href="/login?next=/interview-bank"
-                    className="flex items-center justify-between rounded-xl border border-[#7AE36A]/25 bg-[#7AE36A]/10 px-3.5 py-2.5 text-xs font-bold text-[#7AE36A] hover:bg-[#7AE36A]/15 transition-colors"
+                    className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-bold text-emerald-800 hover:bg-emerald-100/80 transition-colors"
                   >
                     <span>برای ثبت پیشرفت و باز شدن سوالات وارد شوید</span>
-                    <ArrowLeft className="h-3.5 w-3.5" />
+                    <ArrowLeft className="h-3.5 w-3.5 text-emerald-700" />
                   </Link>
                 )}
               </div>
@@ -334,32 +334,32 @@ export default function InterviewBankClient() {
                     setPhase(active ? 'all' : phaseKey);
                     setPage(1);
                   }}
-                  className={`text-right rounded-2xl border p-4 transition-all backdrop-blur-md ${
+                  className={`text-right rounded-2xl border p-4 transition-all ${
                     active
-                      ? `${meta.borderActiveClass} ${meta.bgActiveClass} shadow-lg`
-                      : 'border-white/10 bg-white/[0.04] hover:bg-white/[0.07] hover:border-white/25'
+                      ? `${meta.borderActiveClass} ${meta.bgActiveClass} shadow-sm`
+                      : 'border-slate-200 bg-white hover:bg-slate-50/80 hover:border-slate-300 shadow-[0_2px_8px_-4px_rgba(15,23,42,0.05)]'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 text-[11px]">
                     <span className={`font-black ${meta.accentClass}`}>
                       فاز {meta.step} · {meta.badgeLabel}
                     </span>
-                    <span className="text-slate-300 tabular-nums font-bold">
+                    <span className="text-slate-500 tabular-nums font-bold">
                       {formatFaNumber(stat?.totalCount ?? 0)} سوال
                     </span>
                   </div>
-                  <div className="text-sm font-extrabold text-white mt-2">{meta.shortTitle}</div>
-                  <p className="text-[11px] text-slate-300/80 mt-1 line-clamp-2 leading-5">
+                  <div className="text-sm font-extrabold text-slate-900 mt-2">{meta.shortTitle}</div>
+                  <p className="text-[11px] text-slate-600 mt-1 line-clamp-2 leading-5">
                     {meta.subtitle}
                   </p>
                   <div className="mt-3 flex items-center gap-2">
-                    <div className="flex-1 h-1.5 rounded-full bg-white/10 overflow-hidden">
+                    <div className="flex-1 h-1.5 rounded-full bg-slate-200/80 overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-[#7AE36A] transition-all"
+                        className="h-full rounded-full bg-emerald-600 transition-all"
                         style={{ width: `${pct}%` }}
                       />
                     </div>
-                    <span className="text-[10px] font-bold text-slate-300 tabular-nums">
+                    <span className="text-[10px] font-bold text-slate-600 tabular-nums">
                       {formatFaNumber(pct)}٪
                     </span>
                   </div>
@@ -373,7 +373,7 @@ export default function InterviewBankClient() {
       {/* Filters & Question List */}
       <main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6">
         {/* Search & Filter Panel */}
-        <div className="rounded-2xl border border-white/10 bg-white/[0.03] backdrop-blur-md p-4 sm:p-5 space-y-4">
+        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-4 sm:p-5 space-y-4">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
             {/* Instant Search */}
             <div className="lg:col-span-5 relative">
@@ -383,7 +383,7 @@ export default function InterviewBankClient() {
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="جستجو در عنوان، صورت سوال یا برچسب (مثلاً closure، hydration)..."
-                className="w-full rounded-xl border border-white/15 bg-[#041a11] pr-10 pl-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#7AE36A]/50 focus:border-[#7AE36A]"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 pr-10 pl-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-600/20 focus:border-violet-600"
               />
             </div>
 
@@ -395,7 +395,7 @@ export default function InterviewBankClient() {
                   setSeniority(e.target.value as InterviewSeniority | 'all');
                   setPage(1);
                 }}
-                className="rounded-xl border border-white/15 bg-[#041a11] px-3 py-2.5 text-xs font-bold text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#7AE36A]/50"
+                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-600/20 focus:border-violet-600"
               >
                 <option value="all">همه سطوح</option>
                 {INTERVIEW_SENIORITIES.map((s) => (
@@ -412,7 +412,7 @@ export default function InterviewBankClient() {
                   setQuestionType(e.target.value as InterviewQuestionType | 'all');
                   setPage(1);
                 }}
-                className="rounded-xl border border-white/15 bg-[#041a11] px-3 py-2.5 text-xs font-bold text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#7AE36A]/50"
+                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-600/20 focus:border-violet-600"
               >
                 <option value="all">همه قالب‌ها</option>
                 {INTERVIEW_QUESTION_TYPES.map((t) => (
@@ -429,7 +429,7 @@ export default function InterviewBankClient() {
                   setSort(e.target.value as InterviewSortOption);
                   setPage(1);
                 }}
-                className="col-span-2 sm:col-span-1 rounded-xl border border-white/15 bg-[#041a11] px-3 py-2.5 text-xs font-bold text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#7AE36A]/50"
+                className="col-span-2 sm:col-span-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-600/20 focus:border-violet-600"
               >
                 {INTERVIEW_SORT_LABELS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -450,8 +450,8 @@ export default function InterviewBankClient() {
               }}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors whitespace-nowrap shrink-0 ${
                 category === 'all'
-                  ? 'bg-[#7AE36A] text-[#042A1B] border-[#7AE36A]'
-                  : 'bg-white/[0.04] text-slate-300 border-white/10 hover:bg-white/[0.08]'
+                  ? 'bg-slate-900 text-white border-slate-900'
+                  : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
               }`}
             >
               همه فناوری‌ها
@@ -469,8 +469,8 @@ export default function InterviewBankClient() {
                   }}
                   className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold border transition-colors whitespace-nowrap shrink-0 ${
                     active
-                      ? 'bg-[#7AE36A] text-[#042A1B] border-[#7AE36A]'
-                      : 'bg-white/[0.04] text-slate-200 border-white/10 hover:bg-white/[0.08]'
+                      ? 'bg-slate-900 text-white border-slate-900'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
                   }`}
                 >
                   {INTERVIEW_CATEGORY_LABELS[cat]}
@@ -480,7 +480,7 @@ export default function InterviewBankClient() {
           </div>
 
           {/* Smart Toggle Row */}
-          <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-white/10">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-slate-100">
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
@@ -490,11 +490,11 @@ export default function InterviewBankClient() {
                 }}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors ${
                   isHotOnly
-                    ? 'bg-orange-500/20 text-orange-200 border-orange-400/50'
-                    : 'bg-white/[0.04] text-slate-300 border-white/10 hover:bg-white/[0.08]'
+                    ? 'bg-amber-50 text-amber-800 border-amber-300'
+                    : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                 }`}
               >
-                <Flame className="h-3.5 w-3.5 text-orange-400" />
+                <Flame className="h-3.5 w-3.5 text-amber-500" />
                 <span>فقط پرتکرارها</span>
               </button>
 
@@ -506,11 +506,11 @@ export default function InterviewBankClient() {
                 }}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors ${
                   userStatus === 'needs_review'
-                    ? 'bg-amber-500/20 text-amber-200 border-amber-400/50'
-                    : 'bg-white/[0.04] text-slate-300 border-white/10 hover:bg-white/[0.08]'
+                    ? 'bg-amber-50 text-amber-800 border-amber-300'
+                    : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                 }`}
               >
-                <RefreshCw className="h-3.5 w-3.5 text-amber-300" />
+                <RefreshCw className="h-3.5 w-3.5 text-amber-600" />
                 <span>نیاز به مرور</span>
               </button>
 
@@ -522,11 +522,11 @@ export default function InterviewBankClient() {
                 }}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors ${
                   userStatus === 'mastered'
-                    ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/50'
-                    : 'bg-white/[0.04] text-slate-300 border-white/10 hover:bg-white/[0.08]'
+                    ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                    : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                 }`}
               >
-                <CheckCircle2 className="h-3.5 w-3.5 text-[#7AE36A]" />
+                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
                 <span>مسلط شده</span>
               </button>
 
@@ -538,11 +538,11 @@ export default function InterviewBankClient() {
                 }}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors ${
                   userStatus === 'bookmarked'
-                    ? 'bg-sky-500/20 text-sky-200 border-sky-400/50'
-                    : 'bg-white/[0.04] text-slate-300 border-white/10 hover:bg-white/[0.08]'
+                    ? 'bg-indigo-50 text-indigo-800 border-indigo-300'
+                    : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                 }`}
               >
-                <Bookmark className="h-3.5 w-3.5 text-sky-300" />
+                <Bookmark className="h-3.5 w-3.5 text-indigo-600" />
                 <span>نشان‌شده‌ها</span>
               </button>
             </div>
@@ -551,7 +551,7 @@ export default function InterviewBankClient() {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-300 hover:text-[#7AE36A] transition-colors"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-violet-700 transition-colors"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 <span>پاک کردن فیلترها</span>
@@ -562,7 +562,7 @@ export default function InterviewBankClient() {
 
         {/* Results Meta */}
         {!loading && data && (
-          <div className="flex items-center justify-between text-xs text-slate-300 tabular-nums">
+          <div className="flex items-center justify-between text-xs text-slate-600 tabular-nums font-medium">
             <span>
               نمایش {formatFaNumber(data.items.length)} از {formatFaNumber(data.pagination.total)} سوال
               {relatedCourseId ? ' (فیلترشده برای دوره انتخابی)' : ''}
@@ -572,27 +572,27 @@ export default function InterviewBankClient() {
 
         {/* Loading / Error / Empty / Grid */}
         {loading ? (
-          <div className="py-20 flex flex-col items-center justify-center gap-3 text-slate-300">
-            <Loader2 className="h-8 w-8 animate-spin text-[#7AE36A]" />
+          <div className="py-20 flex flex-col items-center justify-center gap-3 text-slate-600">
+            <Loader2 className="h-8 w-8 animate-spin text-violet-600" />
             <p className="text-sm font-medium">در حال بارگذاری سوالات مصاحبه...</p>
           </div>
         ) : error ? (
-          <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-8 text-center space-y-3">
-            <AlertCircle className="h-8 w-8 text-rose-300 mx-auto" />
-            <p className="text-sm font-bold text-rose-100">{error}</p>
+          <div className="rounded-2xl border border-rose-200 bg-rose-50 p-8 text-center space-y-3">
+            <AlertCircle className="h-8 w-8 text-rose-600 mx-auto" />
+            <p className="text-sm font-bold text-rose-900">{error}</p>
             <button
               type="button"
               onClick={() => void loadQuestions()}
-              className="px-4 py-2 rounded-xl bg-[#7AE36A] text-[#042A1B] text-xs font-extrabold"
+              className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold"
             >
               تلاش مجدد
             </button>
           </div>
         ) : !data || data.items.length === 0 ? (
-          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-12 text-center space-y-3">
-            <Briefcase className="h-10 w-10 text-slate-500 mx-auto" />
-            <h2 className="text-base font-extrabold text-white">سوالی با این فیلترها پیدا نشد</h2>
-            <p className="text-xs text-slate-400 max-w-md mx-auto leading-6">
+          <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center space-y-3 shadow-sm">
+            <Briefcase className="h-10 w-10 text-slate-400 mx-auto" />
+            <h2 className="text-base font-extrabold text-slate-900">سوالی با این فیلترها پیدا نشد</h2>
+            <p className="text-xs text-slate-600 max-w-md mx-auto leading-6">
               {hasActiveFilters
                 ? 'فیلترها را ساده‌تر کنید یا عبارت جستجو را تغییر دهید.'
                 : 'هنوز سوالی در بانک مصاحبه منتشر نشده است. به‌زودی سوالات جدید اضافه می‌شوند.'}
@@ -601,7 +601,7 @@ export default function InterviewBankClient() {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#7AE36A] text-[#042A1B] text-xs font-extrabold mt-2"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold mt-2"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 <span>نمایش همه سوالات</span>
@@ -622,12 +622,12 @@ export default function InterviewBankClient() {
                   type="button"
                   disabled={page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="inline-flex items-center gap-1 px-4 py-2 rounded-xl border border-white/15 bg-white/[0.04] hover:bg-white/[0.08] disabled:opacity-40 text-xs font-bold"
+                  className="inline-flex items-center gap-1 px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 text-xs font-bold text-slate-800 shadow-sm"
                 >
                   <ChevronRight className="h-4 w-4" />
                   <span>صفحه قبل</span>
                 </button>
-                <span className="text-xs text-slate-300 font-bold tabular-nums">
+                <span className="text-xs text-slate-600 font-bold tabular-nums">
                   صفحه {formatFaNumber(data.pagination.page)} از{' '}
                   {formatFaNumber(data.pagination.totalPages)}
                 </span>
@@ -635,7 +635,7 @@ export default function InterviewBankClient() {
                   type="button"
                   disabled={!data.pagination.hasMore}
                   onClick={() => setPage((p) => p + 1)}
-                  className="inline-flex items-center gap-1 px-4 py-2 rounded-xl border border-white/15 bg-white/[0.04] hover:bg-white/[0.08] disabled:opacity-40 text-xs font-bold"
+                  className="inline-flex items-center gap-1 px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 text-xs font-bold text-slate-800 shadow-sm"
                 >
                   <span>صفحه بعد</span>
                   <ChevronLeft className="h-4 w-4" />

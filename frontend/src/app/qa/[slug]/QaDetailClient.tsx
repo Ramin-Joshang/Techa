@@ -209,7 +209,7 @@ export default function QaDetailClient({ slug }: { slug: string }) {
             {!isAuthenticated && (
               <Link
                 href={`/login?redirect=${encodeURIComponent(`/qa/${slug}`)}`}
-                className="px-4 py-2.5 rounded-xl bg-[#042A1B] text-[#7AE36A] text-xs font-extrabold hover:bg-[#053723]"
+                className="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold hover:bg-emerald-700"
               >
                 ورود به حساب
               </Link>
@@ -235,7 +235,7 @@ export default function QaDetailClient({ slug }: { slug: string }) {
           <p className="text-xs text-slate-500">{errorMsg || 'ممکن است این سوال حذف یا منتقل شده باشد.'}</p>
           <Link
             href="/qa"
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#042A1B] text-[#7AE36A] text-xs font-extrabold"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold"
           >
             <ArrowRight className="h-4 w-4" />
             <span>بازگشت به مرکز پرسش و پاسخ</span>
@@ -289,7 +289,7 @@ export default function QaDetailClient({ slug }: { slug: string }) {
                 aria-label="رأی مثبت به سوال"
                 className={`w-14 py-2.5 rounded-xl border flex flex-col items-center justify-center gap-0.5 transition-colors tabular-nums ${
                   question.hasUserUpvoted
-                    ? 'bg-[#042A1B] border-[#042A1B] text-[#7AE36A]'
+                    ? 'bg-emerald-600 border-emerald-600 text-white shadow-sm'
                     : 'bg-slate-50 border-slate-200 text-slate-600 hover:border-emerald-400 hover:text-emerald-800'
                 }`}
               >
@@ -483,7 +483,7 @@ export default function QaDetailClient({ slug }: { slug: string }) {
                     ans.isAccepted
                       ? 'border-emerald-400 ring-1 ring-emerald-200/70'
                       : ans.isInstructorReply
-                        ? 'border-emerald-200'
+                        ? 'border-indigo-200'
                         : 'border-slate-200/90'
                   }`}
                 >
@@ -497,7 +497,7 @@ export default function QaDetailClient({ slug }: { slug: string }) {
                       aria-label="رأی مثبت به پاسخ"
                       className={`w-12 py-2 rounded-xl border flex flex-col items-center justify-center gap-0.5 transition-colors tabular-nums ${
                         ans.hasUserUpvoted
-                          ? 'bg-[#042A1B] border-[#042A1B] text-[#7AE36A]'
+                          ? 'bg-emerald-600 border-emerald-600 text-white shadow-sm'
                           : 'bg-slate-50 border-slate-200 text-slate-600 hover:border-emerald-400 hover:text-emerald-800'
                       }`}
                     >
@@ -534,8 +534,8 @@ export default function QaDetailClient({ slug }: { slug: string }) {
                       <div className="flex flex-wrap items-center gap-2 font-semibold">
                         <span className="text-slate-900 font-bold">{ans.author.displayName}</span>
                         {ans.isInstructorReply && (
-                          <span className="inline-flex items-center gap-1 text-emerald-700 font-bold">
-                            <ShieldCheck className="h-3.5 w-3.5" />
+                          <span className="inline-flex items-center gap-1 text-indigo-700 font-bold">
+                            <ShieldCheck className="h-3.5 w-3.5 text-indigo-600" />
                             <span>پاسخ مدرس / پشتیبانی</span>
                           </span>
                         )}
@@ -625,7 +625,7 @@ export default function QaDetailClient({ slug }: { slug: string }) {
       {/* Image Lightbox Modal */}
       {lightboxUrl && (
         <div
-          className="fixed inset-0 z-[110] bg-slate-950/85 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-[110] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           onClick={() => setLightboxUrl(null)}

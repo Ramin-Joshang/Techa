@@ -52,18 +52,18 @@ export default async function RoadmapPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(roadmapJsonLd) }}
       />
       {/* Interactive 7-Stage Roadmap Hero */}
-      <section className="bg-[#042A1B] text-white py-14 sm:py-18 border-b border-[#7AE36A]/20">
+      <section className="bg-gradient-to-b from-indigo-50/60 via-white to-slate-50/80 text-slate-900 py-14 sm:py-16 border-b border-slate-200/80">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div className="space-y-4 max-w-3xl">
-              <div className="inline-flex items-center gap-2 text-xs font-bold text-[#7AE36A]">
+              <div className="inline-flex items-center gap-2 text-xs font-bold text-indigo-700">
                 <Compass className="h-4 w-4" />
                 <span>مسیر ساختاریافته آموزش تا بازار کار</span>
               </div>
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black leading-tight text-white text-balance">
+              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black leading-tight text-slate-900 text-balance">
                 نقشه راه جامع مهندسی نرم‌افزار وب
               </h1>
-              <p className="text-sm sm:text-base text-white/80 leading-relaxed">
+              <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
                 یادگیری بدون نقشه راه باعث سردرگمی میان ابزارهای پراکنده می‌شود. در تکا، مسیر یادگیری از مبانی وب تا پروژه‌های کارآموزی و بازار کار را در ۷ گام پیوسته و متصل به دوره‌های واقعی پلتفرم طراحی کرده‌ایم.
               </p>
             </div>
@@ -71,16 +71,16 @@ export default async function RoadmapPage() {
             <div className="flex flex-wrap gap-3 shrink-0">
               <Link
                 href="/docs?level=beginner"
-                className="inline-flex items-center gap-2 px-5 py-3 bg-[#7AE36A] text-[#042A1B] font-bold text-sm rounded-xl hover:bg-[#6acf5a] transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-3 bg-emerald-600 text-white font-bold text-sm rounded-xl hover:bg-emerald-700 transition-colors shadow-sm"
               >
                 <span>شروع از سطح مقدماتی</span>
                 <ArrowLeft className="h-4 w-4" />
               </Link>
               <Link
                 href="/docs"
-                className="inline-flex items-center gap-2 px-5 py-3 bg-white/10 hover:bg-white/15 text-white font-semibold text-sm rounded-xl border border-white/20 transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-3 bg-white hover:bg-slate-50 text-slate-900 font-semibold text-sm rounded-xl border border-slate-200 transition-colors shadow-sm"
               >
-                <BookOpen className="h-4 w-4 text-[#7AE36A]" />
+                <BookOpen className="h-4 w-4 text-indigo-600" />
                 <span>مشاهده همه دوره‌ها</span>
               </Link>
             </div>

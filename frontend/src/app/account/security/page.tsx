@@ -278,7 +278,7 @@ export default function AccountSecurityPage() {
             <button
               type="submit"
               disabled={changingPassword || !canSubmitPassword}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#042A1B] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#053723] transition-colors disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 transition-colors disabled:opacity-50 shadow-sm"
             >
               {changingPassword && <Loader2 className="h-4 w-4 animate-spin" />}
               <span>{changingPassword ? 'در حال تغییر رمز...' : 'به‌روزرسانی رمز عبور'}</span>
@@ -321,7 +321,7 @@ export default function AccountSecurityPage() {
             <button
               type="button"
               onClick={() => void loadSessions()}
-              className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#042A1B] px-4 py-2 text-xs font-bold text-white"
+              className="mt-4 inline-flex items-center gap-2 rounded-xl bg-slate-900 hover:bg-slate-800 px-4 py-2 text-xs font-bold text-white transition-colors"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               <span>تلاش مجدد</span>

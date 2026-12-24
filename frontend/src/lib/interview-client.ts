@@ -54,9 +54,9 @@ export const INTERVIEW_PHASE_META: Record<
     title: 'فاز ۱: غربالگری اولیه و مبانی',
     subtitle: 'سوالات پایه و پرتکرار مصاحبه‌های HR و فنی جونیور',
     badgeLabel: 'Junior',
-    accentClass: 'text-[#7AE36A]',
-    borderActiveClass: 'border-[#7AE36A]',
-    bgActiveClass: 'bg-[#7AE36A]/15',
+    accentClass: 'text-emerald-700',
+    borderActiveClass: 'border-emerald-600',
+    bgActiveClass: 'bg-emerald-50',
   },
   phase_2_core: {
     phase: 'phase_2_core',
@@ -65,9 +65,9 @@ export const INTERVIEW_PHASE_META: Record<
     title: 'فاز ۲: مفاهیم عمیق و تله‌های مصاحبه‌کننده',
     subtitle: 'پاسخ‌های ۳۰ ثانیه‌ای، تحلیل دقیق و سوالات پیگیری چالشی',
     badgeLabel: 'Mid-Level',
-    accentClass: 'text-sky-300',
-    borderActiveClass: 'border-sky-400',
-    bgActiveClass: 'bg-sky-500/15',
+    accentClass: 'text-indigo-700',
+    borderActiveClass: 'border-indigo-600',
+    bgActiveClass: 'bg-indigo-50',
   },
   phase_3_live_coding: {
     phase: 'phase_3_live_coding',
@@ -76,9 +76,9 @@ export const INTERVIEW_PHASE_META: Record<
     title: 'فاز ۳: پیش‌بینی خروجی، دیباگ و کدنویسی زنده',
     subtitle: 'چالش‌های عملی درون سندباکس ایزوله با اجرا و مقایسه راه‌حل',
     badgeLabel: 'Live Coding',
-    accentClass: 'text-amber-300',
-    borderActiveClass: 'border-amber-400',
-    bgActiveClass: 'bg-amber-500/15',
+    accentClass: 'text-amber-700',
+    borderActiveClass: 'border-amber-500',
+    bgActiveClass: 'bg-amber-50',
   },
   phase_4_mock_senior: {
     phase: 'phase_4_mock_senior',
@@ -87,9 +87,9 @@ export const INTERVIEW_PHASE_META: Record<
     title: 'فاز ۴: شبیه‌ساز مصاحبه و سناریوهای ارشد',
     subtitle: 'سناریوهای معماری، بهینه‌سازی و آمادگی نهایی ورود به بازار کار',
     badgeLabel: 'Job-Ready',
-    accentClass: 'text-fuchsia-300',
-    borderActiveClass: 'border-fuchsia-400',
-    bgActiveClass: 'bg-fuchsia-500/15',
+    accentClass: 'text-violet-700',
+    borderActiveClass: 'border-violet-600',
+    bgActiveClass: 'bg-violet-50',
   },
 };
 
@@ -118,15 +118,15 @@ export const INTERVIEW_SENIORITY_META: Record<
 > = {
   junior: {
     label: 'جونیور',
-    className: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/25',
+    className: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   },
   mid: {
     label: 'میدلول',
-    className: 'bg-sky-500/15 text-sky-300 border-sky-400/25',
+    className: 'bg-indigo-50 text-indigo-700 border-indigo-200',
   },
   senior: {
     label: 'سنیور',
-    className: 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-400/25',
+    className: 'bg-violet-50 text-violet-700 border-violet-200',
   },
 };
 
@@ -161,22 +161,22 @@ export const INTERVIEW_ACCESS_META: Record<
   free: {
     label: 'رایگان و عمومی',
     shortLabel: 'رایگان',
-    className: 'text-emerald-300 border-emerald-400/30 bg-emerald-500/10',
+    className: 'text-emerald-700 border-emerald-200 bg-emerald-50',
   },
   login_required: {
     label: 'نیازمند ورود به حساب',
     shortLabel: 'اعضا',
-    className: 'text-sky-300 border-sky-400/30 bg-sky-500/10',
+    className: 'text-indigo-700 border-indigo-200 bg-indigo-50',
   },
   course_buyers: {
     label: 'مخصوص دانشجویان دوره',
     shortLabel: 'دانشجویان',
-    className: 'text-amber-300 border-amber-400/30 bg-amber-500/10',
+    className: 'text-amber-700 border-amber-200 bg-amber-50',
   },
   graduates_only: {
     label: 'ویژه فارغ‌التحصیلان و کارآموزی',
     shortLabel: 'فارغ‌التحصیلان',
-    className: 'text-fuchsia-300 border-fuchsia-400/30 bg-fuchsia-500/10',
+    className: 'text-violet-700 border-violet-200 bg-violet-50',
   },
 };
 
@@ -187,17 +187,17 @@ export const INTERVIEW_PROGRESS_META: Record<
   unseen: {
     label: 'دیده نشده',
     dotClass: 'bg-slate-400',
-    textClass: 'text-slate-400',
+    textClass: 'text-slate-500',
   },
   mastered: {
     label: 'مسلط شدم',
-    dotClass: 'bg-[#7AE36A]',
-    textClass: 'text-[#7AE36A]',
+    dotClass: 'bg-emerald-600',
+    textClass: 'text-emerald-700',
   },
   needs_review: {
     label: 'نیاز به مرور',
-    dotClass: 'bg-amber-400',
-    textClass: 'text-amber-300',
+    dotClass: 'bg-amber-500',
+    textClass: 'text-amber-700',
   },
 };
 
@@ -212,10 +212,10 @@ export const INTERVIEW_MOCK_RATING_META: Record<
   InterviewMockRating,
   { label: string; className: string }
 > = {
-  unrated: { label: 'امتیاز داده نشده', className: 'text-slate-400' },
-  mastered: { label: 'کامل مسلط بودم', className: 'text-emerald-300' },
-  partial: { label: 'ناقص گفتم', className: 'text-amber-300' },
-  missed: { label: 'بلد نبودم', className: 'text-rose-300' },
+  unrated: { label: 'امتیاز داده نشده', className: 'text-slate-500' },
+  mastered: { label: 'کامل مسلط بودم', className: 'text-emerald-700' },
+  partial: { label: 'ناقص گفتم', className: 'text-amber-700' },
+  missed: { label: 'بلد نبودم', className: 'text-rose-700' },
 };
 
 export function formatFaNumber(value: number | null | undefined): string {

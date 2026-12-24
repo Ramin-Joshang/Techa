@@ -55,18 +55,18 @@ export default function RoadmapsHubClient() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      {/* Compact Deep Emerald Header */}
-      <section className="bg-[#042A1B] text-white py-12 sm:py-16 border-b border-[#7AE36A]/20">
+      {/* Light Editorial Header */}
+      <section className="techa-page-hero py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div className="space-y-3 max-w-3xl">
-              <p className="text-xs font-bold text-[#7AE36A]">
+              <p className="text-xs font-bold text-indigo-600">
                 مسیرهای یادگیری ساختاریافته و همگام با پیشرفت شما
               </p>
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white leading-tight text-balance">
+              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-slate-900 leading-tight text-balance">
                 نقشه‌های راه تعاملی تکا
               </h1>
-              <p className="text-sm sm:text-base text-white/80 max-w-2xl leading-relaxed">
+              <p className="text-sm sm:text-base text-slate-600 max-w-2xl leading-relaxed">
                 به‌جای انتخاب پراکنده دوره‌ها، با یک نقشه مهندسی‌شده پیش بروید. وضعیت هر مهارت به‌صورت
                 زنده با دوره‌های خریداری‌شده، پیشرفت درس‌ها و نتیجه آزمون تعیین سطح شما همگام می‌شود.
               </p>
@@ -75,14 +75,14 @@ export default function RoadmapsHubClient() {
             <div className="flex flex-wrap items-center gap-3 shrink-0">
               <Link
                 href="/placement"
-                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#7AE36A] text-[#042A1B] hover:bg-[#6acf5a] text-sm font-extrabold transition-colors whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 text-sm font-extrabold transition-colors shadow-sm whitespace-nowrap"
               >
                 <Target className="h-4 w-4 shrink-0" />
                 <span>تعیین سطح رایگان</span>
               </Link>
               <Link
                 href="/docs"
-                className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-white/20 bg-white/10 hover:bg-white/15 text-white text-xs sm:text-sm font-bold transition-colors whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs sm:text-sm font-bold transition-colors whitespace-nowrap"
               >
                 <span>کاتالوگ دوره‌ها</span>
                 <ArrowLeft className="h-4 w-4 shrink-0" />
@@ -107,7 +107,7 @@ export default function RoadmapsHubClient() {
               <button
                 type="button"
                 onClick={() => void loadData()}
-                className="px-4 py-2 rounded-xl bg-[#042A1B] text-[#7AE36A] text-xs font-bold hover:bg-[#063b26]"
+                className="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700"
               >
                 تلاش مجدد
               </button>
@@ -124,7 +124,7 @@ export default function RoadmapsHubClient() {
               <div className="pt-2">
                 <Link
                   href="/docs"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#042A1B] text-[#7AE36A] text-xs font-bold"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 text-xs font-bold"
                 >
                   <span>مشاهده دوره‌ها</span>
                   <ArrowLeft className="h-3.5 w-3.5" />
@@ -166,8 +166,8 @@ export default function RoadmapsHubClient() {
                           onClick={() => setLevelFilter(tab.id)}
                           className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap ${
                             levelFilter === tab.id
-                              ? 'bg-white text-slate-950 shadow-xs'
-                              : 'text-slate-600 hover:text-slate-950'
+                              ? 'bg-white text-slate-900 shadow-sm'
+                              : 'text-slate-600 hover:text-slate-900'
                           }`}
                         >
                           {tab.label}
@@ -245,7 +245,7 @@ export default function RoadmapsHubClient() {
                                   </div>
                                   <div className="h-1.5 w-full rounded-full bg-slate-200 overflow-hidden">
                                     <div
-                                      className="h-full rounded-full bg-[#042A1B]"
+                                      className="h-full rounded-full bg-indigo-600"
                                       style={{
                                         width: `${Math.min(100, rm.userSummary.overallProgressPercent)}%`,
                                       }}
@@ -258,9 +258,9 @@ export default function RoadmapsHubClient() {
                             <div className="pt-4 border-t border-slate-100 flex flex-col gap-2">
                               <Link
                                 href={`/roadmaps/${rm.slug}`}
-                                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#042A1B] text-[#7AE36A] hover:bg-[#053522] text-xs font-extrabold transition-colors"
+                                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 text-white hover:bg-slate-800 text-xs font-extrabold transition-colors"
                               >
-                                <Compass className="h-4 w-4" />
+                                <Compass className="h-4 w-4 text-emerald-400" />
                                 <span>مشاهده نقشه راه تعاملی</span>
                                 <ArrowLeft className="h-3.5 w-3.5" />
                               </Link>

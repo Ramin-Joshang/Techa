@@ -50,7 +50,7 @@ function TypeIcon({ type, className }: { type: NotificationType; className?: str
 }
 
 export default function NotificationBell({
-  variant = 'dark',
+  variant = 'light',
 }: {
   variant?: 'dark' | 'light';
 }) {
@@ -185,16 +185,16 @@ export default function NotificationBell({
   const triggerClass =
     variant === 'dark'
       ? open
-        ? 'bg-[#7AE36A]/15 border-[#7AE36A]/50 text-[#7AE36A]'
-        : 'bg-white/5 border-white/10 text-white/80 hover:text-[#7AE36A] hover:border-[#7AE36A]/35'
+        ? 'bg-emerald-500/15 border-emerald-400/50 text-emerald-300'
+        : 'bg-slate-800 border-slate-700 text-slate-200 hover:text-emerald-300 hover:border-emerald-400/40'
       : open
         ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
         : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-emerald-700';
 
   const badgeClass =
     variant === 'dark'
-      ? 'bg-[#7AE36A] text-[#042A1B] ring-2 ring-[#042A1B]'
-      : 'bg-rose-600 text-white ring-2 ring-white';
+      ? 'bg-emerald-500 text-white ring-2 ring-slate-900'
+      : 'bg-emerald-600 text-white ring-2 ring-white';
 
   return (
     <div ref={containerRef} className="relative shrink-0">
@@ -379,7 +379,7 @@ export default function NotificationBell({
             <Link
               href="/account/notifications"
               onClick={() => setOpen(false)}
-              className="flex items-center justify-center w-full py-1.5 rounded-xl text-xs font-bold text-[#042A1B] hover:bg-emerald-100/70 transition-colors"
+              className="flex items-center justify-center w-full py-1.5 rounded-xl text-xs font-bold text-emerald-700 hover:bg-emerald-50 transition-colors"
             >
               مشاهده همه اعلان‌ها در پنل کاربری
             </Link>

@@ -76,12 +76,12 @@ export default function SepGatewayBadge({
       <div
         className={`rounded-xl border-2 p-4 flex items-start gap-3.5 transition-colors ${
           selected
-            ? 'border-[#042A1B] bg-emerald-50/30'
+            ? 'border-emerald-600 bg-emerald-50/40'
             : 'border-slate-200 bg-white'
         }`}
       >
         <div className="shrink-0">
-          <SepLogoMark className="h-12 w-12 shadow-xs rounded-[11px]" />
+          <SepLogoMark className="h-12 w-12 shadow-sm rounded-[11px]" />
         </div>
 
         <div className="min-w-0 flex-1 space-y-1">
@@ -97,7 +97,7 @@ export default function SepGatewayBadge({
 
             {selected && (
               <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 shrink-0">
-                <CheckCircle2 className="h-4 w-4 text-[#042A1B]" />
+                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
                 <span>انتخاب‌شده</span>
               </span>
             )}
@@ -114,7 +114,7 @@ export default function SepGatewayBadge({
 
   return (
     <div className="rounded-xl border border-[#0052A5]/20 bg-gradient-to-l from-[#0052A5]/[0.04] to-sky-50/60 p-3.5 flex items-center gap-3">
-      <SepLogoMark className="h-11 w-11 shrink-0 shadow-xs rounded-[10px]" />
+      <SepLogoMark className="h-11 w-11 shrink-0 shadow-sm rounded-[10px]" />
       <div className="min-w-0 flex-1 space-y-0.5">
         <div className="flex items-center gap-1.5">
           <p className="text-xs font-extrabold text-slate-950 truncate">

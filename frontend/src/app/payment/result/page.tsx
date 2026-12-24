@@ -207,7 +207,7 @@ function PaymentResultContent() {
         <section className="rounded-2xl border border-slate-200/90 bg-white overflow-hidden">
           {/* Status Banner */}
           <div className={`p-6 sm:p-8 border-b ${ui.accentBorder} ${ui.accentBg} text-center space-y-3`}>
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-white shadow-xs border border-black/5">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-white shadow-sm border border-black/5">
               {ui.icon}
             </div>
             <h1 className={`text-xl sm:text-2xl font-black ${ui.accentText}`}>{ui.title}</h1>
@@ -313,10 +313,10 @@ function PaymentResultContent() {
                       </div>
                       <Link
                         href={`/docs/${item.courseSlug}`}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#042A1B] hover:bg-[#053723] text-white px-3.5 py-1.5 text-xs font-extrabold transition-colors shrink-0"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 text-xs font-extrabold transition-colors shrink-0 shadow-sm"
                       >
                         <span>شروع یادگیری</span>
-                        <ArrowLeft className="h-3.5 w-3.5 text-[#7AE36A]" />
+                        <ArrowLeft className="h-3.5 w-3.5" />
                       </Link>
                     </div>
                   ))}
@@ -331,12 +331,12 @@ function PaymentResultContent() {
                   type="button"
                   onClick={handleRetryPayment}
                   disabled={retrying}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#042A1B] hover:bg-[#053723] text-white px-6 py-3 text-sm font-extrabold transition-colors disabled:opacity-60"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 text-sm font-extrabold transition-colors disabled:opacity-60 shadow-sm"
                 >
                   {retrying ? (
-                    <Loader2 className="h-4 w-4 animate-spin text-[#7AE36A]" />
+                    <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
-                    <RefreshCw className="h-4 w-4 text-[#7AE36A]" />
+                    <RefreshCw className="h-4 w-4" />
                   )}
                   <span>{retrying ? 'در حال انتقال به درگاه...' : 'تلاش مجدد برای پرداخت'}</span>
                 </button>
@@ -345,9 +345,9 @@ function PaymentResultContent() {
               {viewState === 'success' && (
                 <Link
                   href="/account/courses"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#042A1B] hover:bg-[#053723] text-white px-6 py-3 text-sm font-extrabold transition-colors"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 text-sm font-extrabold transition-colors shadow-sm"
                 >
-                  <BookOpen className="h-4 w-4 text-[#7AE36A]" />
+                  <BookOpen className="h-4 w-4" />
                   <span>مشاهده دوره‌های من</span>
                 </Link>
               )}

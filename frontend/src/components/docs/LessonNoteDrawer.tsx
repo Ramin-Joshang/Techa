@@ -200,12 +200,12 @@ export default function LessonNoteDrawer() {
               type="button"
               disabled={noteSaveStatus === 'saving' || deletingNote}
               onClick={() => void handleSaveNoteNow()}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#042A1B] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#053723] transition-colors disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 transition-colors disabled:opacity-60"
             >
               {noteSaveStatus === 'saving' ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
               ) : (
-                <Check className="h-3.5 w-3.5 text-[#7AE36A]" />
+                <Check className="h-3.5 w-3.5 text-white" />
               )}
               <span>ذخیره یادداشت</span>
             </button>

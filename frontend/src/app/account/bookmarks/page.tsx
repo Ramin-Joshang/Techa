@@ -135,7 +135,7 @@ export default function AccountBookmarksPage() {
           <button
             type="button"
             onClick={() => void loadBookmarks()}
-            className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#042A1B] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#053723] transition-colors"
+            className="mt-4 inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-slate-800 transition-colors"
           >
             <RefreshCw className="h-4 w-4" />
             <span>تلاش مجدد</span>
@@ -157,7 +157,7 @@ export default function AccountBookmarksPage() {
           {items.length === 0 && (
             <Link
               href="/docs"
-              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#042A1B] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#053723] transition-colors"
+              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 transition-colors shadow-sm"
             >
               <span>مرور دوره‌ها</span>
               <ArrowLeft className="h-4 w-4" />

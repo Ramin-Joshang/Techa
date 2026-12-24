@@ -194,7 +194,7 @@ export default function CourseSidebar({
               ? 'border-emerald-200/80 bg-emerald-50/60 text-emerald-900 font-semibold hover:bg-emerald-50'
               : exam.inProgressAttemptId
                 ? 'border-amber-200 bg-amber-50/80 text-amber-900 font-semibold hover:bg-amber-50'
-                : 'border-sky-200/70 bg-sky-50/50 text-sky-900 font-semibold hover:bg-sky-50'
+                : 'border-indigo-200/70 bg-indigo-50/50 text-indigo-900 font-semibold hover:bg-indigo-50'
         }`}
       >
         <div className="flex items-center gap-2 min-w-0">
@@ -205,7 +205,7 @@ export default function CourseSidebar({
           ) : exam.inProgressAttemptId ? (
             <Clock aria-label="در حال برگزاری" className="h-3.5 w-3.5 shrink-0 text-amber-600" />
           ) : (
-            <ClipboardCheck className="h-3.5 w-3.5 shrink-0 text-sky-600" />
+            <ClipboardCheck className="h-3.5 w-3.5 shrink-0 text-indigo-600" />
           )}
           <span className="truncate">{exam.title}</span>
         </div>
@@ -218,7 +218,7 @@ export default function CourseSidebar({
           ) : exam.inProgressAttemptId ? (
             <span className="text-amber-700">ادامه</span>
           ) : (
-            <span className="text-sky-700">{formatPersianCount(exam.questionCount)}س</span>
+            <span className="text-indigo-700">{formatPersianCount(exam.questionCount)}س</span>
           )}
         </span>
       </Link>
@@ -264,7 +264,7 @@ export default function CourseSidebar({
           {examsSummary && examsSummary.totalCount > 0 && (
             <>
               <span className="text-slate-300">·</span>
-              <span className="text-sky-700 font-semibold">
+              <span className="text-indigo-700 font-semibold">
                 {formatPersianCount(examsSummary.totalCount)} آزمون
               </span>
             </>
@@ -355,7 +355,7 @@ export default function CourseSidebar({
                           aria-current={active ? 'page' : undefined}
                           className={`flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-xs transition-colors ${
                             active
-                              ? 'bg-[#042A1B] text-[#7AE36A] font-bold shadow-xs'
+                              ? 'bg-emerald-50 text-emerald-800 border border-emerald-200/80 font-bold'
                               : 'text-slate-600 hover:text-slate-950 hover:bg-slate-100/80 font-medium'
                           }`}
                         >
@@ -364,13 +364,13 @@ export default function CourseSidebar({
                               <CheckCircle2
                                 aria-label="تکمیل‌شده"
                                 className={`h-3.5 w-3.5 shrink-0 ${
-                                  active ? 'text-[#7AE36A]' : 'text-emerald-600'
+                                  active ? 'text-emerald-600' : 'text-emerald-600'
                                 }`}
                               />
                             ) : (
                               <FileText
                                 className={`h-3.5 w-3.5 shrink-0 ${
-                                  active ? 'text-[#7AE36A]' : 'text-slate-400'
+                                  active ? 'text-emerald-600' : 'text-slate-400'
                                 }`}
                               />
                             )}
@@ -379,7 +379,7 @@ export default function CourseSidebar({
                           {lesson.readingTimeMinutes > 0 && (
                             <span
                               className={`text-[10px] shrink-0 tabular-nums ${
-                                active ? 'text-white/75' : 'text-slate-400'
+                                active ? 'text-emerald-700' : 'text-slate-400'
                               }`}
                             >
                               {formatPersianCount(lesson.readingTimeMinutes)}د
@@ -443,7 +443,7 @@ export default function CourseSidebar({
   return (
     <>
       {/* Mobile Bar to Open Sidebar */}
-      <div className="lg:hidden w-full mb-2 flex items-center justify-between p-3 rounded-2xl border border-slate-200 bg-white shadow-xs">
+      <div className="lg:hidden w-full mb-2 flex items-center justify-between p-3 rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="flex items-center gap-2 text-xs font-bold text-slate-900 min-w-0">
           <BookOpen className="h-4 w-4 text-emerald-600 shrink-0" />
           <span className="truncate">{courseTitle || 'فهرست درس‌های دوره'}</span>
@@ -452,7 +452,7 @@ export default function CourseSidebar({
           type="button"
           onClick={() => setMobileOpen(true)}
           aria-expanded={mobileOpen}
-          className="inline-flex items-center gap-1.5 text-xs font-bold bg-[#042A1B] text-[#7AE36A] px-3 py-1.5 rounded-xl hover:bg-[#053723] transition-colors shrink-0"
+          className="inline-flex items-center gap-1.5 text-xs font-bold bg-emerald-600 text-white px-3 py-1.5 rounded-xl hover:bg-emerald-700 transition-colors shrink-0"
         >
           <Menu className="h-3.5 w-3.5" />
           <span>فهرست درس‌ها</span>
@@ -473,7 +473,7 @@ export default function CourseSidebar({
       {mobileOpen && (
         <div className="lg:hidden fixed inset-0 z-50 flex" role="dialog" aria-modal="true" aria-label="سرفصل‌های دوره">
           <div
-            className="fixed inset-0 bg-slate-950/50 backdrop-blur-xs"
+            className="fixed inset-0 bg-slate-950/50 backdrop-blur-sm"
             onClick={() => setMobileOpen(false)}
           />
 

@@ -39,7 +39,7 @@ function renderStatusIcon(status: RoadmapNodeSyncedDto['userStatus'], className 
     case 'mastered':
       return <CheckCircle2 className={`${className} text-emerald-600`} />;
     case 'recommended_start':
-      return <Compass className={`${className} text-[#7AE36A]`} />;
+      return <Compass className={`${className} text-indigo-600`} />;
     case 'in_progress':
       return <PlayCircle className={`${className} text-sky-600`} />;
     case 'coming_soon':
@@ -117,7 +117,7 @@ export default function InteractiveRoadmapExplorer({
       {/* Live Personalization Summary Strip */}
       <section
         aria-label="خلاصه پیشرفت نقشه راه"
-        className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs space-y-5"
+        className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm space-y-5"
       >
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1.5">
@@ -172,7 +172,7 @@ export default function InteractiveRoadmapExplorer({
             {roadmap.recommendedStartNode?.courseSlug && (
               <Link
                 href={`/docs/${roadmap.recommendedStartNode.courseSlug}`}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#042A1B] text-[#7AE36A] hover:bg-[#063b26] text-xs font-extrabold transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 text-xs font-extrabold transition-colors shadow-sm whitespace-nowrap"
               >
                 <Compass className="h-4 w-4 shrink-0" />
                 <span>
@@ -199,7 +199,7 @@ export default function InteractiveRoadmapExplorer({
         {/* Clean Progress Track */}
         <div className="h-2.5 w-full rounded-full bg-slate-100 overflow-hidden">
           <div
-            className="h-full rounded-full bg-[#042A1B] transition-all duration-300"
+            className="h-full rounded-full bg-indigo-600 transition-all duration-300"
             style={{ width: `${Math.min(100, Math.max(0, roadmap.stats.overallProgressPercent))}%` }}
           />
         </div>
@@ -224,7 +224,7 @@ export default function InteractiveRoadmapExplorer({
                   onClick={() => setStatusFilter(tab.id)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
                     active
-                      ? 'bg-[#042A1B] text-white'
+                      ? 'bg-slate-900 text-white'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
                   }`}
                 >
@@ -296,18 +296,22 @@ export default function InteractiveRoadmapExplorer({
                         key={node.nodeId}
                         type="button"
                         onClick={() => setSelectedNode(node)}
-                        className={`group text-right rounded-2xl border p-5 transition-all duration-150 flex flex-col justify-between gap-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${
+                        className={`group text-right rounded-2xl border p-5 transition-all duration-150 flex flex-col justify-between gap-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
                           isRecommended
-                            ? 'bg-[#042A1B] border-[#042A1B] text-white shadow-lg hover:bg-[#053522]'
-                            : `${statusMeta.cardBorderClass} hover:border-emerald-400 hover:shadow-sm`
+                            ? 'bg-indigo-600 border-indigo-600 text-white shadow-md hover:bg-indigo-700'
+                            : `${statusMeta.cardBorderClass} hover:border-indigo-300 hover:shadow-sm`
                         }`}
                       >
                         <div className="space-y-3 w-full">
                           {/* Dual-coded status row (icon + explicit label, unboxed typography) */}
                           <div className="flex items-center justify-between gap-2">
                             <div className="inline-flex items-center gap-1.5 text-xs font-bold">
-                              {renderStatusIcon(node.userStatus, 'h-4 w-4 shrink-0')}
-                              <span className={isRecommended ? 'text-[#7AE36A]' : statusMeta.textClass}>
+                              {isRecommended ? (
+                                <Compass className="h-4 w-4 shrink-0 text-white" />
+                              ) : (
+                                renderStatusIcon(node.userStatus, 'h-4 w-4 shrink-0')
+                              )}
+                              <span className={isRecommended ? 'text-indigo-100' : statusMeta.textClass}>
                                 {statusMeta.label}
                               </span>
                             </div>
@@ -366,11 +370,11 @@ export default function InteractiveRoadmapExplorer({
                               >
                                 <div
                                   className={`h-full rounded-full ${
-                                    node.userStatus === 'mastered'
-                                      ? 'bg-emerald-600'
-                                      : isRecommended
-                                        ? 'bg-[#7AE36A]'
-                                        : 'bg-sky-600'
+                                      node.userStatus === 'mastered'
+                                        ? 'bg-emerald-600'
+                                        : isRecommended
+                                          ? 'bg-white'
+                                          : 'bg-indigo-600'
                                   }`}
                                   style={{
                                     width: `${Math.min(
@@ -414,7 +418,7 @@ export default function InteractiveRoadmapExplorer({
                           </div>
                           <span
                             className={`inline-flex items-center gap-1 font-bold shrink-0 ${
-                              isRecommended ? 'text-[#7AE36A]' : 'text-emerald-700'
+                              isRecommended ? 'text-white' : 'text-indigo-600'
                             }`}
                           >
                             <span>جزئیات</span>
@@ -597,7 +601,7 @@ export default function InteractiveRoadmapExplorer({
                 <Link
                   href={`/docs/${selectedNode.course.slug}`}
                   onClick={() => setSelectedNode(null)}
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#042A1B] text-[#7AE36A] hover:bg-[#053522] text-xs font-extrabold transition-colors"
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 text-xs font-extrabold transition-colors shadow-sm"
                 >
                   <span>
                     {selectedNode.isEnrolled ? 'مشاهده دوره و ادامه یادگیری' : 'مشاهده جزئیات دوره'}

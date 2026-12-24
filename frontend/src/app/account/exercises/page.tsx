@@ -199,7 +199,7 @@ export default function AccountExercisesPage() {
                 onClick={() => handleStatusChange(tab.key)}
                 className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-colors ${
                   active
-                    ? 'bg-[#042A1B] text-white'
+                    ? 'bg-slate-900 text-white'
                     : 'text-slate-600 hover:bg-slate-50 hover:text-slate-950'
                 }`}
               >
@@ -267,7 +267,7 @@ export default function AccountExercisesPage() {
           <button
             type="button"
             onClick={() => void loadExercises()}
-            className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#042A1B] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#053723] transition-colors"
+            className="mt-4 inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-slate-800 transition-colors"
           >
             <RefreshCw className="h-4 w-4" />
             <span>تلاش مجدد</span>
@@ -289,7 +289,7 @@ export default function AccountExercisesPage() {
           {!hasActiveFilters && (
             <Link
               href="/account/courses"
-              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#042A1B] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#053723] transition-colors"
+              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 transition-colors shadow-sm"
             >
               <span>رفتن به دوره‌های من</span>
               <ArrowLeft className="h-4 w-4" />
@@ -399,10 +399,10 @@ export default function AccountExercisesPage() {
                     <div className="flex items-center md:self-center shrink-0">
                       <Link
                         href={workspaceUrl}
-                        className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-extrabold transition-colors ${
+                        className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-extrabold transition-colors shadow-sm ${
                           item.hasUnreadFeedback || item.status === 'needs_revision'
-                            ? 'bg-emerald-700 text-white hover:bg-emerald-800'
-                            : 'bg-[#042A1B] text-white hover:bg-[#053723]'
+                            ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                            : 'bg-slate-900 text-white hover:bg-slate-800'
                         }`}
                       >
                         <span>

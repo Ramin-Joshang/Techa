@@ -210,8 +210,8 @@ export default function InterviewDetailClient({ slug }: { slug: string }) {
 
   if (loading) {
     return (
-      <div className="min-h-[75vh] bg-[#03140d] flex flex-col items-center justify-center gap-3 text-slate-300">
-        <Loader2 className="h-8 w-8 animate-spin text-[#7AE36A]" />
+      <div className="min-h-[75vh] bg-slate-50 flex flex-col items-center justify-center gap-3 text-slate-600">
+        <Loader2 className="h-8 w-8 animate-spin text-violet-600" />
         <p className="text-sm font-medium">در حال بارگذاری سوال مصاحبه...</p>
       </div>
     );
@@ -219,14 +219,14 @@ export default function InterviewDetailClient({ slug }: { slug: string }) {
 
   if (error || !detail) {
     return (
-      <div className="min-h-[75vh] bg-[#03140d] flex items-center justify-center px-4 py-16 text-white">
-        <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-8 max-w-md w-full text-center space-y-4">
-          <AlertCircle className="h-9 w-9 text-amber-300 mx-auto" />
-          <h1 className="text-lg font-black">سوال مصاحبه یافت نشد</h1>
-          <p className="text-xs sm:text-sm text-slate-300">{error}</p>
+      <div className="min-h-[75vh] bg-slate-50 flex items-center justify-center px-4 py-16 text-slate-900">
+        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-8 max-w-md w-full text-center space-y-4">
+          <AlertCircle className="h-9 w-9 text-amber-500 mx-auto" />
+          <h1 className="text-lg font-black text-slate-900">سوال مصاحبه یافت نشد</h1>
+          <p className="text-xs sm:text-sm text-slate-600">{error}</p>
           <Link
             href="/interview-bank"
-            className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-[#7AE36A] text-[#042A1B] text-xs font-extrabold"
+            className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-extrabold"
           >
             بازگشت به بانک سوالات مصاحبه
           </Link>
@@ -248,46 +248,46 @@ export default function InterviewDetailClient({ slug }: { slug: string }) {
   const unlockReason = detail.unlockGuidance?.reason;
 
   return (
-    <div className="min-h-screen bg-[#03140d] text-white">
+    <div className="min-h-screen bg-slate-50/70 text-slate-900">
       {/* Top Hero / Breadcrumb */}
-      <section className="border-b border-[#7AE36A]/15 bg-gradient-to-b from-[#042A1B] to-[#03140d]">
+      <section className="border-b border-slate-200 bg-gradient-to-b from-violet-50/60 via-white to-white">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-5">
-          <nav aria-label="مسیر صفحه" className="flex flex-wrap items-center gap-1.5 text-xs text-slate-300">
-            <Link href="/interview-bank" className="hover:text-[#7AE36A] transition-colors">
+          <nav aria-label="مسیر صفحه" className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+            <Link href="/interview-bank" className="hover:text-violet-700 transition-colors font-medium">
               بانک سوالات مصاحبه
             </Link>
-            <ChevronLeft className="h-3.5 w-3.5 text-slate-500" />
+            <ChevronLeft className="h-3.5 w-3.5 text-slate-400" />
             <Link
               href={`/interview-bank?phase=${detail.phase}`}
-              className="hover:text-[#7AE36A] transition-colors"
+              className="hover:text-violet-700 transition-colors font-medium"
             >
               {phaseMeta.title}
             </Link>
-            <ChevronLeft className="h-3.5 w-3.5 text-slate-500" />
-            <span className="text-white font-semibold truncate max-w-[260px]">{detail.title}</span>
+            <ChevronLeft className="h-3.5 w-3.5 text-slate-400" />
+            <span className="text-slate-900 font-bold truncate max-w-[260px]">{detail.title}</span>
           </nav>
 
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <span className={`font-black ${phaseMeta.accentClass}`}>فاز {phaseMeta.step}</span>
-              <span className="text-white/25">·</span>
-              <span className="font-mono text-slate-200 font-bold" dir="ltr">
+              <span className="text-slate-300">·</span>
+              <span className="font-mono text-slate-700 font-bold" dir="ltr">
                 {INTERVIEW_CATEGORY_LABELS[detail.category]}
               </span>
               <span className={`px-2 py-0.5 rounded-md border font-bold ${seniorityMeta.className}`}>
                 {seniorityMeta.label}
               </span>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-slate-200">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-slate-700 font-medium">
                 {detail.questionType === 'coding_challenge' ? (
-                  <Code2 className="h-3.5 w-3.5 text-[#7AE36A]" />
+                  <Code2 className="h-3.5 w-3.5 text-indigo-600" />
                 ) : detail.questionType === 'output_prediction' ? (
-                  <Terminal className="h-3.5 w-3.5 text-amber-300" />
+                  <Terminal className="h-3.5 w-3.5 text-amber-600" />
                 ) : null}
                 <span>{INTERVIEW_TYPE_LABELS[detail.questionType]}</span>
               </span>
               {detail.isHot && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-orange-500/15 border border-orange-400/30 text-orange-300 font-bold">
-                  <Flame className="h-3.5 w-3.5" />
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-700 font-bold">
+                  <Flame className="h-3.5 w-3.5 text-amber-500" />
                   <span>پرتکرار مصاحبه</span>
                 </span>
               )}
@@ -296,19 +296,19 @@ export default function InterviewDetailClient({ slug }: { slug: string }) {
               </span>
             </div>
 
-            <h1 className="text-2xl sm:text-4xl font-black text-white leading-tight text-balance">
+            <h1 className="text-2xl sm:text-4xl font-black text-slate-900 leading-[1.25] text-balance">
               {detail.title}
             </h1>
 
             {detail.summary && (
-              <p className="text-sm sm:text-base text-slate-300 leading-7 max-w-3xl">
+              <p className="text-sm sm:text-base text-slate-600 leading-7 max-w-3xl">
                 {detail.summary}
               </p>
             )}
           </div>
 
           {/* Personal Mastery Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/10">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200/80">
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
@@ -316,8 +316,8 @@ export default function InterviewDetailClient({ slug }: { slug: string }) {
                 onClick={() => void handleUpdateStatus('mastered')}
                 className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold border transition-all ${
                   status === 'mastered'
-                    ? 'bg-[#7AE36A] text-[#042A1B] border-[#7AE36A]'
-                    : 'bg-white/[0.05] hover:bg-white/[0.1] text-slate-100 border-white/15'
+                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                    : 'bg-white hover:bg-slate-50 text-slate-800 border-slate-200'
                 }`}
               >
                 <CheckCircle2 className="h-4 w-4" />
@@ -330,8 +330,8 @@ export default function InterviewDetailClient({ slug }: { slug: string }) {
                 onClick={() => void handleUpdateStatus('needs_review')}
                 className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold border transition-all ${
                   status === 'needs_review'
-                    ? 'bg-amber-400 text-[#042A1B] border-amber-400'
-                    : 'bg-white/[0.05] hover:bg-white/[0.1] text-slate-100 border-white/15'
+                    ? 'bg-amber-500 text-white border-amber-500 shadow-sm'
+                    : 'bg-white hover:bg-slate-50 text-slate-800 border-slate-200'
                 }`}
               >
                 <RefreshCw className="h-4 w-4" />
@@ -344,8 +344,8 @@ export default function InterviewDetailClient({ slug }: { slug: string }) {
                 onClick={() => void handleToggleBookmark()}
                 className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition-all ${
                   isBookmarked
-                    ? 'bg-sky-500/20 text-sky-200 border-sky-400/50'
-                    : 'bg-white/[0.05] hover:bg-white/[0.1] text-slate-200 border-white/15'
+                    ? 'bg-indigo-50 text-indigo-700 border-indigo-300'
+                    : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200'
                 }`}
               >
                 <Bookmark className={`h-4 w-4 ${isBookmarked ? 'fill-current' : ''}`} />
@@ -355,34 +355,32 @@ export default function InterviewDetailClient({ slug }: { slug: string }) {
               <button
                 type="button"
                 onClick={() => setNoteOpen((v) => !v)}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border border-white/15 bg-white/[0.05] hover:bg-white/[0.1] text-slate-200 transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition-colors"
               >
-                <StickyNote className="h-4 w-4 text-[#7AE36A]" />
+                <StickyNote className="h-4 w-4 text-violet-600" />
                 <span>یادداشت شخصی</span>
               </button>
             </div>
 
-            <div className="flex items-center gap-3 text-xs text-slate-400 tabular-nums">
+            <div className="flex items-center gap-3 text-xs text-slate-500 tabular-nums">
               <span className="inline-flex items-center gap-1">
                 <Eye className="h-3.5 w-3.5" />
                 {formatFaNumber(detail.viewsCount)} بازدید
               </span>
               {detail.relatedLesson && (
-                <div className="bg-white rounded-xl px-1">
-                  <ContentReportButton
-                    courseId={detail.relatedLesson.courseId}
-                    lessonId={detail.relatedLesson.id}
-                    lessonTitle={detail.relatedLesson.title}
-                    variant="inline"
-                  />
-                </div>
+                <ContentReportButton
+                  courseId={detail.relatedLesson.courseId}
+                  lessonId={detail.relatedLesson.id}
+                  lessonTitle={detail.relatedLesson.title}
+                  variant="inline"
+                />
               )}
             </div>
           </div>
 
           {noteOpen && (
-            <div className="rounded-2xl border border-white/15 bg-[#041a11] p-4 space-y-2.5">
-              <label htmlFor="interview-personal-note" className="text-xs font-bold text-[#7AE36A] block">
+            <div className="rounded-2xl border border-violet-200 bg-violet-50/50 p-4 space-y-2.5">
+              <label htmlFor="interview-personal-note" className="text-xs font-bold text-violet-800 block">
                 یادداشت و جمع‌بندی شخصی شما برای مرور شب مصاحبه
               </label>
               <textarea
@@ -392,14 +390,14 @@ export default function InterviewDetailClient({ slug }: { slug: string }) {
                 value={personalNote}
                 onChange={(e) => setPersonalNote(e.target.value)}
                 placeholder="نکات کلیدی یا مثال شخصی خود را اینجا بنویسید..."
-                className="w-full rounded-xl border border-white/15 bg-black/25 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#7AE36A]/40"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-600/20 focus:border-violet-600"
               />
               <div className="flex justify-end">
                 <button
                   type="button"
                   disabled={savingProgress}
                   onClick={() => void handleSaveNote()}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#7AE36A] hover:bg-[#6ad45a] text-[#042A1B] text-xs font-extrabold transition-colors"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition-colors"
                 >
                   <Save className="h-3.5 w-3.5" />
                   <span>ذخیره یادداشت</span>
@@ -413,12 +411,12 @@ export default function InterviewDetailClient({ slug }: { slug: string }) {
       {/* Main Content */}
       <main className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
         {/* Prompt Card (always visible for SEO & challenge context) */}
-        <section className="rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-md p-6 sm:p-7 space-y-4">
-          <div className="flex items-center gap-2 text-xs font-extrabold text-[#7AE36A]">
-            <HelpCircle className="h-4 w-4" />
+        <section className="rounded-2xl border border-slate-200 bg-white shadow-sm p-6 sm:p-7 space-y-4">
+          <div className="flex items-center gap-2 text-xs font-extrabold text-violet-700">
+            <HelpCircle className="h-4 w-4 text-violet-600" />
             <span>صورت سوال مصاحبه</span>
           </div>
-          <div className="text-sm sm:text-base text-slate-100 leading-8 whitespace-pre-line">
+          <div className="text-sm sm:text-base text-slate-800 leading-8 whitespace-pre-line">
             {detail.prompt}
           </div>
           {detail.codeSnippet && detail.codeSnippet.code && (
@@ -434,7 +432,7 @@ export default function InterviewDetailClient({ slug }: { slug: string }) {
                   key={tag}
                   href={`/interview-bank?search=${encodeURIComponent(tag)}`}
                   dir="ltr"
-                  className="px-2.5 py-1 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-[11px] font-mono text-slate-300"
+                  className="px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-[11px] font-mono text-slate-700"
                 >
                   #{tag}
                 </Link>
@@ -446,8 +444,8 @@ export default function InterviewDetailClient({ slug }: { slug: string }) {
         {/* Isolated Live Sandbox for Output Prediction / Coding Challenges */}
         {showSandbox && (
           <section className="space-y-3">
-            <div className="flex items-center gap-2 text-sm font-extrabold text-white">
-              <Terminal className="h-4 w-4 text-[#7AE36A]" />
+            <div className="flex items-center gap-2 text-sm font-extrabold text-slate-900">
+              <Terminal className="h-4 w-4 text-indigo-600" />
               <span>محیط اجرای زنده و ایزوله (سندباکس)</span>
             </div>
             <InterviewSandbox
@@ -462,19 +460,19 @@ export default function InterviewDetailClient({ slug }: { slug: string }) {
 
         {/* Answer Area OR Transparent Paywall */}
         {detail.locked ? (
-          <section className="rounded-3xl border border-amber-400/30 bg-gradient-to-br from-[#07261a] via-[#061f16] to-[#04140e] p-6 sm:p-8 space-y-6 shadow-2xl">
+          <section className="rounded-3xl border border-amber-200 bg-gradient-to-br from-amber-50/75 via-white to-slate-50 p-6 sm:p-8 space-y-6 shadow-sm">
             <div className="flex items-start gap-4">
-              <div className="h-12 w-12 rounded-2xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center shrink-0">
+              <div className="h-12 w-12 rounded-2xl bg-amber-100/80 border border-amber-200 flex items-center justify-center shrink-0">
                 {unlockReason === 'LOGIN_REQUIRED' ? (
-                  <LogIn className="h-6 w-6 text-sky-300" />
+                  <LogIn className="h-6 w-6 text-indigo-600" />
                 ) : unlockReason === 'GRADUATE_REQUIRED' ? (
-                  <GraduationCap className="h-6 w-6 text-fuchsia-300" />
+                  <GraduationCap className="h-6 w-6 text-violet-600" />
                 ) : (
-                  <Lock className="h-6 w-6 text-amber-300" />
+                  <Lock className="h-6 w-6 text-amber-600" />
                 )}
               </div>
               <div className="space-y-1.5">
-                <h2 className="text-lg sm:text-xl font-black text-white">
+                <h2 className="text-lg sm:text-xl font-black text-slate-900">
                   {unlockReason === 'LOGIN_REQUIRED'
                     ? 'برای مشاهده پاسخ استاندارد وارد حساب خود شوید'
                     : unlockReason === 'PROGRESS_REQUIRED'
@@ -483,7 +481,7 @@ export default function InterviewDetailClient({ slug }: { slug: string }) {
                         ? 'ویژه فارغ‌التحصیلان دوره و کارآموزان تاییدشده تکا'
                         : 'این پاسخ و تله‌های مصاحبه مخصوص دانشجویان دوره است'}
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-300 leading-7">
+                <p className="text-xs sm:text-sm text-slate-600 leading-7">
                   {detail.unlockGuidance?.message}
                 </p>
               </div>
@@ -491,17 +489,17 @@ export default function InterviewDetailClient({ slug }: { slug: string }) {
 
             {unlockReason === 'PROGRESS_REQUIRED' &&
               typeof detail.unlockGuidance?.requiredProgressPercent === 'number' && (
-                <div className="rounded-2xl border border-white/10 bg-black/25 p-4 space-y-2">
+                <div className="rounded-2xl border border-slate-200 bg-white p-4 space-y-2">
                   <div className="flex items-center justify-between text-xs font-bold tabular-nums">
-                    <span className="text-slate-300">پیشرفت فعلی شما</span>
-                    <span className="text-[#7AE36A]">
+                    <span className="text-slate-600">پیشرفت فعلی شما</span>
+                    <span className="text-emerald-700">
                       {formatFaNumber(detail.unlockGuidance.currentProgressPercent ?? 0)}٪ از{' '}
                       {formatFaNumber(detail.unlockGuidance.requiredProgressPercent)}٪ مورد نیاز
                     </span>
                   </div>
-                  <div className="h-2.5 rounded-full bg-white/10 overflow-hidden">
+                  <div className="h-2.5 rounded-full bg-slate-100 overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-[#7AE36A]"
+                      className="h-full rounded-full bg-emerald-600"
                       style={{
                         width: `${Math.min(
                           100,
@@ -521,14 +519,14 @@ export default function InterviewDetailClient({ slug }: { slug: string }) {
               <div className="flex flex-wrap gap-3">
                 <Link
                   href={`/login?next=${encodeURIComponent(`/interview-bank/${detail.slug}`)}`}
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#7AE36A] hover:bg-[#6ad45a] text-[#042A1B] text-sm font-extrabold transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold transition-colors shadow-sm"
                 >
                   <LogIn className="h-4 w-4" />
                   <span>ورود به حساب کاربری</span>
                 </Link>
                 <Link
                   href={`/register?next=${encodeURIComponent(`/interview-bank/${detail.slug}`)}`}
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-white/20 bg-white/5 hover:bg-white/10 text-white text-sm font-bold transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-900 text-sm font-bold transition-colors"
                 >
                   <span>ثبت‌نام رایگان</span>
                 </Link>
@@ -538,25 +536,25 @@ export default function InterviewDetailClient({ slug }: { slug: string }) {
             {detail.unlockGuidance?.requiredCourses &&
               detail.unlockGuidance.requiredCourses.length > 0 && (
                 <div className="space-y-3">
-                  <div className="text-xs font-bold text-slate-300">دوره‌های مرتبط برای بازگشایی:</div>
+                  <div className="text-xs font-bold text-slate-600">دوره‌های مرتبط برای بازگشایی:</div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {detail.unlockGuidance.requiredCourses.map((course) => (
                       <Link
                         key={course.id}
                         href={`/docs/${course.slug}`}
-                        className="group flex items-center justify-between gap-3 rounded-2xl border border-white/15 bg-white/[0.05] hover:border-[#7AE36A]/50 p-4 transition-all"
+                        className="group flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white hover:border-emerald-400 p-4 transition-all shadow-sm"
                       >
                         <div className="min-w-0 space-y-1">
-                          <div className="text-sm font-extrabold text-white group-hover:text-[#7AE36A] truncate">
+                          <div className="text-sm font-extrabold text-slate-900 group-hover:text-emerald-700 truncate">
                             {course.title}
                           </div>
-                          <div className="text-xs text-slate-300 tabular-nums">
+                          <div className="text-xs text-slate-500 tabular-nums">
                             {course.isEnrolled
                               ? `ثبت‌نام شده · پیشرفت ${formatFaNumber(course.progressPercent ?? 0)}٪`
                               : formatInterviewPrice(course.effectivePrice)}
                           </div>
                         </div>
-                        <ArrowLeft className="h-4 w-4 text-[#7AE36A] shrink-0" />
+                        <ArrowLeft className="h-4 w-4 text-emerald-600 shrink-0" />
                       </Link>
                     ))}
                   </div>
@@ -564,7 +562,7 @@ export default function InterviewDetailClient({ slug }: { slug: string }) {
               )}
 
             {unlockReason === 'GRADUATE_REQUIRED' && (
-              <div className="rounded-xl border border-fuchsia-400/25 bg-fuchsia-500/10 p-4 text-xs text-fuchsia-100 leading-6">
+              <div className="rounded-xl border border-violet-200 bg-violet-50 p-4 text-xs text-violet-900 leading-6">
                 اگر دوره کارآموزی تکا را به پایان رسانده‌اید، تیم آموزش پس از تایید نهایی دسترسی کامل بخش فارغ‌التحصیلان و شبیه‌ساز را برای حساب شما فعال می‌کند.
               </div>
             )}
@@ -573,38 +571,38 @@ export default function InterviewDetailClient({ slug }: { slug: string }) {
           /* Active Recall Mode + 4-Part Answer Card */
           <section className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="inline-flex items-center gap-2 text-sm font-extrabold text-white">
-                <Sparkles className="h-4 w-4 text-[#7AE36A]" />
+              <div className="inline-flex items-center gap-2 text-sm font-extrabold text-slate-900">
+                <Sparkles className="h-4 w-4 text-violet-600" />
                 <span>پاسخ استاندارد و تله‌های مصاحبه‌کننده</span>
               </div>
-              <label className="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+              <label className="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none font-medium">
                 <input
                   type="checkbox"
                   checked={keepExpanded}
                   onChange={toggleKeepExpanded}
-                  className="rounded border-white/20 accent-[#7AE36A]"
+                  className="rounded border-slate-300 accent-violet-600"
                 />
                 <span>پاسخ‌ها همیشه باز بمانند</span>
               </label>
             </div>
 
             {!answerRevealed ? (
-              <div className="relative rounded-3xl border border-[#7AE36A]/25 bg-[#041d13] p-8 sm:p-10 text-center space-y-4 overflow-hidden">
-                <div className="pointer-events-none select-none blur-md opacity-25 text-sm text-slate-300 max-w-xl mx-auto leading-7">
+              <div className="relative rounded-3xl border border-violet-200 bg-gradient-to-b from-violet-50/70 via-white to-slate-50 p-8 sm:p-10 text-center space-y-4 overflow-hidden shadow-sm">
+                <div className="pointer-events-none select-none blur-md opacity-30 text-sm text-slate-600 max-w-xl mx-auto leading-7">
                   قبل از دیدن پاسخ استاندارد، سعی کن جواب را در ۳۰ ثانیه برای خودت بلند توضیح بدهی. این تکنیک Active Recall بیشترین تاثیر را در موفقیت مصاحبه فنی دارد.
                 </div>
                 <div className="relative z-10 space-y-3">
-                  <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#7AE36A]">
+                  <div className="inline-flex items-center gap-1.5 text-xs font-bold text-violet-700">
                     <EyeOff className="h-4 w-4" />
                     <span>حالت یادآوری فعال (Active Recall)</span>
                   </div>
-                  <p className="text-xs sm:text-sm text-slate-200 max-w-lg mx-auto leading-7">
+                  <p className="text-xs sm:text-sm text-slate-600 max-w-lg mx-auto leading-7">
                     ابتدا در ذهن خودت یا با صدای بلند پاسخ بده، سپس دکمه زیر را بزن تا جواب ۳۰ ثانیه‌ای، تحلیل عمیق و تله‌های مصاحبه‌کننده نمایش داده شود.
                   </p>
                   <button
                     type="button"
                     onClick={() => setAnswerRevealed(true)}
-                    className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#7AE36A] hover:bg-[#6ad45a] text-[#042A1B] text-sm font-extrabold transition-colors shadow-lg shadow-[#7AE36A]/20"
+                    className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold transition-colors shadow-sm"
                   >
                     <Eye className="h-4 w-4" />
                     <span>مشاهده پاسخ استاندارد و تله‌های مصاحبه</span>
@@ -615,12 +613,12 @@ export default function InterviewDetailClient({ slug }: { slug: string }) {
               <div className="space-y-5">
                 {/* Part 1: 30-Second Golden Answer */}
                 {detail.quickAnswer30s && (
-                  <div className="rounded-2xl border border-[#7AE36A]/35 bg-gradient-to-l from-[#073321] to-[#042015] p-6 space-y-2.5">
-                    <div className="flex items-center gap-2 text-xs font-extrabold text-[#7AE36A]">
-                      <Zap className="h-4 w-4" />
+                  <div className="rounded-2xl border border-emerald-200 bg-gradient-to-l from-emerald-50/90 via-emerald-50/40 to-white p-6 space-y-2.5 shadow-sm">
+                    <div className="flex items-center gap-2 text-xs font-extrabold text-emerald-700">
+                      <Zap className="h-4 w-4 text-emerald-600" />
                       <span>پاسخ طلایی ۳۰ ثانیه‌ای (خلاصه‌ای که باید اول بگویی)</span>
                     </div>
-                    <p className="text-sm sm:text-base text-white leading-8 font-medium whitespace-pre-line">
+                    <p className="text-sm sm:text-base text-slate-900 leading-8 font-medium whitespace-pre-line">
                       {detail.quickAnswer30s}
                     </p>
                   </div>
@@ -628,14 +626,14 @@ export default function InterviewDetailClient({ slug }: { slug: string }) {
 
                 {/* Expected Output (for output_prediction) */}
                 {detail.expectedOutput && (
-                  <div className="rounded-2xl border border-amber-400/30 bg-amber-500/10 p-5 space-y-2">
-                    <div className="text-xs font-extrabold text-amber-300 flex items-center gap-1.5">
-                      <Terminal className="h-4 w-4" />
+                  <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-5 space-y-2">
+                    <div className="text-xs font-extrabold text-amber-800 flex items-center gap-1.5">
+                      <Terminal className="h-4 w-4 text-amber-600" />
                       <span>خروجی مورد انتظار</span>
                     </div>
                     <pre
                       dir="ltr"
-                      className="rounded-xl bg-[#03140d] border border-white/10 p-3.5 text-xs sm:text-sm font-mono text-amber-100 overflow-x-auto whitespace-pre-wrap"
+                      className="rounded-xl bg-[#0d131a] border border-slate-800 p-3.5 text-xs sm:text-sm font-mono text-amber-200 overflow-x-auto whitespace-pre-wrap"
                     >
                       {detail.expectedOutput}
                     </pre>
@@ -644,9 +642,9 @@ export default function InterviewDetailClient({ slug }: { slug: string }) {
 
                 {/* Part 2: Deep Explanation */}
                 {detail.deepExplanation && (
-                  <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 text-slate-800 space-y-3">
-                    <div className="flex items-center gap-2 text-xs font-extrabold text-[#042A1B]">
-                      <BookOpen className="h-4 w-4 text-emerald-700" />
+                  <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-6 sm:p-7 text-slate-800 space-y-3">
+                    <div className="flex items-center gap-2 text-xs font-extrabold text-slate-900">
+                      <BookOpen className="h-4 w-4 text-emerald-600" />
                       <span>تحلیل عمیق و علمی</span>
                     </div>
                     <QaSafeMarkdown content={detail.deepExplanation} />
@@ -655,9 +653,9 @@ export default function InterviewDetailClient({ slug }: { slug: string }) {
 
                 {/* Part 3: Follow-up Interviewer Traps */}
                 {detail.followUpTraps && detail.followUpTraps.length > 0 && (
-                  <div className="rounded-2xl border border-white/15 bg-white/[0.04] p-5 sm:p-6 space-y-3">
-                    <div className="flex items-center gap-2 text-sm font-extrabold text-sky-300">
-                      <ShieldAlert className="h-4 w-4" />
+                  <div className="rounded-2xl border border-indigo-200/80 bg-indigo-50/45 p-5 sm:p-6 space-y-3">
+                    <div className="flex items-center gap-2 text-sm font-extrabold text-indigo-800">
+                      <ShieldAlert className="h-4 w-4 text-indigo-600" />
                       <span>سوالات پیگیری و تله‌های مصاحبه‌کننده</span>
                     </div>
                     <div className="space-y-2.5">
@@ -666,24 +664,24 @@ export default function InterviewDetailClient({ slug }: { slug: string }) {
                         return (
                           <div
                             key={idx}
-                            className="rounded-xl border border-white/10 bg-[#041a11] overflow-hidden"
+                            className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-sm"
                           >
                             <button
                               type="button"
                               onClick={() => setOpenTrapIndex(open ? null : idx)}
-                              className="w-full flex items-center justify-between gap-3 px-4 py-3 text-right hover:bg-white/[0.04] transition-colors"
+                              className="w-full flex items-center justify-between gap-3 px-4 py-3 text-right hover:bg-slate-50 transition-colors"
                             >
-                              <span className="text-xs sm:text-sm font-bold text-white">
+                              <span className="text-xs sm:text-sm font-bold text-slate-900">
                                 {trap.question}
                               </span>
                               {open ? (
-                                <ChevronUp className="h-4 w-4 text-sky-300 shrink-0" />
+                                <ChevronUp className="h-4 w-4 text-indigo-600 shrink-0" />
                               ) : (
                                 <ChevronDown className="h-4 w-4 text-slate-400 shrink-0" />
                               )}
                             </button>
                             {open && (
-                              <div className="px-4 pb-4 pt-1 border-t border-white/10 text-xs sm:text-sm text-slate-200 leading-7 whitespace-pre-line">
+                              <div className="px-4 pb-4 pt-3 border-t border-slate-100 text-xs sm:text-sm text-slate-700 leading-7 whitespace-pre-line">
                                 {trap.idealAnswer}
                               </div>
                             )}
@@ -696,18 +694,18 @@ export default function InterviewDetailClient({ slug }: { slug: string }) {
 
                 {/* Part 4: Common Mistakes */}
                 {detail.commonMistakes && detail.commonMistakes.length > 0 && (
-                  <div className="rounded-2xl border border-rose-400/25 bg-rose-500/[0.07] p-5 sm:p-6 space-y-3">
-                    <div className="flex items-center gap-2 text-sm font-extrabold text-rose-300">
-                      <AlertTriangle className="h-4 w-4" />
+                  <div className="rounded-2xl border border-rose-200 bg-rose-50/60 p-5 sm:p-6 space-y-3">
+                    <div className="flex items-center gap-2 text-sm font-extrabold text-rose-800">
+                      <AlertTriangle className="h-4 w-4 text-rose-600" />
                       <span>اشتباهات رایج که باعث رد شدن می‌شوند</span>
                     </div>
                     <ul className="space-y-2">
                       {detail.commonMistakes.map((mistake, idx) => (
                         <li
                           key={idx}
-                          className="flex items-start gap-2.5 text-xs sm:text-sm text-rose-100/90 leading-7"
+                          className="flex items-start gap-2.5 text-xs sm:text-sm text-rose-900/90 leading-7"
                         >
-                          <span className="h-1.5 w-1.5 rounded-full bg-rose-400 mt-2.5 shrink-0" />
+                          <span className="h-1.5 w-1.5 rounded-full bg-rose-500 mt-2.5 shrink-0" />
                           <span>{mistake}</span>
                         </li>
                       ))}
@@ -721,45 +719,45 @@ export default function InterviewDetailClient({ slug }: { slug: string }) {
 
         {/* Related Lesson / Course Bridge */}
         {(detail.relatedLesson || detail.relatedCourses.length > 0) && (
-          <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 sm:p-6 space-y-4">
-            <h2 className="text-sm font-extrabold text-white flex items-center gap-2">
-              <BookOpen className="h-4 w-4 text-[#7AE36A]" />
+          <section className="rounded-2xl border border-slate-200 bg-white shadow-sm p-5 sm:p-6 space-y-4">
+            <h2 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+              <BookOpen className="h-4 w-4 text-emerald-600" />
               <span>برای تسلط عمیق‌تر روی این مبحث</span>
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {detail.relatedLesson && (
                 <Link
                   href={`/docs/${detail.relatedLesson.courseSlug}/${detail.relatedLesson.slug}`}
-                  className="group flex items-center justify-between gap-3 rounded-xl border border-[#7AE36A]/25 bg-[#042A1B] hover:border-[#7AE36A] p-4 transition-colors"
+                  className="group flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50/60 hover:bg-emerald-50 p-4 transition-colors"
                 >
                   <div className="min-w-0 space-y-0.5">
-                    <span className="text-[11px] font-bold text-[#7AE36A] block">درس مرتبط</span>
-                    <span className="text-sm font-extrabold text-white truncate block">
+                    <span className="text-[11px] font-bold text-emerald-700 block">درس مرتبط</span>
+                    <span className="text-sm font-extrabold text-slate-900 truncate block">
                       {detail.relatedLesson.title}
                     </span>
-                    <span className="text-[11px] text-slate-300 truncate block">
+                    <span className="text-[11px] text-slate-600 truncate block">
                       دوره {detail.relatedLesson.courseTitle}
                     </span>
                   </div>
-                  <ArrowLeft className="h-4 w-4 text-[#7AE36A] shrink-0" />
+                  <ArrowLeft className="h-4 w-4 text-emerald-600 shrink-0" />
                 </Link>
               )}
               {detail.relatedCourses.slice(0, detail.relatedLesson ? 1 : 2).map((course) => (
                 <Link
                   key={course.id}
                   href={`/docs/${course.slug}`}
-                  className="group flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.04] hover:border-[#7AE36A]/50 p-4 transition-colors"
+                  className="group flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/70 hover:border-emerald-300 hover:bg-white p-4 transition-colors"
                 >
                   <div className="min-w-0 space-y-0.5">
-                    <span className="text-[11px] font-bold text-slate-400 block">دوره مرتبط</span>
-                    <span className="text-sm font-extrabold text-white group-hover:text-[#7AE36A] truncate block">
+                    <span className="text-[11px] font-bold text-slate-500 block">دوره مرتبط</span>
+                    <span className="text-sm font-extrabold text-slate-900 group-hover:text-emerald-700 truncate block">
                       {course.title}
                     </span>
-                    <span className="text-[11px] text-slate-300 tabular-nums block">
+                    <span className="text-[11px] text-slate-600 tabular-nums block">
                       {formatInterviewPrice(course.effectivePrice)}
                     </span>
                   </div>
-                  <ArrowLeft className="h-4 w-4 text-slate-400 group-hover:text-[#7AE36A] shrink-0" />
+                  <ArrowLeft className="h-4 w-4 text-slate-400 group-hover:text-emerald-600 shrink-0" />
                 </Link>
               ))}
             </div>
@@ -767,16 +765,16 @@ export default function InterviewDetailClient({ slug }: { slug: string }) {
         )}
 
         {/* Prev / Next Question Navigation */}
-        <footer className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-white/10">
+        <footer className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-200">
           {detail.prevQuestion ? (
             <Link
               href={`/interview-bank/${detail.prevQuestion.slug}`}
-              className="group flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] hover:border-[#7AE36A]/40 p-4 transition-colors"
+              className="group flex items-center gap-3 rounded-2xl border border-slate-200 bg-white hover:border-violet-300 p-4 transition-colors shadow-sm"
             >
-              <ArrowRight className="h-5 w-5 text-[#7AE36A] shrink-0" />
+              <ArrowRight className="h-5 w-5 text-violet-600 shrink-0" />
               <div className="min-w-0 space-y-0.5">
-                <span className="text-[11px] font-bold text-slate-400 block">سوال قبلی</span>
-                <span className="text-sm font-bold text-white truncate block">
+                <span className="text-[11px] font-bold text-slate-500 block">سوال قبلی</span>
+                <span className="text-sm font-bold text-slate-900 truncate block">
                   {detail.prevQuestion.title}
                 </span>
               </div>
@@ -788,28 +786,28 @@ export default function InterviewDetailClient({ slug }: { slug: string }) {
           {detail.nextQuestion ? (
             <Link
               href={`/interview-bank/${detail.nextQuestion.slug}`}
-              className="group flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.04] hover:border-[#7AE36A]/40 p-4 transition-colors"
+              className="group flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white hover:border-violet-300 p-4 transition-colors shadow-sm"
             >
               <div className="min-w-0 space-y-0.5">
-                <span className="text-[11px] font-bold text-slate-400 block">سوال بعدی</span>
-                <span className="text-sm font-bold text-white truncate block">
+                <span className="text-[11px] font-bold text-slate-500 block">سوال بعدی</span>
+                <span className="text-sm font-bold text-slate-900 truncate block">
                   {detail.nextQuestion.title}
                 </span>
               </div>
-              <ArrowLeft className="h-5 w-5 text-[#7AE36A] shrink-0" />
+              <ArrowLeft className="h-5 w-5 text-violet-600 shrink-0" />
             </Link>
           ) : (
             <Link
               href="/interview-bank/mock"
-              className="group flex items-center justify-between gap-3 rounded-2xl border border-[#7AE36A]/30 bg-[#042A1B] hover:border-[#7AE36A] p-4 transition-colors"
+              className="group flex items-center justify-between gap-3 rounded-2xl border border-violet-200 bg-violet-50/70 hover:bg-violet-100/70 p-4 transition-colors shadow-sm"
             >
               <div className="min-w-0 space-y-0.5">
-                <span className="text-[11px] font-bold text-[#7AE36A] block">گام بعدی</span>
-                <span className="text-sm font-extrabold text-white truncate block">
+                <span className="text-[11px] font-bold text-violet-700 block">گام بعدی</span>
+                <span className="text-sm font-extrabold text-slate-900 truncate block">
                   آزمون خود در شبیه‌ساز مصاحبه
                 </span>
               </div>
-              <ArrowLeft className="h-5 w-5 text-[#7AE36A] shrink-0" />
+              <ArrowLeft className="h-5 w-5 text-violet-600 shrink-0" />
             </Link>
           )}
         </footer>

@@ -68,7 +68,7 @@ const CodeMirrorPane = dynamic(() => import('../content/CodeMirrorPane'), {
   ssr: false,
   loading: () => (
     <div className="flex h-full w-full items-center justify-center bg-[#0d131a] text-xs text-slate-400">
-      <Loader2 className="h-4 w-4 animate-spin ml-2 text-[#7AE36A]" />
+      <Loader2 className="h-4 w-4 animate-spin ml-2 text-emerald-400" />
       <span>در حال آماده‌سازی ویرایشگر کد...</span>
     </div>
   ),
@@ -629,7 +629,7 @@ export default function ExerciseWorkspaceStudio({ exerciseId }: ExerciseWorkspac
     return (
       <div className="min-h-dvh bg-slate-50 flex flex-col items-center justify-center p-6 text-center">
         <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm space-y-5">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#042A1B] text-[#7AE36A]">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700">
             <Code2 className="h-7 w-7" />
           </div>
           <div className="space-y-2">
@@ -644,9 +644,9 @@ export default function ExerciseWorkspaceStudio({ exerciseId }: ExerciseWorkspac
           <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-2">
             <Link
               href={`/login?redirect=${encodeURIComponent(`/exercises/${exerciseId}`)}`}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#042A1B] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#053723] transition-colors"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 transition-colors"
             >
-              <LogIn className="h-4 w-4 text-[#7AE36A]" />
+              <LogIn className="h-4 w-4 text-white" />
               <span>ورود / ثبت‌نام</span>
             </Link>
             <Link
@@ -665,8 +665,8 @@ export default function ExerciseWorkspaceStudio({ exerciseId }: ExerciseWorkspac
   // Loading State
   if (authLoading || loading) {
     return (
-      <div className="h-dvh bg-[#0d131a] flex flex-col items-center justify-center gap-4 p-6 text-slate-300">
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#042A1B] border border-[#7AE36A]/30 text-[#7AE36A]">
+      <div className="h-dvh bg-slate-50 flex flex-col items-center justify-center gap-4 p-6 text-slate-600">
+        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700">
           <Loader2 className="h-6 w-6 animate-spin" />
         </div>
         <p className="text-sm font-semibold">در حال آماده‌سازی استودیو تمرین...</p>
@@ -700,7 +700,7 @@ export default function ExerciseWorkspaceStudio({ exerciseId }: ExerciseWorkspac
               <button
                 type="button"
                 onClick={() => void fetchWorkspace()}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#042A1B] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#053723] transition-colors"
+                className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 transition-colors"
               >
                 <RefreshCw className="h-4 w-4" />
                 <span>تلاش مجدد</span>
@@ -753,34 +753,34 @@ export default function ExerciseWorkspaceStudio({ exerciseId }: ExerciseWorkspac
   return (
     <div className="h-dvh w-full flex flex-col overflow-hidden bg-[#0d131a] text-right">
       {/* Studio Top Bar */}
-      <header className="h-14 bg-[#042A1B] text-white border-b border-[#7AE36A]/20 px-3 sm:px-4 flex items-center justify-between gap-3 shrink-0 z-20">
+      <header className="h-14 bg-white text-slate-900 border-b border-slate-200 px-3 sm:px-4 flex items-center justify-between gap-3 shrink-0 z-20">
         {/* Start (Right): Back to Lesson + Exercise Identity */}
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
           <Link
             href={lessonBackHref}
-            className="inline-flex items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
           >
-            <ArrowRight className="h-4 w-4 text-[#7AE36A] shrink-0" />
+            <ArrowRight className="h-4 w-4 text-emerald-600 shrink-0" />
             <span className="hidden sm:inline">بازگشت به درس</span>
           </Link>
 
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 min-w-0">
-              <h1 className="text-xs sm:text-sm font-extrabold text-white truncate">{ex.title}</h1>
-              <span className="hidden md:inline-flex items-center gap-1.5 text-[11px] text-white/65 shrink-0">
+              <h1 className="text-xs sm:text-sm font-extrabold text-slate-900 truncate">{ex.title}</h1>
+              <span className="hidden md:inline-flex items-center gap-1.5 text-[11px] text-slate-500 shrink-0">
                 <span aria-hidden="true">·</span>
-                <span className="font-semibold text-[#7AE36A]">
+                <span className="font-semibold text-violet-700">
                   {EXERCISE_DIFFICULTY_META[ex.difficulty].label}
                 </span>
                 <span aria-hidden="true">·</span>
                 <span>{EXERCISE_REVIEW_MODE_META[ex.reviewMode].shortLabel}</span>
                 <span aria-hidden="true">·</span>
-                <span className="text-emerald-200 font-semibold">
+                <span className="text-emerald-700 font-semibold">
                   {EXERCISE_STATUS_META[sub.status].label}
                 </span>
               </span>
             </div>
-            <p className="text-[11px] text-white/60 truncate hidden sm:block">
+            <p className="text-[11px] text-slate-500 truncate hidden sm:block">
               {ex.courseTitle} / {ex.lessonTitle}
             </p>
           </div>
@@ -791,19 +791,19 @@ export default function ExerciseWorkspaceStudio({ exerciseId }: ExerciseWorkspac
           {/* Auto-Save Status */}
           <div className="hidden md:flex items-center gap-1.5 text-[11px] font-medium px-2">
             {saveState === 'saving' && (
-              <span className="inline-flex items-center gap-1 text-white/75">
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#7AE36A]" />
+              <span className="inline-flex items-center gap-1 text-slate-500">
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-emerald-600" />
                 <span>در حال ذخیره...</span>
               </span>
             )}
             {saveState === 'saved' && (
-              <span className="inline-flex items-center gap-1 text-[#7AE36A]">
+              <span className="inline-flex items-center gap-1 text-emerald-700">
                 <Check className="h-3.5 w-3.5" />
                 <span>ذخیره شد</span>
               </span>
             )}
             {saveState === 'error' && (
-              <span className="inline-flex items-center gap-1 text-rose-300">
+              <span className="inline-flex items-center gap-1 text-rose-600">
                 <AlertTriangle className="h-3.5 w-3.5" />
                 <span>خطای ذخیره</span>
               </span>
@@ -814,16 +814,16 @@ export default function ExerciseWorkspaceStudio({ exerciseId }: ExerciseWorkspac
             type="button"
             onClick={() => setProblemPanelOpen((prev) => !prev)}
             title={problemPanelOpen ? 'مخفی کردن صورت تمرین' : 'نمایش صورت تمرین'}
-            className="hidden lg:inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 text-white/90 text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
+            className="hidden lg:inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
           >
             {problemPanelOpen ? (
               <>
-                <PanelRightClose className="h-3.5 w-3.5 text-[#7AE36A]" />
+                <PanelRightClose className="h-3.5 w-3.5 text-emerald-600" />
                 <span>تمرکز روی کد</span>
               </>
             ) : (
               <>
-                <PanelRightOpen className="h-3.5 w-3.5 text-[#7AE36A]" />
+                <PanelRightOpen className="h-3.5 w-3.5 text-emerald-600" />
                 <span>نمایش صورت تمرین</span>
               </>
             )}
@@ -831,9 +831,9 @@ export default function ExerciseWorkspaceStudio({ exerciseId }: ExerciseWorkspac
 
           <Link
             href="/account/exercises"
-            className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 text-white/85 hover:text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
           >
-            <Code2 className="h-3.5 w-3.5 text-[#7AE36A]" />
+            <Code2 className="h-3.5 w-3.5 text-emerald-600" />
             <span className="hidden sm:inline">تمرین‌های من</span>
           </Link>
         </div>
@@ -900,7 +900,7 @@ export default function ExerciseWorkspaceStudio({ exerciseId }: ExerciseWorkspac
                   onClick={() => setSideTab('statement')}
                   className={`rounded-lg py-1.5 transition-colors whitespace-nowrap ${
                     sideTab === 'statement'
-                      ? 'bg-white text-slate-950 shadow-xs'
+                      ? 'bg-white text-slate-950 shadow-sm'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -911,7 +911,7 @@ export default function ExerciseWorkspaceStudio({ exerciseId }: ExerciseWorkspac
                   onClick={() => setSideTab('hints')}
                   className={`rounded-lg py-1.5 transition-colors whitespace-nowrap inline-flex items-center justify-center gap-1 ${
                     sideTab === 'hints'
-                      ? 'bg-white text-slate-950 shadow-xs'
+                      ? 'bg-white text-slate-950 shadow-sm'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -927,7 +927,7 @@ export default function ExerciseWorkspaceStudio({ exerciseId }: ExerciseWorkspac
                   onClick={() => setSideTab('history')}
                   className={`rounded-lg py-1.5 transition-colors whitespace-nowrap inline-flex items-center justify-center gap-1 ${
                     sideTab === 'history'
-                      ? 'bg-white text-slate-950 shadow-xs'
+                      ? 'bg-white text-slate-950 shadow-sm'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -1219,7 +1219,7 @@ export default function ExerciseWorkspaceStudio({ exerciseId }: ExerciseWorkspac
                               {rev.review.suggestedCode && (
                                 <div className="overflow-hidden rounded-xl border border-slate-800 bg-[#0d131a]">
                                   <div className="flex items-center justify-between border-b border-slate-800 px-3 py-1.5">
-                                    <span className="text-[11px] font-bold text-[#7AE36A]">
+                                    <span className="text-[11px] font-bold text-emerald-400">
                                       کد پیشنهادی استاد
                                     </span>
                                     <button
@@ -1234,7 +1234,7 @@ export default function ExerciseWorkspaceStudio({ exerciseId }: ExerciseWorkspac
                                     >
                                       {copiedSuggestedRev === rev.revisionNumber ? (
                                         <>
-                                          <Check className="h-3 w-3 text-[#7AE36A]" />
+                                          <Check className="h-3 w-3 text-emerald-400" />
                                           کپی شد
                                         </>
                                       ) : (
@@ -1292,7 +1292,7 @@ export default function ExerciseWorkspaceStudio({ exerciseId }: ExerciseWorkspac
                         onClick={() => setActiveCodeTab(tab.key)}
                         className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
                           active
-                            ? 'bg-slate-800 text-[#7AE36A] border border-emerald-500/40'
+                            ? 'bg-slate-800 text-emerald-400 border border-emerald-500/40'
                             : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-200 border border-transparent'
                         }`}
                       >
@@ -1300,7 +1300,7 @@ export default function ExerciseWorkspaceStudio({ exerciseId }: ExerciseWorkspac
                         {hasContent && (
                           <span
                             className={`h-1.5 w-1.5 rounded-full ${
-                              active ? 'bg-[#7AE36A]' : 'bg-slate-500'
+                              active ? 'bg-emerald-400' : 'bg-slate-500'
                             }`}
                           />
                         )}
@@ -1555,7 +1555,7 @@ export default function ExerciseWorkspaceStudio({ exerciseId }: ExerciseWorkspac
                             title="نمای دسکتاپ"
                             className={`p-1 rounded transition-colors ${
                               viewportPreset === 'desktop'
-                                ? 'bg-[#042A1B] text-[#7AE36A]'
+                                ? 'bg-slate-900 text-white'
                                 : 'text-slate-500 hover:text-slate-900'
                             }`}
                           >
@@ -1567,7 +1567,7 @@ export default function ExerciseWorkspaceStudio({ exerciseId }: ExerciseWorkspac
                             title="نمای تبلت (768px)"
                             className={`p-1 rounded transition-colors ${
                               viewportPreset === 'tablet'
-                                ? 'bg-[#042A1B] text-[#7AE36A]'
+                                ? 'bg-slate-900 text-white'
                                 : 'text-slate-500 hover:text-slate-900'
                             }`}
                           >
@@ -1579,7 +1579,7 @@ export default function ExerciseWorkspaceStudio({ exerciseId }: ExerciseWorkspac
                             title="نمای موبایل (375px)"
                             className={`p-1 rounded transition-colors ${
                               viewportPreset === 'mobile'
-                                ? 'bg-[#042A1B] text-[#7AE36A]'
+                                ? 'bg-slate-900 text-white'
                                 : 'text-slate-500 hover:text-slate-900'
                             }`}
                           >
@@ -1886,7 +1886,7 @@ export default function ExerciseWorkspaceStudio({ exerciseId }: ExerciseWorkspac
                     className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-extrabold transition-colors disabled:opacity-50 ${
                       sub.status === 'completed'
                         ? 'border border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-100'
-                        : 'bg-[#042A1B] text-white hover:bg-[#053723]'
+                        : 'bg-emerald-600 text-white hover:bg-emerald-700'
                     }`}
                   >
                     {togglingComplete ? (
@@ -1905,7 +1905,7 @@ export default function ExerciseWorkspaceStudio({ exerciseId }: ExerciseWorkspac
                     type="button"
                     onClick={() => void handleSubmitForReview()}
                     disabled={!canSubmitMentor}
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#042A1B] px-4 py-2 text-xs sm:text-sm font-extrabold text-white hover:bg-[#053723] disabled:opacity-45 disabled:cursor-not-allowed transition-colors"
+                    className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-xs sm:text-sm font-extrabold text-white hover:bg-emerald-700 disabled:opacity-45 disabled:cursor-not-allowed transition-colors"
                   >
                     {submitting ? (
                       <Loader2 className="h-4 w-4 animate-spin" />

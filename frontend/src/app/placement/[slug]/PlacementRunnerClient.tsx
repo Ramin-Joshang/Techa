@@ -170,7 +170,7 @@ export default function PlacementRunnerClient({ slug }: { slug: string }) {
           <div className="flex justify-center gap-2 pt-2">
             <Link
               href="/placement"
-              className="px-4 py-2 rounded-xl bg-[#042A1B] text-[#7AE36A] text-xs font-bold"
+              className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"
             >
               مشاهده آزمون‌های تعیین سطح
             </Link>
@@ -222,7 +222,7 @@ export default function PlacementRunnerClient({ slug }: { slug: string }) {
 
             <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
               <div
-                className="h-full rounded-full bg-[#042A1B] transition-all duration-200"
+                className="h-full rounded-full bg-indigo-600 transition-all duration-200"
                 style={{ width: `${progressPercent}%` }}
               />
             </div>
@@ -231,7 +231,7 @@ export default function PlacementRunnerClient({ slug }: { slug: string }) {
 
         {/* Question Card */}
         <main className="mx-auto max-w-4xl px-4 sm:px-6 pt-8 space-y-6">
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs space-y-6">
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm space-y-6">
             {/* Quiet Question Context Header */}
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 pb-4 border-b border-slate-100">
               <div className="flex items-center gap-2">
@@ -277,16 +277,16 @@ export default function PlacementRunnerClient({ slug }: { slug: string }) {
                     role="radio"
                     aria-checked={selected}
                     onClick={() => selectOption(currentQ.questionId, opt.id)}
-                    className={`w-full text-right rounded-xl border p-4 transition-all flex items-start gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${
+                    className={`w-full text-right rounded-xl border p-4 transition-all flex items-start gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
                       selected
-                        ? 'border-[#042A1B] bg-[#042A1B]/[0.04] ring-1 ring-[#042A1B]'
+                        ? 'border-indigo-600 bg-indigo-50/70 ring-1 ring-indigo-600'
                         : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/70'
                     }`}
                   >
                     <span
                       className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-bold tabular-nums transition-colors ${
                         selected
-                          ? 'bg-[#042A1B] text-[#7AE36A]'
+                          ? 'bg-indigo-600 text-white'
                           : 'bg-slate-100 text-slate-600'
                       }`}
                     >
@@ -345,7 +345,7 @@ export default function PlacementRunnerClient({ slug }: { slug: string }) {
                 <button
                   type="button"
                   onClick={() => setCurrentIndex((prev) => Math.min(total - 1, prev + 1))}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#042A1B] text-[#7AE36A] hover:bg-[#053522] text-xs font-extrabold transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 text-white hover:bg-slate-800 text-xs font-extrabold transition-colors"
                 >
                   <span>سوال بعدی</span>
                   <ArrowLeft className="h-4 w-4" />
@@ -361,7 +361,7 @@ export default function PlacementRunnerClient({ slug }: { slug: string }) {
                       void executeSubmit();
                     }
                   }}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#7AE36A] text-[#042A1B] hover:bg-[#6acf5a] text-xs sm:text-sm font-black transition-colors disabled:opacity-60"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 text-xs sm:text-sm font-black transition-colors shadow-sm disabled:opacity-60"
                 >
                   {submitting ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -389,7 +389,7 @@ export default function PlacementRunnerClient({ slug }: { slug: string }) {
                     aria-label={`رفتن به سوال ${idx + 1}`}
                     className={`h-8 w-8 rounded-lg text-xs font-bold tabular-nums transition-colors ${
                       isCurrent
-                        ? 'bg-[#042A1B] text-[#7AE36A] ring-2 ring-emerald-500/40'
+                        ? 'bg-indigo-600 text-white ring-2 ring-indigo-300'
                         : ans?.isDontKnow
                           ? 'bg-amber-100 text-amber-900 border border-amber-300'
                           : ans?.selectedOptionId
@@ -431,7 +431,7 @@ export default function PlacementRunnerClient({ slug }: { slug: string }) {
                 <button
                   type="button"
                   onClick={() => void executeSubmit()}
-                  className="px-5 py-2.5 rounded-xl bg-[#042A1B] text-[#7AE36A] text-xs font-extrabold hover:bg-[#053522]"
+                  className="px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold hover:bg-emerald-700"
                 >
                   بله، نتیجه را نمایش بده
                 </button>
@@ -448,37 +448,37 @@ export default function PlacementRunnerClient({ slug }: { slug: string }) {
   // ===========================================================================
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      <section className="bg-[#042A1B] text-white py-12 sm:py-16 border-b border-[#7AE36A]/20">
+      <section className="techa-page-hero py-12 sm:py-16">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 space-y-6">
-          <nav aria-label="مسیر صفحه" className="flex items-center gap-1.5 text-xs text-white/65">
-            <Link href="/placement" className="hover:text-[#7AE36A] transition-colors">
+          <nav aria-label="مسیر صفحه" className="flex items-center gap-1.5 text-xs text-slate-500">
+            <Link href="/placement" className="hover:text-indigo-600 transition-colors">
               آزمون‌های تعیین سطح
             </Link>
-            <ChevronRight className="h-3.5 w-3.5 rotate-180 text-white/40" />
-            <span className="text-white font-semibold truncate">{test.title}</span>
+            <ChevronRight className="h-3.5 w-3.5 rotate-180 text-slate-400" />
+            <span className="text-slate-900 font-semibold truncate">{test.title}</span>
           </nav>
 
           <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-bold text-[#7AE36A] tabular-nums">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-bold text-indigo-600 tabular-nums">
               <Link href={`/roadmaps/${test.roadmap.slug}`} className="hover:underline">
                 نقشه راه: {test.roadmap.title}
               </Link>
-              <span className="text-white/30" aria-hidden="true">
+              <span className="text-slate-300" aria-hidden="true">
                 ·
               </span>
               <span>{formatPersianInt(test.questionsCount)} سوال پلکانی</span>
-              <span className="text-white/30" aria-hidden="true">
+              <span className="text-slate-300" aria-hidden="true">
                 ·
               </span>
               <span>حدود {formatPersianInt(test.estimatedMinutes)} دقیقه</span>
             </div>
 
-            <h1 className="text-2xl sm:text-4xl font-black text-white leading-tight text-balance">
+            <h1 className="text-2xl sm:text-4xl font-black text-slate-900 leading-tight text-balance">
               {test.title}
             </h1>
 
             {test.description && (
-              <p className="text-sm sm:text-base text-white/80 max-w-3xl leading-relaxed">
+              <p className="text-sm sm:text-base text-slate-600 max-w-3xl leading-relaxed">
                 {test.description}
               </p>
             )}
@@ -515,21 +515,21 @@ export default function PlacementRunnerClient({ slug }: { slug: string }) {
         {/* Dual Starting Options */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {/* Option A: Standard Tiered Assessment */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 flex flex-col justify-between gap-6 shadow-xs">
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 flex flex-col justify-between gap-6 shadow-sm">
             <div className="space-y-3">
               <div className="inline-flex items-center gap-2 text-xs font-bold text-emerald-700">
                 <Target className="h-4 w-4" />
                 <span>دارای آشنایی قبلی یا تجربه برنامه‌نویسی</span>
               </div>
-              <h2 className="text-lg font-black text-slate-950">
+              <h2 className="text-lg font-black text-slate-900">
                 ارزیابی هوشمند مهارت‌ها
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                 سوالات به صورت پلکانی از ساده به پیشرفته نمایش داده می‌شوند. در هر سوال می‌توانید بدون استرس گزینه «نمی‌دانم» را بزنید تا نقاط قوت و ضعف شما دقیق تحلیل شود.
               </p>
               {test.hasWelcomeReward && test.welcomeDiscountPercent && (
-                <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 text-xs text-emerald-900 font-semibold flex items-center gap-2 tabular-nums">
-                  <Gift className="h-4 w-4 text-emerald-700 shrink-0" />
+                <div className="rounded-xl bg-amber-50/90 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-900 font-semibold flex items-center gap-2 tabular-nums">
+                  <Gift className="h-4 w-4 text-amber-600 shrink-0" />
                   <span>
                     شامل کد تخفیف خوش‌آمدگویی {formatPersianInt(test.welcomeDiscountPercent)}٪ برای دوره پیشنهادی
                   </span>
@@ -541,7 +541,7 @@ export default function PlacementRunnerClient({ slug }: { slug: string }) {
               type="button"
               disabled={!test.canRetakeNow || startingMode !== null || test.questionsCount === 0}
               onClick={() => void handleStart(false)}
-              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#042A1B] text-[#7AE36A] hover:bg-[#053522] text-sm font-extrabold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 text-sm font-extrabold transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {startingMode === 'standard' ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -556,7 +556,7 @@ export default function PlacementRunnerClient({ slug }: { slug: string }) {
 
           {/* Option B: Zero-Experience Fast-Track */}
           {test.allowZeroExperienceFastTrack && (
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 flex flex-col justify-between gap-6 shadow-xs">
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 flex flex-col justify-between gap-6 shadow-sm">
               <div className="space-y-3">
                 <div className="inline-flex items-center gap-2 text-xs font-bold text-sky-700">
                   <Rocket className="h-4 w-4" />

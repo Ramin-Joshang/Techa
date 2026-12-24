@@ -95,7 +95,7 @@ function LessonWorkspaceShell({
 
         {/* Main Editorial Reading Surface */}
         <div
-          className={`flex-1 w-full min-w-0 bg-white rounded-2xl border border-slate-200/80 px-5 py-6 sm:px-9 sm:py-9 lg:px-11 lg:py-10 shadow-2xs transition-all ${
+          className={`flex-1 w-full min-w-0 bg-white rounded-2xl border border-slate-200/80 px-5 py-6 sm:px-9 sm:py-9 lg:px-11 lg:py-10 shadow-sm transition-all ${
             sidebarCollapsed && (tocCollapsed || !hasToc)
               ? 'max-w-4xl mx-auto'
               : 'max-w-4xl mx-auto lg:mx-0'

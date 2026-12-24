@@ -138,7 +138,7 @@ export default function CoursePurchaseCard({
       <div className={containerClass}>
         <div className="flex items-center justify-between gap-2">
           <div className="inline-flex items-center gap-1.5 text-sm font-extrabold text-emerald-700">
-            <CheckCircle2 className="h-4.5 w-4.5 shrink-0" />
+            <CheckCircle2 className="h-[18px] w-[18px] shrink-0" />
             <span>{isCompleted ? 'دوره را تکمیل کرده‌اید' : 'شما دانشجوی این دوره هستید'}</span>
           </div>
           <span className="text-sm font-black text-slate-950 tabular-nums">
@@ -158,7 +158,7 @@ export default function CoursePurchaseCard({
           >
             <div
               className={`h-full rounded-full transition-all duration-500 ${
-                isCompleted ? 'bg-emerald-600' : 'bg-[#042A1B]'
+                isCompleted ? 'bg-emerald-600' : 'bg-emerald-500'
               }`}
               style={{ width: `${safePercent}%` }}
             />
@@ -183,10 +183,10 @@ export default function CoursePurchaseCard({
         {targetLessonSlug ? (
           <Link
             href={continueHref}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#042A1B] hover:bg-[#053723] text-white py-3 px-4 text-sm font-extrabold transition-colors shadow-xs"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white py-3 px-4 text-sm font-extrabold transition-colors shadow-sm"
           >
             <span>{enrolledCtaLabel}</span>
-            <ArrowLeft className="h-4 w-4 text-[#7AE36A]" />
+            <ArrowLeft className="h-4 w-4" />
           </Link>
         ) : (
           <div className="flex items-center gap-2 rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs font-medium text-slate-600">
@@ -247,9 +247,9 @@ export default function CoursePurchaseCard({
         <div className="space-y-2">
           <Link
             href="/cart"
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#042A1B] hover:bg-[#053723] text-white py-3 px-4 text-sm font-extrabold transition-colors shadow-xs"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white py-3 px-4 text-sm font-extrabold transition-colors shadow-sm"
           >
-            <ShoppingCart className="h-4 w-4 text-[#7AE36A]" />
+            <ShoppingCart className="h-4 w-4" />
             <span>مشاهده سبد خرید و تکمیل ثبت‌نام</span>
           </Link>
           <p className="text-[11px] text-center font-semibold text-emerald-700">
@@ -261,21 +261,21 @@ export default function CoursePurchaseCard({
           type="button"
           onClick={handlePrimaryAction}
           disabled={isBusy}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#042A1B] hover:bg-[#053723] text-white py-3 px-4 text-sm font-extrabold transition-colors shadow-xs disabled:opacity-60"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white py-3 px-4 text-sm font-extrabold transition-colors shadow-sm disabled:opacity-60"
         >
           {isBusy ? (
             <>
-              <Loader2 className="h-4 w-4 animate-spin text-[#7AE36A]" />
+              <Loader2 className="h-4 w-4 animate-spin" />
               <span>{pricing.isFree ? 'در حال ثبت‌نام...' : 'در حال افزودن...'}</span>
             </>
           ) : pricing.isFree ? (
             <>
-              <Sparkles className="h-4 w-4 text-[#7AE36A]" />
+              <Sparkles className="h-4 w-4" />
               <span>ثبت‌نام رایگان در دوره</span>
             </>
           ) : (
             <>
-              <ShoppingCart className="h-4 w-4 text-[#7AE36A]" />
+              <ShoppingCart className="h-4 w-4" />
               <span>افزودن به سبد خرید</span>
             </>
           )}

@@ -170,20 +170,20 @@ export default function LoginForm() {
   };
 
   return (
-    <div className="bg-[#042A1B]/90 backdrop-blur-md border border-[#7AE36A]/20 rounded-2xl p-4 sm:p-8 shadow-2xl">
+    <div className="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-8 shadow-xl shadow-slate-900/5">
       {/* Brand & Heading */}
       <div className="text-center mb-6">
-        <Link href="/" className="inline-block text-2xl font-black text-white tracking-wider mb-2">
-          TECH<span className="text-[#7AE36A]">A</span>
+        <Link href="/" className="inline-block text-2xl font-black text-slate-950 tracking-wider mb-2">
+          TECH<span className="text-emerald-600">A</span>
         </Link>
-        <h1 className="text-xl sm:text-2xl font-bold text-white mb-2">ورود به حساب کاربری</h1>
-        <p className="text-xs sm:text-sm text-slate-300">
+        <h1 className="text-xl sm:text-2xl font-extrabold text-slate-950 mb-2">ورود به حساب کاربری</h1>
+        <p className="text-xs sm:text-sm text-slate-500">
           برای دسترسی به دوره‌ها، یادداشت‌ها و تمرین‌ها وارد شوید
         </p>
       </div>
 
       {/* Mode Switcher Tabs */}
-      <div className="grid grid-cols-2 gap-1.5 sm:gap-2 bg-[#02180F] p-1 sm:p-1.5 rounded-xl border border-[#7AE36A]/20 mb-6">
+      <div className="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200/70 mb-6">
         <button
           type="button"
           onClick={() => {
@@ -195,11 +195,11 @@ export default function LoginForm() {
           }}
           className={`py-2 px-2 sm:px-3 rounded-lg text-[11px] sm:text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
             mode === 'password'
-              ? 'bg-[#7AE36A] text-[#042A1B] shadow-md shadow-[#7AE36A]/20'
-              : 'text-slate-400 hover:text-white'
+              ? 'bg-white text-slate-950 shadow-sm'
+              : 'text-slate-500 hover:text-slate-900'
           }`}
         >
-          <KeyRound className="w-3.5 h-3.5 shrink-0" />
+          <KeyRound className={`w-3.5 h-3.5 shrink-0 ${mode === 'password' ? 'text-emerald-600' : ''}`} />
           <span className="truncate">ورود با رمز عبور</span>
         </button>
         <button
@@ -213,11 +213,11 @@ export default function LoginForm() {
           }}
           className={`py-2 px-2 sm:px-3 rounded-lg text-[11px] sm:text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
             mode === 'otp'
-              ? 'bg-[#7AE36A] text-[#042A1B] shadow-md shadow-[#7AE36A]/20'
-              : 'text-slate-400 hover:text-white'
+              ? 'bg-white text-slate-950 shadow-sm'
+              : 'text-slate-500 hover:text-slate-900'
           }`}
         >
-          <MessageSquare className="w-3.5 h-3.5 shrink-0" />
+          <MessageSquare className={`w-3.5 h-3.5 shrink-0 ${mode === 'otp' ? 'text-emerald-600' : ''}`} />
           <span className="truncate">ورود با پیامک (OTP)</span>
         </button>
       </div>
@@ -226,17 +226,17 @@ export default function LoginForm() {
       {errorMessage && (
         <div
           role="alert"
-          className="mb-6 p-3.5 sm:p-4 rounded-xl bg-red-950/60 border border-red-500/40 text-red-200 text-xs sm:text-sm space-y-3"
+          className="mb-6 p-3.5 sm:p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm space-y-3"
         >
           <div className="flex items-start gap-3">
-            <AlertCircle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
+            <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
             <div className="leading-relaxed">{errorMessage}</div>
           </div>
           {redirectingToRegisterUrl && (
             <Link
               href={redirectingToRegisterUrl}
               onClick={() => clearRedirectTimer()}
-              className="w-full py-2.5 px-3 rounded-lg bg-[#7AE36A] hover:bg-[#6bd65b] text-[#042A1B] font-bold text-xs transition-colors flex items-center justify-center gap-1.5"
+              className="w-full py-2.5 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-colors flex items-center justify-center gap-1.5"
             >
               <UserPlus className="w-3.5 h-3.5" />
               <span>انتقال به صفحه ثبت‌نام</span>
@@ -248,7 +248,7 @@ export default function LoginForm() {
               type="button"
               onClick={handleRequestRegistrationVerification}
               disabled={isSendingVerificationOtp}
-              className="w-full py-2.5 px-3 rounded-lg bg-[#7AE36A] hover:bg-[#6bd65b] text-[#042A1B] font-bold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
+              className="w-full py-2.5 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
             >
               {isSendingVerificationOtp ? (
                 <>
@@ -270,7 +270,7 @@ export default function LoginForm() {
       <form onSubmit={handleSubmit} className="space-y-5" noValidate>
         {/* Phone Input */}
         <div>
-          <label htmlFor="login-phone" className="block text-xs font-semibold text-slate-300 mb-2 text-right">
+          <label htmlFor="login-phone" className="block text-xs font-semibold text-slate-700 mb-2 text-right">
             شماره موبایل
           </label>
           <div className="relative">
@@ -294,22 +294,22 @@ export default function LoginForm() {
               placeholder="09123456789"
               autoComplete="tel"
               disabled={isLoading}
-              className="w-full bg-[#02180F] border border-[#7AE36A]/25 rounded-xl py-3 pr-10 pl-4 text-white text-sm placeholder-slate-500 focus:outline-none focus:border-[#7AE36A] focus:ring-1 focus:ring-[#7AE36A] transition-all disabled:opacity-50"
+              className="w-full bg-slate-50/70 border border-slate-200 rounded-xl py-3 pr-10 pl-4 text-slate-900 text-sm placeholder-slate-400 focus:bg-white focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/15 transition-all disabled:opacity-50"
             />
           </div>
-          <p className="text-[11px] text-slate-400 mt-1 text-right">فرمت‌های معتبر: 09123456789 یا 989123456789+</p>
+          <p className="text-[11px] text-slate-500 mt-1 text-right">فرمت‌های معتبر: 09123456789 یا 989123456789+</p>
         </div>
 
         {/* Password Input (only in password mode) */}
         {mode === 'password' && (
           <div>
             <div className="flex items-center justify-between mb-2">
-              <label htmlFor="login-password" className="block text-xs font-semibold text-slate-300">
+              <label htmlFor="login-password" className="block text-xs font-semibold text-slate-700">
                 رمز عبور
               </label>
               <Link
                 href="/forgot-password"
-                className="text-[11px] text-[#7AE36A] hover:underline"
+                className="text-[11px] font-semibold text-emerald-700 hover:text-emerald-800 hover:underline"
               >
                 فراموشی رمز عبور؟
               </Link>
@@ -328,14 +328,14 @@ export default function LoginForm() {
                 placeholder="••••••••••••"
                 autoComplete="current-password"
                 disabled={isLoading}
-                className="w-full bg-[#02180F] border border-[#7AE36A]/25 rounded-xl py-3 pr-10 pl-11 text-white text-sm placeholder-slate-500 focus:outline-none focus:border-[#7AE36A] focus:ring-1 focus:ring-[#7AE36A] transition-all disabled:opacity-50 font-mono"
+                className="w-full bg-slate-50/70 border border-slate-200 rounded-xl py-3 pr-10 pl-11 text-slate-900 text-sm placeholder-slate-400 focus:bg-white focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/15 transition-all disabled:opacity-50 font-mono"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 aria-label={showPassword ? 'مخفی کردن رمز عبور' : 'نمایش رمز عبور'}
                 disabled={isLoading}
-                className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 hover:text-[#7AE36A] transition-colors focus:outline-none"
+                className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 hover:text-slate-700 transition-colors focus:outline-none"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -347,7 +347,7 @@ export default function LoginForm() {
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full mt-2 py-3.5 px-4 bg-[#7AE36A] hover:bg-[#6bd65b] active:scale-[0.99] text-[#042A1B] font-bold text-sm rounded-xl shadow-lg shadow-[#7AE36A]/20 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+          className="w-full mt-2 py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
         >
           {isLoading ? (
             <>
@@ -361,12 +361,12 @@ export default function LoginForm() {
       </form>
 
       {/* Switch to Register */}
-      <div className="mt-8 pt-6 border-t border-white/10 text-center">
-        <p className="text-xs text-slate-300">
+      <div className="mt-8 pt-6 border-t border-slate-100 text-center">
+        <p className="text-xs text-slate-600">
           حساب کاربری ندارید؟{' '}
           <Link
             href="/register"
-            className="text-[#7AE36A] hover:underline font-semibold inline-flex items-center gap-1"
+            className="text-emerald-700 hover:text-emerald-800 hover:underline font-bold inline-flex items-center gap-1"
           >
             <span>ثبت‌نام در تکا</span>
             <ArrowLeft className="w-3.5 h-3.5" />

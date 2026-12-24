@@ -107,7 +107,7 @@ export default function LessonLearningBar({
               className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition-colors disabled:opacity-60 ${
                 isCompleted
                   ? 'bg-emerald-600 text-white hover:bg-emerald-700'
-                  : 'bg-[#042A1B] text-white hover:bg-[#053723]'
+                  : 'bg-slate-900 text-white hover:bg-slate-800'
               }`}
             >
               {togglingComplete ? (
@@ -179,7 +179,7 @@ export default function LessonLearningBar({
             className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-colors disabled:opacity-60 ${
               isCompleted
                 ? 'bg-emerald-600 text-white hover:bg-emerald-700'
-                : 'bg-[#042A1B] text-[#7AE36A] hover:bg-[#053723]'
+                : 'bg-slate-900 text-white hover:bg-slate-800'
             }`}
           >
             {togglingComplete ? (
@@ -296,9 +296,9 @@ export default function LessonLearningBar({
               <button
                 type="button"
                 onClick={goToLoginWithRedirect}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#042A1B] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#053723] transition-colors"
+                className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 transition-colors"
               >
-                <LogIn className="h-4 w-4 text-[#7AE36A]" />
+                <LogIn className="h-4 w-4 text-white" />
                 <span>ورود / ثبت‌نام</span>
               </button>
             </div>

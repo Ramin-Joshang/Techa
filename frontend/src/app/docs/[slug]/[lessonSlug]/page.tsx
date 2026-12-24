@@ -361,17 +361,17 @@ export default async function LessonPage({ params }: LessonPageProps) {
             {nextLesson ? (
               <Link
                 href={`/docs/${courseSlug}/${nextLesson.slug}`}
-                className="group flex items-center justify-between gap-3.5 p-4 sm:p-5 rounded-2xl border border-[#042A1B]/15 bg-[#042A1B] hover:bg-[#053723] text-white transition-all text-right"
+                className="group flex items-center justify-between gap-3.5 p-4 sm:p-5 rounded-2xl border border-emerald-700/10 bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-all text-right"
               >
                 <div className="space-y-1 min-w-0">
-                  <span className="text-[11px] font-bold text-[#7AE36A] block">
+                  <span className="text-[11px] font-bold text-emerald-100 block">
                     درس بعدی
                   </span>
                   <span className="text-sm font-extrabold text-white truncate block">
                     {nextLesson.title}
                   </span>
                 </div>
-                <ArrowLeft className="h-5 w-5 text-[#7AE36A] group-hover:-translate-x-1 transition-transform shrink-0" />
+                <ArrowLeft className="h-5 w-5 text-white group-hover:-translate-x-1 transition-transform shrink-0" />
               </Link>
             ) : (
               <Link

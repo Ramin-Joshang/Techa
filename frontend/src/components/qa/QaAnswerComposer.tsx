@@ -67,7 +67,7 @@ export default function QaAnswerComposer({
         </div>
         <Link
           href={`/login?redirect=${encodeURIComponent(`/qa/${questionSlug}`)}`}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#042A1B] hover:bg-[#053723] text-[#7AE36A] text-xs font-extrabold transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 shadow-sm"
         >
           <LogIn className="h-4 w-4" />
           <span>ورود و ثبت پاسخ</span>
@@ -168,7 +168,7 @@ export default function QaAnswerComposer({
             type="button"
             onClick={() => setTab('write')}
             className={`px-3 py-1 rounded-md transition-colors ${
-              tab === 'write' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500'
+              tab === 'write' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'
             }`}
           >
             نوشتن
@@ -177,7 +177,7 @@ export default function QaAnswerComposer({
             type="button"
             onClick={() => setTab('preview')}
             className={`px-3 py-1 rounded-md transition-colors ${
-              tab === 'preview' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500'
+              tab === 'preview' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'
             }`}
           >
             پیش‌نمایش
@@ -236,7 +236,7 @@ export default function QaAnswerComposer({
             value={codeValue}
             onChange={(e) => setCodeValue(e.target.value)}
             placeholder="// Paste your solution snippet here..."
-            className="w-full rounded-lg border border-slate-800 bg-[#0d131a] p-3 text-xs font-mono text-slate-100 placeholder:text-slate-500 focus:border-[#7AE36A] focus:outline-none resize-y"
+            className="w-full rounded-lg border border-slate-800 bg-[#0d131a] p-3 text-xs font-mono text-slate-100 placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none resize-y"
           />
         </div>
       )}
@@ -310,7 +310,7 @@ export default function QaAnswerComposer({
         <button
           type="submit"
           disabled={submitting || uploading}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#042A1B] hover:bg-[#053723] text-[#7AE36A] text-xs font-extrabold transition-colors disabled:opacity-60"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition-colors disabled:opacity-60 shadow-sm"
         >
           {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
           <span>ارسال پاسخ</span>

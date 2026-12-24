@@ -34,7 +34,7 @@ export default function FaqAccordion({ items }: FaqAccordionProps) {
   return (
     <div className="space-y-6">
       {/* Search & Category Tabs */}
-      <div className="bg-white rounded-2xl border border-gray-200 p-4 space-y-4 shadow-xs">
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-4 shadow-sm">
         <div className="relative">
           <Search className="h-4 w-4 text-gray-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
@@ -56,8 +56,8 @@ export default function FaqAccordion({ items }: FaqAccordionProps) {
                 onClick={() => setSelectedCategory(cat)}
                 className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors ${
                   active
-                    ? 'bg-[#042A1B] text-[#7AE36A]'
-                    : 'bg-slate-100 text-gray-700 hover:bg-slate-200'
+                    ? 'bg-slate-900 text-white'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 }`}
               >
                 {cat}

@@ -210,8 +210,42 @@ This set of fonts are used in this project under the license: (TRJC3OMS)
 :root {
   --background: #ffffff;
   --foreground: #0f172a;
+  --techa-surface: #ffffff;
+  --techa-surface-muted: #f8fafc;
+  --techa-surface-warm: #fafaf9;
+  --techa-border: #e2e8f0;
+  --techa-ink: #0f172a;
+  --techa-ink-muted: #475569;
+  --techa-ink-subtle: #64748b;
+  --techa-emerald: #059669;
+  --techa-emerald-hover: #047857;
+  --techa-emerald-soft: #ecfdf5;
+  --techa-indigo: #4f46e5;
+  --techa-violet: #7c3aed;
+  --techa-amber: #d97706;
   --font-sans: "Poppins", "IRANYekanXVFaNumVF", "IRANYekanXFaNum", system-ui, -apple-system, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+@layer components {
+  .techa-card {
+    @apply rounded-2xl border border-slate-200/80 bg-white shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)];
+  }
+  .techa-card-hover {
+    @apply transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-lg hover:shadow-slate-900/5;
+  }
+  .techa-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm shadow-emerald-600/20 transition-all hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:opacity-60;
+  }
+  .techa-btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-bold text-slate-800 shadow-sm transition-colors hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2 disabled:opacity-60;
+  }
+  .techa-btn-ink {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-700 focus-visible:ring-offset-2 disabled:opacity-60;
+  }
+  .techa-page-hero {
+    @apply relative overflow-hidden border-b border-slate-200/80 bg-gradient-to-b from-slate-50/90 via-white to-white text-slate-900;
+  }
 }
 
 html {

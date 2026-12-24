@@ -63,8 +63,8 @@ export default function LessonExercisesQuickJump({ lessonId }: LessonExercisesQu
       <Code2 className="h-3.5 w-3.5 text-emerald-700 shrink-0" />
       <span>تمرین‌های این درس ({counts.totalCount.toLocaleString('fa-IR')})</span>
       {!counts.isPurchased && counts.freeCount > 0 && (
-        <span className="inline-flex items-center gap-0.5 rounded-md bg-emerald-700 px-1.5 py-0.5 text-[10px] font-extrabold text-white">
-          <Sparkles className="h-2.5 w-2.5 text-[#7AE36A]" />
+        <span className="inline-flex items-center gap-0.5 rounded-md bg-emerald-600 px-1.5 py-0.5 text-[10px] font-extrabold text-white">
+          <Sparkles className="h-2.5 w-2.5 text-emerald-100" />
           <span>{counts.freeCount.toLocaleString('fa-IR')} رایگان</span>
         </span>
       )}

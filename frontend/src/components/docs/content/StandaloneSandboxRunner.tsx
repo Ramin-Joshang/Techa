@@ -206,7 +206,7 @@ export default function StandaloneSandboxRunner({
   if (loading) {
     return (
       <div className="min-h-[calc(100dvh-4rem)] bg-[#0d131a] text-white flex flex-col items-center justify-center p-6 gap-3">
-        <Loader2 className="w-7 h-7 animate-spin text-[#7AE36A]" />
+        <Loader2 className="w-7 h-7 animate-spin text-emerald-400" />
         <p className="text-sm text-slate-300">در حال بارگذاری محیط اجرای کد...</p>
       </div>
     );
@@ -226,7 +226,7 @@ export default function StandaloneSandboxRunner({
           <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
             <Link
               href={backHref}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#7AE36A] text-[#042A1B] font-bold text-xs"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition-colors"
             >
               <ArrowRight className="w-4 h-4" />
               <span>بازگشت</span>
@@ -235,7 +235,7 @@ export default function StandaloneSandboxRunner({
               href="/sandbox/preview"
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/10 text-white font-semibold text-xs border border-white/15"
             >
-              <Code2 className="w-4 h-4 text-[#7AE36A]" />
+              <Code2 className="w-4 h-4 text-emerald-400" />
               <span>محیط تمرین آزاد</span>
             </Link>
           </div>

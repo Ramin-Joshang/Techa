@@ -140,7 +140,7 @@ export default function LessonExercisesSection({
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-1.5">
           <div className="flex items-center gap-2">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[#042A1B] text-[#7AE36A]">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700">
               <Code2 className="h-4 w-4" />
             </span>
             <h2
@@ -190,14 +190,14 @@ export default function LessonExercisesSection({
                 onClick={() => setDifficultyFilter(filter.key)}
                 className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors ${
                   active
-                    ? 'border-[#042A1B] bg-[#042A1B] text-white'
+                    ? 'border-slate-900 bg-slate-900 text-white'
                     : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-950'
                 }`}
               >
                 {filter.key !== 'all' && (
                   <span
                     className={`h-1.5 w-1.5 rounded-full ${
-                      active ? 'bg-[#7AE36A]' : EXERCISE_DIFFICULTY_META[filter.key].dotClass
+                      active ? 'bg-emerald-400' : EXERCISE_DIFFICULTY_META[filter.key].dotClass
                     }`}
                   />
                 )}
@@ -315,9 +315,9 @@ export default function LessonExercisesSection({
                   ) : !isAuthenticated ? (
                     <Link
                       href={`/login?redirect=${encodeURIComponent(`/exercises/${ex.id}`)}`}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-emerald-800 transition-colors"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-emerald-700 transition-colors"
                     >
-                      <LogIn className="h-3.5 w-3.5 text-[#7AE36A]" />
+                      <LogIn className="h-3.5 w-3.5 text-white" />
                       <span>
                         {ex.isFreePreview ? 'شروع تمرین رایگان' : 'ورود برای حل تمرین'}
                       </span>
@@ -327,10 +327,10 @@ export default function LessonExercisesSection({
                       href={`/exercises/${encodeURIComponent(ex.id)}`}
                       className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-extrabold transition-colors ${
                         hasUnread || ex.submission?.status === 'needs_revision'
-                          ? 'bg-emerald-700 text-white hover:bg-emerald-800'
+                          ? 'bg-emerald-600 text-white hover:bg-emerald-700'
                           : ex.isFreePreview && !data.isPurchased
-                            ? 'bg-emerald-700 text-white hover:bg-emerald-800'
-                            : 'bg-[#042A1B] text-white hover:bg-[#053723]'
+                            ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                            : 'bg-slate-900 text-white hover:bg-slate-800'
                       }`}
                     >
                       <span>
@@ -354,17 +354,17 @@ export default function LessonExercisesSection({
 
       {/* Conversion Paywall Banner for Non-Purchasers */}
       {hasLockedExercises && (
-        <div className="rounded-2xl bg-[#042A1B] p-5 sm:p-6 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-emerald-900">
+        <div className="rounded-2xl border border-emerald-200/90 bg-gradient-to-l from-emerald-50/80 via-white to-slate-50 p-5 sm:p-6 text-slate-900 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
           <div className="space-y-1.5 max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#7AE36A]">
+            <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-700">
               <Lock className="h-3.5 w-3.5" />
               <span>باز کردن کامل تمرین‌های عملی و بازبینی کد توسط استاد</span>
             </div>
-            <h3 className="text-base sm:text-lg font-black leading-snug">
+            <h3 className="text-base sm:text-lg font-black leading-snug text-slate-900">
               با ثبت‌نام در دوره {courseTitle ? `«${courseTitle}»` : 'آموزشی'}، به همه تمرین‌ها و
               راه‌حل‌های استاندارد دسترسی دائمی داشته باشید
             </h3>
-            <p className="text-xs leading-6 text-emerald-100/80">
+            <p className="text-xs leading-6 text-slate-600">
               محیط کدنویسی زنده با ذخیره خودکار، راهنماهای مرحله‌ای، مقایسه کد با راه‌حل استاندارد و
               دریافت بازخورد دقیق استاد روی تمرین‌های پروژه‌ای.
             </p>
@@ -373,7 +373,7 @@ export default function LessonExercisesSection({
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <Link
               href={`/docs/${courseSlug}#course-purchase`}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#7AE36A] px-5 py-2.5 text-xs sm:text-sm font-black text-[#042A1B] hover:bg-[#8be97d] transition-colors"
+              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs sm:text-sm font-black text-white hover:bg-emerald-700 shadow-sm transition-colors"
             >
               <span>ثبت‌نام در دوره</span>
               <ArrowLeft className="h-4 w-4" />
@@ -381,7 +381,7 @@ export default function LessonExercisesSection({
             {!isAuthenticated && (
               <Link
                 href={`/login?redirect=${encodeURIComponent(`/docs/${courseSlug}/${lessonSlug}`)}`}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-700/80 bg-emerald-950/60 px-4 py-2.5 text-xs font-bold text-emerald-100 hover:bg-emerald-900/60 transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors"
               >
                 <span>ورود به حساب</span>
               </Link>

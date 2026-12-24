@@ -17,7 +17,7 @@ export default function InterviewBankPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#03140d] flex items-center justify-center text-[#7AE36A] text-sm font-bold">
+        <div className="min-h-screen bg-slate-50 flex items-center justify-center text-violet-700 text-sm font-bold">
           در حال بارگذاری بانک سوالات مصاحبه...
         </div>
       }

@@ -152,33 +152,33 @@ export default function RegisterForm() {
 
   if (isSuccess) {
     return (
-      <div className="bg-[#042A1B]/95 backdrop-blur-md border border-[#7AE36A]/30 rounded-2xl p-4 sm:p-8 shadow-2xl text-center">
-        <div className="w-16 h-16 bg-[#7AE36A]/10 border border-[#7AE36A]/30 rounded-2xl flex items-center justify-center mx-auto mb-5 text-[#7AE36A]">
+      <div className="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-8 shadow-xl shadow-slate-900/5 text-center">
+        <div className="w-16 h-16 bg-emerald-50 border border-emerald-200 rounded-2xl flex items-center justify-center mx-auto mb-5 text-emerald-600">
           <CheckCircle2 className="w-9 h-9" />
         </div>
 
-        <h1 className="text-xl sm:text-2xl font-black text-white mb-3">ثبت‌نام با موفقیت انجام شد</h1>
+        <h1 className="text-xl sm:text-2xl font-black text-slate-950 mb-3">ثبت‌نام با موفقیت انجام شد</h1>
 
-        <p className="text-slate-300 text-sm leading-relaxed mb-6">
-          حساب کاربری شما با شماره <span className="font-mono text-[#7AE36A] font-bold" dir="ltr">{registeredPhone}</span> با موفقیت ایجاد شد.
+        <p className="text-slate-600 text-sm leading-relaxed mb-6">
+          حساب کاربری شما با شماره <span className="font-mono text-emerald-700 font-bold" dir="ltr">{registeredPhone}</span> با موفقیت ایجاد شد.
         </p>
 
         {errorMessage && (
           <div
             role="alert"
-            className="mb-4 p-3 rounded-xl bg-red-950/60 border border-red-500/40 text-red-200 text-xs text-right flex items-start gap-2"
+            className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs text-right flex items-start gap-2"
           >
-            <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
             <span>{errorMessage}</span>
           </div>
         )}
 
-        <div className="bg-[#02180F] border border-[#7AE36A]/20 rounded-xl p-4 mb-6 text-right space-y-2">
-          <div className="flex items-center gap-2 text-xs font-bold text-[#7AE36A]">
-            <ShieldCheck className="w-4 h-4" />
+        <div className="bg-emerald-50/70 border border-emerald-200/80 rounded-xl p-4 mb-6 text-right space-y-2">
+          <div className="flex items-center gap-2 text-xs font-bold text-emerald-800">
+            <ShieldCheck className="w-4 h-4 text-emerald-600" />
             <span>وضعیت حساب: در انتظار تأیید شماره موبایل</span>
           </div>
-          <p className="text-xs text-slate-300 leading-relaxed">
+          <p className="text-xs text-slate-600 leading-relaxed">
             برای فعال‌سازی حساب کاربری، می‌توانید همین حالا کد تأیید پیامکی را دریافت کنید یا از صفحه ورود اقدام نمایید.
           </p>
         </div>
@@ -188,7 +188,7 @@ export default function RegisterForm() {
             type="button"
             onClick={handleRetryVerificationOtp}
             disabled={isRequestingOtp}
-            className="inline-flex items-center justify-center gap-2 w-full py-3.5 px-4 bg-[#7AE36A] hover:bg-[#6bd65b] text-[#042A1B] font-bold text-sm rounded-xl shadow-lg shadow-[#7AE36A]/20 transition-all cursor-pointer disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-2 w-full py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow-sm transition-all cursor-pointer disabled:opacity-60"
           >
             {isRequestingOtp ? (
               <>
@@ -202,7 +202,7 @@ export default function RegisterForm() {
 
           <Link
             href="/login"
-            className="inline-flex items-center justify-center gap-2 w-full py-3 px-4 bg-white/10 hover:bg-white/15 text-white font-semibold text-sm rounded-xl border border-white/15 transition-all"
+            className="inline-flex items-center justify-center gap-2 w-full py-3 px-4 bg-white hover:bg-slate-50 text-slate-800 font-semibold text-sm rounded-xl border border-slate-200 transition-all"
           >
             <span>رفتن به صفحه ورود</span>
             <ArrowLeft className="w-4 h-4" />
@@ -213,14 +213,14 @@ export default function RegisterForm() {
   }
 
   return (
-    <div className="bg-[#042A1B]/90 backdrop-blur-md border border-[#7AE36A]/20 rounded-2xl p-4 sm:p-8 shadow-2xl">
+    <div className="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-8 shadow-xl shadow-slate-900/5">
       {/* Brand & Heading */}
       <div className="text-center mb-8">
-        <Link href="/" className="inline-block text-2xl font-black text-white tracking-wider mb-2">
-          TECH<span className="text-[#7AE36A]">A</span>
+        <Link href="/" className="inline-block text-2xl font-black text-slate-950 tracking-wider mb-2">
+          TECH<span className="text-emerald-600">A</span>
         </Link>
-        <h1 className="text-xl sm:text-2xl font-bold text-white mb-2">ثبت‌نام در سامانه تکا</h1>
-        <p className="text-xs sm:text-sm text-slate-300">
+        <h1 className="text-xl sm:text-2xl font-extrabold text-slate-950 mb-2">ثبت‌نام در سامانه تکا</h1>
+        <p className="text-xs sm:text-sm text-slate-500">
           برای یادگیری عمیق، مطالعه مستندات و کدنویسی به جامعه ما بپیوندید
         </p>
       </div>
@@ -229,9 +229,9 @@ export default function RegisterForm() {
       {noAccountNotice && !errorMessage && (
         <div
           role="status"
-          className="mb-6 p-3.5 sm:p-4 rounded-xl bg-amber-950/50 border border-amber-400/40 text-amber-100 text-xs sm:text-sm flex items-start gap-3"
+          className="mb-6 p-3.5 sm:p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm flex items-start gap-3"
         >
-          <Info className="w-5 h-5 text-amber-300 shrink-0 mt-0.5" />
+          <Info className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
           <div className="leading-relaxed">
             شما هنوز حساب کاربری با این شماره نداشتید. لطفاً فرم زیر را تکمیل کرده و ثبت‌نام کنید.
           </div>
@@ -242,9 +242,9 @@ export default function RegisterForm() {
       {errorMessage && (
         <div
           role="alert"
-          className="mb-6 p-4 rounded-xl bg-red-950/60 border border-red-500/40 text-red-200 text-sm flex items-start gap-3"
+          className="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm flex items-start gap-3"
         >
-          <AlertCircle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
+          <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
           <div className="leading-relaxed">{errorMessage}</div>
         </div>
       )}
@@ -254,8 +254,8 @@ export default function RegisterForm() {
         {/* Name Fields */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label htmlFor="reg-first-name" className="block text-xs font-semibold text-slate-300 mb-1.5 text-right">
-              نام <span className="text-[#7AE36A]">*</span>
+            <label htmlFor="reg-first-name" className="block text-xs font-semibold text-slate-700 mb-1.5 text-right">
+              نام <span className="text-rose-500">*</span>
             </label>
             <div className="relative">
               <div className="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-slate-400">
@@ -269,14 +269,14 @@ export default function RegisterForm() {
                 onChange={(e) => setFirstName(e.target.value)}
                 placeholder="سهراب"
                 disabled={isLoading}
-                className="w-full bg-[#02180F] border border-[#7AE36A]/25 rounded-xl py-2.5 pr-10 pl-3 text-white text-sm placeholder-slate-500 focus:outline-none focus:border-[#7AE36A] focus:ring-1 focus:ring-[#7AE36A] transition-all disabled:opacity-50"
+                className="w-full bg-slate-50/70 border border-slate-200 rounded-xl py-2.5 pr-10 pl-3 text-slate-900 text-sm placeholder-slate-400 focus:bg-white focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/15 transition-all disabled:opacity-50"
               />
             </div>
           </div>
 
           <div>
-            <label htmlFor="reg-last-name" className="block text-xs font-semibold text-slate-300 mb-1.5 text-right">
-              نام خانوادگی <span className="text-slate-500">(اختیاری)</span>
+            <label htmlFor="reg-last-name" className="block text-xs font-semibold text-slate-700 mb-1.5 text-right">
+              نام خانوادگی <span className="text-slate-400">(اختیاری)</span>
             </label>
             <input
               id="reg-last-name"
@@ -286,15 +286,15 @@ export default function RegisterForm() {
               onChange={(e) => setLastName(e.target.value)}
               placeholder="سپهری"
               disabled={isLoading}
-              className="w-full bg-[#02180F] border border-[#7AE36A]/25 rounded-xl py-2.5 px-3 text-white text-sm placeholder-slate-500 focus:outline-none focus:border-[#7AE36A] focus:ring-1 focus:ring-[#7AE36A] transition-all disabled:opacity-50"
+              className="w-full bg-slate-50/70 border border-slate-200 rounded-xl py-2.5 px-3 text-slate-900 text-sm placeholder-slate-400 focus:bg-white focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/15 transition-all disabled:opacity-50"
             />
           </div>
         </div>
 
         {/* Phone Input */}
         <div>
-          <label htmlFor="reg-phone" className="block text-xs font-semibold text-slate-300 mb-1.5 text-right">
-            شماره موبایل <span className="text-[#7AE36A]">*</span>
+          <label htmlFor="reg-phone" className="block text-xs font-semibold text-slate-700 mb-1.5 text-right">
+            شماره موبایل <span className="text-rose-500">*</span>
           </label>
           <div className="relative">
             <div className="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-slate-400">
@@ -310,16 +310,16 @@ export default function RegisterForm() {
               placeholder="09123456789"
               autoComplete="tel"
               disabled={isLoading}
-              className="w-full bg-[#02180F] border border-[#7AE36A]/25 rounded-xl py-2.5 pr-10 pl-4 text-white text-sm placeholder-slate-500 focus:outline-none focus:border-[#7AE36A] focus:ring-1 focus:ring-[#7AE36A] transition-all disabled:opacity-50"
+              className="w-full bg-slate-50/70 border border-slate-200 rounded-xl py-2.5 pr-10 pl-4 text-slate-900 text-sm placeholder-slate-400 focus:bg-white focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/15 transition-all disabled:opacity-50"
             />
           </div>
-          <p className="text-[11px] text-slate-400 mt-1 text-right">شماره موبایل برای احراز هویت و ورود یکتا استفاده می‌شود.</p>
+          <p className="text-[11px] text-slate-500 mt-1 text-right">شماره موبایل برای احراز هویت و ورود یکتا استفاده می‌شود.</p>
         </div>
 
         {/* Password */}
         <div>
-          <label htmlFor="reg-password" className="block text-xs font-semibold text-slate-300 mb-1.5 text-right">
-            رمز عبور <span className="text-[#7AE36A]">*</span> <span className="text-[11px] text-slate-400">(حداقل ۱۲ کاراکتر شامل حروف و اعداد)</span>
+          <label htmlFor="reg-password" className="block text-xs font-semibold text-slate-700 mb-1.5 text-right">
+            رمز عبور <span className="text-rose-500">*</span> <span className="text-[11px] text-slate-400">(حداقل ۱۲ کاراکتر شامل حروف و اعداد)</span>
           </label>
           <div className="relative">
             <div className="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-slate-400">
@@ -335,14 +335,14 @@ export default function RegisterForm() {
               placeholder="حداقل ۱۲ کاراکتر امن"
               autoComplete="new-password"
               disabled={isLoading}
-              className="w-full bg-[#02180F] border border-[#7AE36A]/25 rounded-xl py-2.5 pr-10 pl-11 text-white text-sm placeholder-slate-500 focus:outline-none focus:border-[#7AE36A] focus:ring-1 focus:ring-[#7AE36A] transition-all disabled:opacity-50 font-mono"
+              className="w-full bg-slate-50/70 border border-slate-200 rounded-xl py-2.5 pr-10 pl-11 text-slate-900 text-sm placeholder-slate-400 focus:bg-white focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/15 transition-all disabled:opacity-50 font-mono"
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
               aria-label={showPassword ? 'مخفی کردن رمز عبور' : 'نمایش رمز عبور'}
               disabled={isLoading}
-              className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 hover:text-[#7AE36A] transition-colors focus:outline-none"
+              className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 hover:text-slate-700 transition-colors focus:outline-none"
             >
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
@@ -351,8 +351,8 @@ export default function RegisterForm() {
 
         {/* Confirm Password */}
         <div>
-          <label htmlFor="reg-confirm-password" className="block text-xs font-semibold text-slate-300 mb-1.5 text-right">
-            تکرار رمز عبور <span className="text-[#7AE36A]">*</span>
+          <label htmlFor="reg-confirm-password" className="block text-xs font-semibold text-slate-700 mb-1.5 text-right">
+            تکرار رمز عبور <span className="text-rose-500">*</span>
           </label>
           <div className="relative">
             <div className="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-slate-400">
@@ -368,7 +368,7 @@ export default function RegisterForm() {
               placeholder="تکرار همان رمز عبور"
               autoComplete="new-password"
               disabled={isLoading}
-              className="w-full bg-[#02180F] border border-[#7AE36A]/25 rounded-xl py-2.5 pr-10 pl-4 text-white text-sm placeholder-slate-500 focus:outline-none focus:border-[#7AE36A] focus:ring-1 focus:ring-[#7AE36A] transition-all disabled:opacity-50 font-mono"
+              className="w-full bg-slate-50/70 border border-slate-200 rounded-xl py-2.5 pr-10 pl-4 text-slate-900 text-sm placeholder-slate-400 focus:bg-white focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/15 transition-all disabled:opacity-50 font-mono"
             />
           </div>
         </div>
@@ -377,7 +377,7 @@ export default function RegisterForm() {
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full mt-4 py-3.5 px-4 bg-[#7AE36A] hover:bg-[#6bd65b] active:scale-[0.99] text-[#042A1B] font-bold text-sm rounded-xl shadow-lg shadow-[#7AE36A]/20 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+          className="w-full mt-4 py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
         >
           {isLoading ? (
             <>
@@ -391,12 +391,12 @@ export default function RegisterForm() {
       </form>
 
       {/* Switch to Login */}
-      <div className="mt-6 pt-5 border-t border-white/10 text-center">
-        <p className="text-xs text-slate-300">
+      <div className="mt-6 pt-5 border-t border-slate-100 text-center">
+        <p className="text-xs text-slate-600">
           قبلاً ثبت‌نام کرده‌اید؟{' '}
           <Link
             href="/login"
-            className="text-[#7AE36A] hover:underline font-semibold inline-flex items-center gap-1"
+            className="text-emerald-700 hover:text-emerald-800 hover:underline font-bold inline-flex items-center gap-1"
           >
             <span>ورود به حساب کاربری</span>
             <ArrowLeft className="w-3.5 h-3.5" />

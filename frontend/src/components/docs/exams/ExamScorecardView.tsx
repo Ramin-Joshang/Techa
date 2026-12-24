@@ -92,7 +92,7 @@ export default function ExamScorecardView({ data }: ExamScorecardViewProps) {
             {data.canRetake && !data.student && (
               <Link
                 href={`/exams/${data.examId}`}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#042A1B] px-3.5 py-1.5 text-xs font-bold text-[#7AE36A] hover:bg-[#053723] transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 transition-colors whitespace-nowrap"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 <span>تلاش مجدد</span>
@@ -107,7 +107,7 @@ export default function ExamScorecardView({ data }: ExamScorecardViewProps) {
         {data.student && (
           <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 text-xs sm:text-sm text-emerald-950">
-              <UserCheck className="h-4.5 w-4.5 text-emerald-700 shrink-0" />
+              <UserCheck className="h-[18px] w-[18px] text-emerald-700 shrink-0" />
               <span className="font-bold">نمای مدیریت — کارنامه دانشجو:</span>
               <span className="font-extrabold">{data.student.fullName}</span>
               <span className="font-mono text-xs text-emerald-800" dir="ltr">
@@ -116,7 +116,7 @@ export default function ExamScorecardView({ data }: ExamScorecardViewProps) {
             </div>
             <Link
               href={`/admin/exams/${data.examId}/analytics`}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#042A1B] px-3.5 py-1.5 text-xs font-bold text-[#7AE36A] hover:bg-[#053723] transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-slate-800 transition-colors"
             >
               <ShieldCheck className="h-3.5 w-3.5" />
               <span>بازگشت به تحلیل‌های آزمون</span>
@@ -126,27 +126,27 @@ export default function ExamScorecardView({ data }: ExamScorecardViewProps) {
 
         {/* Pass / Fail Hero Banner */}
         <section
-          className={`rounded-2xl overflow-hidden border shadow-xs ${
+          className={`rounded-2xl overflow-hidden border shadow-sm ${
             data.passed
-              ? 'border-emerald-300/80 bg-[#042A1B] text-white'
-              : 'border-rose-200 bg-gradient-to-l from-rose-950 via-slate-900 to-slate-900 text-white'
+              ? 'border-emerald-200 bg-gradient-to-l from-emerald-50/85 via-white to-slate-50 text-slate-900'
+              : 'border-rose-200 bg-gradient-to-l from-rose-50/85 via-white to-slate-50 text-slate-900'
           }`}
         >
           <div className="p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="space-y-3 min-w-0">
               <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="inline-flex items-center gap-1 rounded-lg bg-white/10 border border-white/15 px-2.5 py-1 font-bold text-white">
+                <span className="inline-flex items-center gap-1 rounded-lg bg-indigo-50 border border-indigo-200 px-2.5 py-1 font-bold text-indigo-700">
                   <span>{typeMeta.shortLabel}</span>
                 </span>
-                <span className="text-white/70 tabular-nums">
+                <span className="text-slate-500 tabular-nums">
                   تلاش {formatPersianCount(data.attemptNumber)}
                 </span>
-                <span className="text-white/30">·</span>
-                <span className="text-white/70 tabular-nums">
+                <span className="text-slate-300">·</span>
+                <span className="text-slate-500 tabular-nums">
                   ثبت: {formatJalaliDateTime(data.submittedAt)}
                 </span>
                 {data.autoSubmittedByTimeout && (
-                  <span className="inline-flex items-center gap-1 rounded-lg bg-amber-500/20 border border-amber-400/40 px-2.5 py-0.5 text-[11px] font-bold text-amber-200">
+                  <span className="inline-flex items-center gap-1 rounded-lg bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">
                     <Clock className="h-3 w-3" />
                     <span>ثبت خودکار با اتمام زمان</span>
                   </span>
@@ -155,21 +155,21 @@ export default function ExamScorecardView({ data }: ExamScorecardViewProps) {
 
               <div className="flex items-center gap-3">
                 {data.passed ? (
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#7AE36A]/20 border border-[#7AE36A]/40 text-[#7AE36A]">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 border border-emerald-200 text-emerald-700">
                     <CheckCircle2 className="h-6 w-6" />
                   </div>
                 ) : (
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-rose-500/20 border border-rose-400/40 text-rose-300">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-rose-100 border border-rose-200 text-rose-700">
                     <XCircle className="h-6 w-6" />
                   </div>
                 )}
                 <div>
-                  <h1 className="text-xl sm:text-2xl font-black leading-snug">
+                  <h1 className="text-xl sm:text-2xl font-black leading-snug text-slate-900">
                     {data.passed
                       ? 'تبریک! شما در این آزمون قبول شدید'
                       : 'نمره شما به حد نصاب قبولی نرسید'}
                   </h1>
-                  <p className="text-xs sm:text-sm text-white/75 mt-0.5">
+                  <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
                     {data.examTitle} — دوره {data.courseTitle}
                   </p>
                 </div>
@@ -179,7 +179,7 @@ export default function ExamScorecardView({ data }: ExamScorecardViewProps) {
                 {data.canRetake && !data.student && (
                   <Link
                     href={`/exams/${data.examId}`}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#7AE36A] px-4 py-2.5 text-xs sm:text-sm font-extrabold text-[#042A1B] hover:bg-[#6cd65c] transition-colors"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs sm:text-sm font-extrabold text-white hover:bg-emerald-700 shadow-sm transition-colors"
                   >
                     <RotateCcw className="h-4 w-4" />
                     <span>شرکت مجدد در آزمون</span>
@@ -187,50 +187,50 @@ export default function ExamScorecardView({ data }: ExamScorecardViewProps) {
                 )}
                 <Link
                   href={`/docs/${data.courseSlug}`}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-800 transition-colors"
                 >
-                  <BookOpen className="h-4 w-4" />
+                  <BookOpen className="h-4 w-4 text-slate-500" />
                   <span>مرور سرفصل‌های دوره</span>
                 </Link>
               </div>
             </div>
 
             {/* Score Summary Box */}
-            <div className="lg:w-72 shrink-0 rounded-2xl border border-white/15 bg-white/10 backdrop-blur-xs p-5 space-y-3 tabular-nums">
+            <div className="lg:w-72 shrink-0 rounded-2xl border border-slate-200 bg-white shadow-sm p-5 space-y-3 tabular-nums">
               <div className="flex items-baseline justify-between gap-2">
-                <span className="text-xs font-semibold text-white/75">نمره نهایی شما</span>
+                <span className="text-xs font-semibold text-slate-500">نمره نهایی شما</span>
                 <span
                   className={`text-4xl font-black tracking-tight ${
-                    data.passed ? 'text-[#7AE36A]' : 'text-rose-300'
+                    data.passed ? 'text-emerald-600' : 'text-rose-600'
                   }`}
                 >
                   {formatPersianNumber(data.scorePercent, 1)}٪
                 </span>
               </div>
 
-              <div className="h-2 w-full rounded-full bg-white/15 overflow-hidden">
+              <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
                 <div
                   className={`h-full rounded-full transition-all duration-500 ${
-                    data.passed ? 'bg-[#7AE36A]' : 'bg-rose-400'
+                    data.passed ? 'bg-emerald-600' : 'bg-rose-500'
                   }`}
                   style={{ width: `${Math.min(100, Math.max(0, data.scorePercent))}%` }}
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-2 pt-1 text-[11px] text-white/80">
+              <div className="grid grid-cols-2 gap-2 pt-1 text-[11px] text-slate-700">
                 <div>
-                  <span className="block text-white/55">امتیاز کسب‌شده</span>
+                  <span className="block text-slate-400">امتیاز کسب‌شده</span>
                   <span className="font-bold">
                     {formatPersianNumber(data.earnedPoints, 2)} از{' '}
                     {formatPersianNumber(data.totalPoints, 2)}
                   </span>
                 </div>
                 <div>
-                  <span className="block text-white/55">حد نصاب قبولی</span>
+                  <span className="block text-slate-400">حد نصاب قبولی</span>
                   <span className="font-bold">{formatPersianCount(data.passingScorePercent)}٪</span>
                 </div>
-                <div className="col-span-2 pt-1 border-t border-white/10 flex items-center justify-between">
-                  <span className="text-white/60">مدت زمان صرف‌شده</span>
+                <div className="col-span-2 pt-1 border-t border-slate-100 flex items-center justify-between">
+                  <span className="text-slate-500">مدت زمان صرف‌شده</span>
                   <span className="font-bold">{formatExamDurationSeconds(data.timeSpentSeconds)}</span>
                 </div>
               </div>
@@ -283,11 +283,11 @@ export default function ExamScorecardView({ data }: ExamScorecardViewProps) {
 
         {/* Analytical Topic / Lesson Breakdown Card */}
         {data.lessonBreakdown && data.lessonBreakdown.length > 0 && (
-          <section className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs">
+          <section className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
             <div className="px-5 sm:px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
               <div className="space-y-0.5">
                 <h2 className="text-base font-extrabold text-slate-950 flex items-center gap-2">
-                  <BarChart3 className="h-4.5 w-4.5 text-emerald-700" />
+                  <BarChart3 className="h-[18px] w-[18px] text-indigo-600" />
                   <span>تحلیل عملکرد بر اساس درس و مبحث</span>
                 </h2>
                 <p className="text-xs text-slate-500">
@@ -403,7 +403,7 @@ export default function ExamScorecardView({ data }: ExamScorecardViewProps) {
                       onClick={() => setReviewFilter(tab.key)}
                       className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                         active
-                          ? 'bg-[#042A1B] text-white'
+                          ? 'bg-slate-900 text-white'
                           : 'text-slate-600 hover:text-slate-950 hover:bg-slate-50'
                       }`}
                     >
@@ -416,9 +416,9 @@ export default function ExamScorecardView({ data }: ExamScorecardViewProps) {
           </div>
 
           {!data.reviewVisible ? (
-            <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center space-y-3 shadow-xs">
+            <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center space-y-3 shadow-sm">
               <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-600">
-                <Lock className="h-5.5 w-5.5" />
+                <Lock className="h-[22px] w-[22px]" />
               </div>
               <h3 className="text-base font-extrabold text-slate-950">{reviewMeta.label}</h3>
               <p className="text-sm text-slate-600 max-w-xl mx-auto leading-relaxed">
@@ -428,7 +428,7 @@ export default function ExamScorecardView({ data }: ExamScorecardViewProps) {
                 <div className="pt-2">
                   <Link
                     href={`/exams/${data.examId}`}
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#042A1B] px-5 py-2.5 text-xs font-bold text-[#7AE36A] hover:bg-[#053723] transition-colors"
+                    className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 transition-colors"
                   >
                     <RotateCcw className="h-4 w-4" />
                     <span>بازگشت به صفحه آزمون برای تلاش مجدد</span>
@@ -487,11 +487,11 @@ function QuestionReviewCard({
   const StatusIcon = statusMeta.icon;
 
   return (
-    <article className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs">
+    <article className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
       {/* Question Header */}
       <div className="px-5 py-3.5 bg-slate-50/80 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="inline-flex items-center justify-center rounded-lg bg-[#042A1B] px-2.5 py-1 font-extrabold text-[#7AE36A] tabular-nums">
+          <span className="inline-flex items-center justify-center rounded-lg bg-indigo-600 px-2.5 py-1 font-extrabold text-white tabular-nums">
             سوال {formatPersianCount(question.order)}
           </span>
           <span className="text-slate-500 font-medium">

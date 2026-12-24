@@ -95,9 +95,9 @@ const Sidebar = () => {
   // آیکون‌ها
   const getSessionIcon = (status) => {
     switch (status) {
-      case 3: return <Check className="text-emerald-500 w-5 h-5" />;
-      case 2: return <BookOpen className="text-yellow-400 w-5 h-5" />;
-      default: return <Circle className="text-slate-400 lg:text-slate-300 w-5 h-5" />;
+      case 3: return <Check className="text-emerald-600 w-5 h-5" />;
+      case 2: return <BookOpen className="text-amber-500 w-5 h-5" />;
+      default: return <Circle className="text-slate-300 w-5 h-5" />;
     }
   };
 
@@ -105,18 +105,18 @@ const Sidebar = () => {
     const { Status: status, ProgressPercent: progress } = chapter;
     if (status === 3) {
       return (
-        <div className="w-10 h-10 flex items-center justify-center bg-white/10 lg:bg-emerald-100 rounded-full">
-          <Check className="text-emerald-400 lg:text-emerald-600 w-6 h-6" strokeWidth={3} />
+        <div className="w-10 h-10 flex items-center justify-center bg-emerald-100 rounded-full">
+          <Check className="text-emerald-600 w-6 h-6" strokeWidth={3} />
         </div>
       );
     }
     return (
       <div className="relative w-10 h-10 flex items-center justify-center">
         <svg className="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
-          <path className="text-white/10 lg:text-gray-200" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" strokeWidth="3" />
-          <path className="text-emerald-500" strokeDasharray={`${progress || 0}, 100`} d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" strokeWidth="3" />
+          <path className="text-slate-200" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" strokeWidth="3" />
+          <path className="text-emerald-600" strokeDasharray={`${progress || 0}, 100`} d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" strokeWidth="3" />
         </svg>
-        <span className="absolute text-[10px] font-bold text-white lg:text-gray-700">{progress}%</span>
+        <span className="absolute text-[10px] font-bold text-slate-700">{progress}%</span>
       </div>
     );
   };
@@ -127,7 +127,7 @@ const Sidebar = () => {
       {!isMobileOpen && (
         <button
           onClick={() => setIsMobileOpen(true)}
-          className="lg:hidden fixed bottom-6 right-6 z-[60] flex items-center gap-2 bg-[#042A1B] text-white px-5 py-3 rounded-full shadow-xl shadow-emerald-900/30 hover:scale-105 transition-all active:scale-95 animate-in fade-in slide-in-from-bottom-4 duration-300 border border-white/10"
+          className="lg:hidden fixed bottom-6 right-6 z-[60] flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-3 rounded-full shadow-lg shadow-emerald-600/25 hover:scale-105 transition-all active:scale-95 animate-in fade-in slide-in-from-bottom-4 duration-300 border border-emerald-500/40"
         >
           <PanelRightOpen size={20} />
           <span className="font-bold text-sm">سرفصل‌ها</span>
@@ -137,7 +137,7 @@ const Sidebar = () => {
       {/* Backdrop */}
       {isMobileOpen && (
         <div
-          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[59] lg:hidden transition-opacity duration-300"
+          className="fixed inset-0 bg-slate-950/50 backdrop-blur-sm z-[59] lg:hidden transition-opacity duration-300"
           onClick={() => setIsMobileOpen(false)}
         />
       )}
@@ -147,14 +147,14 @@ const Sidebar = () => {
         className={`
           transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]
           
-          /* --- استایل موبایل (تیره) --- */
-          bg-[#042A1B] border-l-0 text-white
+          /* --- استایل موبایل (روشن) --- */
+          bg-white border-l border-slate-200 text-slate-900
           fixed inset-y-0 right-0 z-[60] shadow-2xl
           w-[350px] sm:w-[350px]
           ${isMobileOpen ? "translate-x-0" : "translate-x-full lg:translate-x-0"}
 
           /* --- استایل دسکتاپ (روشن/شفاف) --- */
-          lg:bg-transparent lg:text-gray-900 lg:border-l lg:border-gray-200 lg:shadow-none
+          lg:bg-transparent lg:text-slate-900 lg:border-l lg:border-slate-200 lg:shadow-none
           lg:static lg:sticky lg:top-24 lg:h-[calc(100vh-100px)]
           ${isDesktopOpen ? "lg:w-[350px] xl:w-[400px]" : "lg:w-0 lg:overflow-visible"}
         `}
@@ -183,16 +183,16 @@ const Sidebar = () => {
         `}>
 
           {/* هدر سایدبار */}
-          <div className="flex items-center justify-between p-5 lg:p-4 mb-2 lg:bg-white/60 lg:backdrop-blur-md lg:rounded-2xl lg:border border-gray-100 border-b border-white/10 lg:border-b-0">
-            <div className="flex items-center gap-2 text-white lg:text-[#042A1B]">
-              <LayoutDashboard className="w-5 h-5" />
+          <div className="flex items-center justify-between p-5 lg:p-4 mb-2 bg-slate-50/80 lg:bg-white/80 lg:backdrop-blur-md lg:rounded-2xl lg:border border-slate-200 border-b lg:border-b">
+            <div className="flex items-center gap-2 text-slate-900">
+              <LayoutDashboard className="w-5 h-5 text-emerald-600" />
               <h1 className="font-bold text-lg">سرفصل‌های دوره</h1>
             </div>
 
             {/* دکمه بستن موبایل */}
             <button
               onClick={() => setIsMobileOpen(false)}
-              className="lg:hidden p-2 bg-white/10 text-white rounded-full hover:bg-white/20 transition-colors"
+              className="lg:hidden p-2 bg-white border border-slate-200 text-slate-700 rounded-full hover:bg-slate-100 transition-colors"
             >
               <PanelLeftClose size={20} />
             </button>
@@ -213,9 +213,9 @@ const Sidebar = () => {
                     isOpen={openAccordion === index}
                     onClick={() => toggleAccordion(index)}
                     // نکته: رنگ متن‌ها در آکاردئون باید هندل شود
-                    className="text-white lg:text-gray-900"
+                    className="text-slate-900"
                     content={
-                      <ul className="flex flex-col gap-1 mt-2 border-r-2 border-white/20 lg:border-emerald-100 pr-3 mr-3">
+                      <ul className="flex flex-col gap-1 mt-2 border-r-2 border-emerald-100 pr-3 mr-3">
                         {content.children.map((child) => {
                           const targetSlug = child.slug || child.Id;
                           const isActive = String(child.slug) === String(lessonId) || String(child.Id) === String(lessonId);
@@ -229,8 +229,8 @@ const Sidebar = () => {
                                   
                                   /* حالت فعال */
                                   ${isActive
-                                    ? "bg-emerald-500/20 text-emerald-300 lg:bg-emerald-50 lg:text-emerald-800 font-bold border border-emerald-500/30 lg:border-emerald-100 shadow-sm"
-                                    : "text-gray-300 lg:text-gray-600 hover:bg-white/5 lg:hover:bg-gray-100 hover:text-white lg:hover:text-gray-900"}
+                                    ? "bg-emerald-50 text-emerald-800 font-bold border border-emerald-200/80 shadow-sm"
+                                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"}
                                 `}
                               >
                                 <div className="flex items-center gap-3 overflow-hidden">
@@ -239,8 +239,8 @@ const Sidebar = () => {
                                 </div>
                                 <span className={`text-[11px] whitespace-nowrap px-1.5 py-0.5 rounded border 
                                   ${isActive
-                                    ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/30 lg:bg-white lg:text-emerald-600 lg:border-emerald-100"
-                                    : "bg-white/5 text-gray-400 border-white/10 lg:bg-white lg:text-gray-400 lg:border-gray-100"
+                                    ? "bg-white text-emerald-700 border-emerald-200"
+                                    : "bg-white text-slate-500 border-slate-200"
                                   }`}>
                                   {child.EstimatedReadTime} دقیقه
                                 </span>

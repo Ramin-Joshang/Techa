@@ -36,16 +36,16 @@ export default function ContactPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(contactJsonLd) }}
       />
       {/* Header Band */}
-      <section className="bg-[#042A1B] text-white py-12 sm:py-16 border-b border-[#7AE36A]/20">
+      <section className="bg-gradient-to-b from-emerald-50/75 via-white to-slate-50/80 text-slate-900 py-12 sm:py-16 border-b border-slate-200/80">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-3">
-          <div className="inline-flex items-center gap-2 text-xs font-bold text-[#7AE36A]">
+          <div className="inline-flex items-center gap-2 text-xs font-bold text-emerald-700">
             <PhoneCall className="h-4 w-4" />
             <span>ارتباط مستقیم با تیم تکا</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-black text-white tracking-tight">
+          <h1 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
             تماس با ما و پشتیبانی آموزشی
           </h1>
-          <p className="text-sm sm:text-base text-white/80 max-w-2xl leading-relaxed">
+          <p className="text-sm sm:text-base text-slate-600 max-w-2xl leading-relaxed">
             برای دریافت مشاوره انتخاب دوره، طرح پیشنهادهای همکاری دانشگاهی یا پیگیری موضوعات فنی، از کانال‌های رسمی زیر یا فرم مستقیم تماس استفاده کنید.
           </p>
         </div>
@@ -57,7 +57,7 @@ export default function ContactPage() {
           <div className="grid lg:grid-cols-12 gap-8 items-start">
             {/* Contact Channels Column */}
             <div className="lg:col-span-5 space-y-5">
-              <div className="bg-white rounded-3xl border border-gray-200 p-6 sm:p-7 space-y-6 shadow-xs">
+              <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-7 space-y-6 shadow-sm">
                 <h2 className="text-lg font-black text-gray-950 border-b border-gray-100 pb-3">
                   اطلاعات تماس رسمی
                 </h2>
@@ -121,17 +121,17 @@ export default function ContactPage() {
               </div>
 
               {/* Quick Help Card */}
-              <div className="bg-[#042A1B] text-white rounded-3xl p-6 space-y-3 border border-[#7AE36A]/20">
-                <div className="flex items-center gap-2 text-[#7AE36A] text-xs font-bold">
+              <div className="bg-gradient-to-l from-indigo-50/70 via-white to-emerald-50/50 text-slate-900 rounded-3xl p-6 space-y-3 border border-indigo-200/70 shadow-sm">
+                <div className="flex items-center gap-2 text-indigo-700 text-xs font-bold">
                   <HelpCircle className="h-4 w-4" />
                   <span>پاسخ سریع‌تر می‌خواهید؟</span>
                 </div>
-                <p className="text-xs sm:text-sm text-white/80 leading-relaxed">
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                   بسیاری از پرسش‌ها درباره نحوه شروع یادگیری، پیش‌نیاز دوره‌ها و ثبت‌نام در بخش سوالات متداول پاسخ داده شده‌اند.
                 </p>
                 <Link
                   href="/faq"
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#7AE36A] hover:underline pt-1"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-700 hover:text-indigo-800 hover:underline pt-1"
                 >
                   <span>مشاهده سوالات متداول</span>
                   <ArrowLeft className="h-3.5 w-3.5" />

@@ -23,40 +23,42 @@ const PRESETS: SandboxPreset[] = [
     min-height: 100vh;
     display: grid;
     place-items: center;
-    background: radial-gradient(circle at top, #073924, #03130d);
+    background: #f8fafc;
     font-family: system-ui, sans-serif;
   }
   .card {
-    width: 240px;
+    width: 230px;
     padding: 20px;
     border-radius: 18px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(122, 227, 106, 0.35);
-    color: #fff;
-    transition: transform 280ms ease, box-shadow 280ms ease;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.14);
+    color: #0f172a;
+    transition: transform 260ms ease, box-shadow 260ms ease, border-color 260ms ease;
     cursor: pointer;
     text-align: center;
   }
   .card:hover {
-    transform: translateY(-6px) scale(1.02);
-    box-shadow: 0 18px 36px rgba(122, 227, 106, 0.18);
+    transform: translateY(-5px);
+    border-color: #6366f1;
+    box-shadow: 0 18px 36px -14px rgba(79, 70, 229, 0.28);
   }
   .badge {
     display: inline-block;
     padding: 4px 10px;
     border-radius: 99px;
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 700;
-    color: #042a1b;
-    background: #7ae36a;
+    color: #4338ca;
+    background: #eef2ff;
   }
   h3 { margin: 12px 0 6px; font-size: 16px; }
-  p { margin: 0; font-size: 12px; color: #a7f3d0; }
+  p { margin: 0; font-size: 12px; color: #64748b; }
 </style>
 <div class="card">
   <span class="badge">TECHA LIVE</span>
-  <h3>Hover Card</h3>
-  <p>Edit this CSS and click Run!</p>
+  <h3>Interactive Card</h3>
+  <p>Edit CSS & click Run!</p>
 </div>`,
   },
   {
@@ -124,25 +126,25 @@ ${safeCode}
   body {
     margin: 0;
     padding: 16px;
-    background: #03130d;
-    color: #d1fae5;
+    background: #ffffff;
+    color: #0f172a;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 12px;
     line-height: 1.65;
   }
-  .hint { color: #6ee7b7; opacity: 0.75; margin-bottom: 8px; }
+  .hint { color: #64748b; margin-bottom: 8px; }
 </style>
 ${loggerScript.replace('<\\/script>', '</script>')}
 </head>
 <body>
 <div class="hint">// Console output mirrors below</div>
-<div id="ok" style="color:#7ae36a;font-weight:700;">Executed cleanly.</div>
+<div id="ok" style="color:#059669;font-weight:700;">Executed cleanly.</div>
 <script>
 try {
 ${safeCode}
 } catch (err) {
   var ok = document.getElementById('ok');
-  if (ok) { ok.textContent = 'Error detected.'; ok.style.color = '#fda4af'; }
+  if (ok) { ok.textContent = 'Error detected.'; ok.style.color = '#e11d48'; }
   console.error(err && err.message ? err.message : String(err));
 }
 </script>
@@ -221,7 +223,7 @@ export default function LandingBentoMiniSandbox() {
 
   return (
     <div className="flex h-full flex-col gap-3">
-      {/* Toolbar */}
+      {/* Light Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div role="tablist" aria-label="نمونه کدهای سندباکس" className="flex items-center gap-1.5">
           {PRESETS.map((preset) => {
@@ -235,8 +237,8 @@ export default function LandingBentoMiniSandbox() {
                 onClick={() => handleTabChange(preset.key)}
                 className={`rounded-xl px-3 py-1.5 text-[11px] font-bold transition-colors ${
                   isSelected
-                    ? 'bg-[#7AE36A] text-[#042A1B]'
-                    : 'border border-white/10 bg-white/[0.04] text-emerald-100/75 hover:border-white/25 hover:text-white'
+                    ? 'bg-slate-900 text-white shadow-sm'
+                    : 'border border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900'
                 }`}
               >
                 {preset.label}
@@ -250,7 +252,7 @@ export default function LandingBentoMiniSandbox() {
             type="button"
             onClick={handleReset}
             aria-label="بازنشانی کد"
-            className="inline-flex items-center gap-1 rounded-xl border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-semibold text-emerald-100/75 transition-colors hover:border-white/25 hover:text-white"
+            className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 transition-colors hover:border-slate-300 hover:text-slate-900"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">بازنشانی</span>
@@ -259,7 +261,7 @@ export default function LandingBentoMiniSandbox() {
           <button
             type="button"
             onClick={() => executeCode(activePreset, currentCode)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#7AE36A] px-3 py-1.5 text-[11px] font-black text-[#042A1B] transition-colors hover:bg-[#8bef7c]"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-1.5 text-[11px] font-bold text-white shadow-sm transition-colors hover:bg-indigo-700"
           >
             <Play className="h-3.5 w-3.5 fill-current" />
             <span>اجرای کد</span>
@@ -267,12 +269,17 @@ export default function LandingBentoMiniSandbox() {
         </div>
       </div>
 
-      {/* Editor + Isolated Live Preview */}
+      {/* Split Playground: Dark-Slate IDE Code Pane + Bright White Live Preview */}
       <div className="grid flex-1 grid-cols-1 gap-3 md:grid-cols-2">
-        <div className="flex min-h-[210px] flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#020d09]">
-          <div className="flex items-center justify-between border-b border-white/10 bg-white/[0.03] px-3 py-1.5 text-[10px] font-mono text-emerald-200/65">
+        {/* Realistic Dark-Slate IDE Pane (isolated to code editor only) */}
+        <div className="flex min-h-[225px] flex-col overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 shadow-sm">
+          <div className="flex items-center justify-between border-b border-slate-800 bg-slate-900 px-3 py-2 text-[10px] font-mono text-slate-400">
+            <div className="flex items-center gap-1.5" aria-hidden="true">
+              <span className="h-2.5 w-2.5 rounded-full bg-rose-400/80" />
+              <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
+              <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
+            </div>
             <span dir="ltr">{activePreset.mode === 'html' ? 'preview.html' : 'main.js'}</span>
-            <span>ویرایشگر زنده</span>
           </div>
           <textarea
             dir="ltr"
@@ -285,14 +292,18 @@ export default function LandingBentoMiniSandbox() {
                 [presetKey]: e.target.value,
               }))
             }
-            className="min-h-[180px] flex-1 resize-none bg-transparent p-3 font-mono text-[11px] leading-relaxed text-emerald-100 outline-none focus:ring-1 focus:ring-inset focus:ring-[#7AE36A]/40"
+            className="min-h-[190px] flex-1 resize-none bg-slate-900 p-3 font-mono text-[11px] leading-relaxed text-slate-100 outline-none focus:ring-1 focus:ring-inset focus:ring-indigo-400/60"
           />
         </div>
 
-        <div className="flex min-h-[210px] flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#03130d]">
-          <div className="flex items-center justify-between border-b border-white/10 bg-white/[0.03] px-3 py-1.5 text-[10px] text-emerald-200/65">
-            <span className="font-semibold text-[#7AE36A]">خروجی ایزوله</span>
-            <span dir="ltr" className="font-mono text-[9px] text-white/45">
+        {/* Bright White Live Preview */}
+        <div className="flex min-h-[225px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div className="flex items-center justify-between border-b border-slate-200/80 bg-slate-50 px-3 py-2 text-[10px]">
+            <span className="inline-flex items-center gap-1.5 font-bold text-slate-700">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              پیش‌نمایش زنده
+            </span>
+            <span dir="ltr" className="font-mono text-[9px] text-slate-400">
               sandbox=&quot;allow-scripts&quot;
             </span>
           </div>
@@ -302,25 +313,25 @@ export default function LandingBentoMiniSandbox() {
             title="پیش‌نمایش زنده کد"
             sandbox="allow-scripts"
             srcDoc={srcDoc}
-            className="h-[155px] w-full flex-1 border-0 bg-[#03130d]"
+            className="h-[165px] w-full flex-1 border-0 bg-white"
           />
           {logs.length > 0 && (
             <div
               dir="ltr"
-              className="max-h-24 overflow-y-auto border-t border-white/10 bg-black/50 px-3 py-2 font-mono text-[10px] leading-relaxed"
+              className="max-h-24 overflow-y-auto border-t border-slate-200 bg-slate-50 px-3 py-2 font-mono text-[10px] leading-relaxed"
             >
               {logs.map((entry) => (
                 <div
                   key={entry.id}
                   className={
                     entry.level === 'error'
-                      ? 'text-rose-300'
+                      ? 'text-rose-600'
                       : entry.level === 'warn'
-                        ? 'text-amber-300'
-                        : 'text-emerald-200/90'
+                        ? 'text-amber-700'
+                        : 'text-slate-700'
                   }
                 >
-                  <span className="mr-1.5 text-white/35">
+                  <span className="mr-1.5 text-slate-400">
                     <Terminal className="inline h-2.5 w-2.5" />
                   </span>
                   {entry.message}

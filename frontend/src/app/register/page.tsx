@@ -12,10 +12,10 @@ export const metadata: Metadata = buildPageMetadata({
 
 export default async function RegisterPage() {
   return (
-    <main className="min-h-screen bg-[#02180F] text-slate-100 flex items-center justify-center px-4 py-16 relative overflow-hidden">
-      {/* Background Subtle Ambient Glow */}
-      <div className="absolute top-1/4 -right-24 w-96 h-96 bg-[#7AE36A]/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-1/4 -left-24 w-96 h-96 bg-[#042A1B] rounded-full blur-3xl pointer-events-none" />
+    <main className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-emerald-50/30 text-slate-900 flex items-center justify-center px-4 py-16 relative overflow-hidden">
+      {/* Subtle Light Ambient Glow */}
+      <div className="absolute top-1/4 -right-24 w-96 h-96 bg-emerald-200/30 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-1/4 -left-24 w-96 h-96 bg-indigo-100/40 rounded-full blur-3xl pointer-events-none" />
 
       <div className="w-full max-w-lg relative z-10">
         <RegisterForm />

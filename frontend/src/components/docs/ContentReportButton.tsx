@@ -225,7 +225,7 @@ export default function ContentReportButton({
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-[#042A1B] hover:bg-[#063b26] text-white text-xs font-bold transition-colors"
+                  className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors"
                 >
                   بازگشت به درس
                 </button>
@@ -341,7 +341,7 @@ export default function ContentReportButton({
                   <button
                     type="submit"
                     disabled={submitting || description.trim().length < 3}
-                    className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-[#042A1B] hover:bg-[#063b26] disabled:bg-slate-300 text-white text-xs font-bold transition-colors"
+                    className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 text-white text-xs font-bold transition-colors"
                   >
                     {submitting ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />

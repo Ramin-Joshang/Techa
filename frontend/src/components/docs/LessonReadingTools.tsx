@@ -39,7 +39,7 @@ export function LessonReadingProgress() {
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           aria-label="بازگشت به بالای صفحه"
-          className="fixed bottom-5 left-5 z-40 inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#042A1B] text-[#7AE36A] border border-[#7AE36A]/30 shadow-lg hover:bg-[#053723] text-xs font-bold transition-colors"
+          className="fixed bottom-5 left-5 z-40 inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-900 text-white border border-slate-800 shadow-lg hover:bg-slate-800 text-xs font-bold transition-colors"
         >
           <ArrowUp className="w-4 h-4" />
           <span className="hidden sm:inline">بالای درس</span>

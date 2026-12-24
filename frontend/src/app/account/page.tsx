@@ -69,7 +69,7 @@ export default function AccountOverviewPage() {
         <button
           type="button"
           onClick={() => void loadOverview()}
-          className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#042A1B] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#053723] transition-colors"
+          className="mt-4 inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-slate-800 transition-colors"
         >
           <RefreshCw className="h-4 w-4" />
           <span>تلاش مجدد</span>
@@ -159,40 +159,40 @@ export default function AccountOverviewPage() {
       {/* Focal Continue Learning Card */}
       <section aria-label="ادامه یادگیری">
         {continueLearning ? (
-          <div className="rounded-2xl bg-[#042A1B] text-white p-6 sm:p-7 border border-emerald-950/30">
+          <div className="rounded-2xl bg-gradient-to-l from-emerald-50/90 via-white to-white text-slate-900 p-6 sm:p-7 border border-emerald-200/80 shadow-sm">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2 text-xs font-semibold text-[#7AE36A]">
+                <div className="flex items-center gap-2 text-xs font-bold text-emerald-700">
                   <Play className="h-3.5 w-3.5 fill-current" />
                   <span>ادامه آخرین درس مشاهده‌شده</span>
-                  <span className="text-emerald-200/60">·</span>
-                  <span className="text-emerald-100/80 font-normal">
+                  <span className="text-slate-300">·</span>
+                  <span className="text-slate-500 font-medium">
                     {formatPersianRelative(continueLearning.lastAccessedAt)}
                   </span>
                 </div>
 
-                <h2 className="mt-2.5 text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+                <h2 className="mt-2.5 text-xl sm:text-2xl font-extrabold tracking-tight text-slate-950">
                   {continueLearning.courseTitle}
                 </h2>
                 {continueLearning.lastLessonTitle && (
-                  <p className="mt-1.5 text-sm text-emerald-100/85">
-                    آخرین درس: <span className="font-semibold text-white">{continueLearning.lastLessonTitle}</span>
+                  <p className="mt-1.5 text-sm text-slate-600">
+                    آخرین درس: <span className="font-bold text-slate-900">{continueLearning.lastLessonTitle}</span>
                   </p>
                 )}
 
                 <div className="mt-5 max-w-xl">
-                  <div className="flex items-center justify-between text-xs text-emerald-100/85 mb-2">
+                  <div className="flex items-center justify-between text-xs text-slate-600 mb-2">
                     <span className="tabular-nums">
                       {continueLearning.completedCount.toLocaleString('fa-IR')} از{' '}
                       {continueLearning.totalLessonsCount.toLocaleString('fa-IR')} درس تکمیل‌شده
                     </span>
-                    <span className="font-bold text-[#7AE36A] tabular-nums">
+                    <span className="font-bold text-emerald-700 tabular-nums">
                       {continueLearning.progressPercent.toLocaleString('fa-IR')}٪
                     </span>
                   </div>
-                  <div className="h-2 w-full rounded-full bg-white/15 overflow-hidden">
+                  <div className="h-2.5 w-full rounded-full bg-emerald-100 overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-[#7AE36A] transition-all duration-500"
+                      className="h-full rounded-full bg-emerald-600 transition-all duration-500"
                       style={{ width: `${Math.min(100, Math.max(0, continueLearning.progressPercent))}%` }}
                     />
                   </div>
@@ -202,7 +202,7 @@ export default function AccountOverviewPage() {
               <div className="shrink-0">
                 <Link
                   href={continueLearning.continueUrl}
-                  className="inline-flex w-full lg:w-auto items-center justify-center gap-2 rounded-xl bg-[#7AE36A] px-5 py-3 text-sm font-extrabold text-[#042A1B] hover:bg-[#8ef07f] transition-colors"
+                  className="inline-flex w-full lg:w-auto items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-extrabold text-white hover:bg-emerald-700 transition-colors shadow-sm"
                 >
                   <span>ادامه یادگیری</span>
                   <ArrowLeft className="h-4 w-4" />
@@ -211,7 +211,7 @@ export default function AccountOverviewPage() {
             </div>
           </div>
         ) : (
-          <div className="rounded-2xl border border-slate-200/90 bg-white p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="rounded-2xl border border-slate-200/90 bg-white p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
             <div>
               <h2 className="text-base font-bold text-slate-950">
                 هنوز دوره فعالی در حساب شما ثبت نشده است
@@ -222,7 +222,7 @@ export default function AccountOverviewPage() {
             </div>
             <Link
               href="/docs"
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#042A1B] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#053723] transition-colors shrink-0"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 transition-colors shrink-0 shadow-sm"
             >
               <span>مشاهده دوره‌ها</span>
               <ArrowLeft className="h-4 w-4" />

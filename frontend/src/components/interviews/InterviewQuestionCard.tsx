@@ -41,7 +41,7 @@ export default function InterviewQuestionCard({ item }: InterviewQuestionCardPro
   const canInlinePreview = !item.locked && Boolean(item.quickAnswer30sPreview);
 
   return (
-    <article className="group relative flex flex-col justify-between rounded-2xl border border-white/10 bg-white/[0.04] hover:bg-white/[0.065] hover:border-[#7AE36A]/40 backdrop-blur-md p-5 transition-all duration-200">
+    <article className="group relative flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white hover:border-violet-300 hover:shadow-[0_8px_24px_-8px_rgba(15,23,42,0.1)] shadow-[0_2px_10px_-4px_rgba(15,23,42,0.05)] p-5 transition-all duration-200">
       <div className="space-y-3.5">
         {/* Top Metadata Row */}
         <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
@@ -49,13 +49,13 @@ export default function InterviewQuestionCard({ item }: InterviewQuestionCardPro
             <span className={`font-extrabold ${phaseMeta.accentClass}`}>
               فاز {phaseMeta.step}
             </span>
-            <span className="text-white/25" aria-hidden="true">
+            <span className="text-slate-300" aria-hidden="true">
               ·
             </span>
-            <span className="font-mono text-slate-300" dir="ltr">
+            <span className="font-mono text-slate-600 font-semibold" dir="ltr">
               {INTERVIEW_CATEGORY_LABELS[item.category]}
             </span>
-            <span className="text-white/25" aria-hidden="true">
+            <span className="text-slate-300" aria-hidden="true">
               ·
             </span>
             <span className={`px-2 py-0.5 rounded-md border font-bold ${seniorityMeta.className}`}>
@@ -66,38 +66,38 @@ export default function InterviewQuestionCard({ item }: InterviewQuestionCardPro
           <div className="flex items-center gap-1.5">
             {item.isHot && (
               <span
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-orange-500/15 border border-orange-400/30 text-orange-300 font-bold"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-700 font-bold"
                 title="سوال پرتکرار در مصاحبه‌های واقعی"
               >
-                <Flame className="h-3 w-3" />
+                <Flame className="h-3 w-3 text-amber-500" />
                 <span>پرتکرار</span>
               </span>
             )}
             {isBookmarked && (
-              <Bookmark className="h-3.5 w-3.5 text-[#7AE36A] fill-[#7AE36A]" aria-label="نشان‌شده" />
+              <Bookmark className="h-3.5 w-3.5 text-violet-600 fill-violet-600" aria-label="نشان‌شده" />
             )}
           </div>
         </div>
 
         {/* Title */}
         <Link href={`/interview-bank/${item.slug}`} className="block space-y-2">
-          <h3 className="text-base sm:text-[17px] font-extrabold text-white group-hover:text-[#7AE36A] transition-colors leading-7">
+          <h3 className="text-base sm:text-[17px] font-extrabold text-slate-900 group-hover:text-violet-700 transition-colors leading-7">
             {item.title}
           </h3>
           {item.summary && (
-            <p className="text-xs sm:text-[13px] text-slate-300/85 line-clamp-2 leading-6">
+            <p className="text-xs sm:text-[13px] text-slate-600 line-clamp-2 leading-6">
               {item.summary}
             </p>
           )}
         </Link>
 
         {/* Format & Status Row */}
-        <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-300">
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/10">
+        <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-600">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-50 border border-slate-200 text-slate-700 font-medium">
             {item.questionType === 'coding_challenge' ? (
-              <Code2 className="h-3 w-3 text-[#7AE36A]" />
+              <Code2 className="h-3 w-3 text-indigo-600" />
             ) : item.questionType === 'output_prediction' ? (
-              <Terminal className="h-3 w-3 text-amber-300" />
+              <Terminal className="h-3 w-3 text-amber-600" />
             ) : null}
             <span>{INTERVIEW_TYPE_LABELS[item.questionType]}</span>
           </span>
@@ -108,14 +108,14 @@ export default function InterviewQuestionCard({ item }: InterviewQuestionCardPro
           </span>
 
           {status === 'mastered' && (
-            <span className="inline-flex items-center gap-1 text-[#7AE36A] font-bold">
-              <CheckCircle2 className="h-3.5 w-3.5" />
+            <span className="inline-flex items-center gap-1 text-emerald-700 font-bold">
+              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
               <span>مسلط</span>
             </span>
           )}
           {status === 'needs_review' && (
-            <span className="inline-flex items-center gap-1 text-amber-300 font-bold">
-              <RefreshCw className="h-3.5 w-3.5" />
+            <span className="inline-flex items-center gap-1 text-amber-700 font-bold">
+              <RefreshCw className="h-3.5 w-3.5 text-amber-600" />
               <span>نیاز به مرور</span>
             </span>
           )}
@@ -127,7 +127,7 @@ export default function InterviewQuestionCard({ item }: InterviewQuestionCardPro
             <button
               type="button"
               onClick={() => setPreviewOpen((v) => !v)}
-              className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#7AE36A]/90 hover:text-[#7AE36A] transition-colors"
+              className="inline-flex items-center gap-1.5 text-[11px] font-bold text-violet-700 hover:text-violet-900 transition-colors"
             >
               {previewOpen ? (
                 <ChevronUp className="h-3.5 w-3.5" />
@@ -137,7 +137,7 @@ export default function InterviewQuestionCard({ item }: InterviewQuestionCardPro
               <span>{previewOpen ? 'بستن پیش‌نمایش ۳۰ ثانیه‌ای' : 'پیش‌نمایش پاسخ ۳۰ ثانیه‌ای'}</span>
             </button>
             {previewOpen && (
-              <div className="mt-2 rounded-xl border border-[#7AE36A]/20 bg-[#031c12]/90 px-3.5 py-2.5 text-xs text-slate-200 leading-6">
+              <div className="mt-2 rounded-xl border border-violet-200/80 bg-violet-50/60 px-3.5 py-2.5 text-xs text-slate-700 leading-6">
                 {item.quickAnswer30sPreview}
               </div>
             )}
@@ -146,21 +146,21 @@ export default function InterviewQuestionCard({ item }: InterviewQuestionCardPro
       </div>
 
       {/* Footer */}
-      <div className="mt-4 pt-3.5 border-t border-white/10 flex items-center justify-between gap-2 text-xs">
-        <div className="flex items-center gap-3 text-[11px] text-slate-400 tabular-nums">
+      <div className="mt-4 pt-3.5 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+        <div className="flex items-center gap-3 text-[11px] text-slate-500 tabular-nums">
           <span className="inline-flex items-center gap-1">
             <Eye className="h-3.5 w-3.5" />
             {formatFaNumber(item.viewsCount)}
           </span>
-          <span className="inline-flex items-center gap-1 text-emerald-300/80">
-            <CheckCircle2 className="h-3.5 w-3.5" />
+          <span className="inline-flex items-center gap-1 text-emerald-700 font-medium">
+            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
             {formatFaNumber(item.masteredCount)}
           </span>
         </div>
 
         <Link
           href={`/interview-bank/${item.slug}`}
-          className="inline-flex items-center gap-1.5 font-extrabold text-[#7AE36A] hover:text-white transition-colors"
+          className="inline-flex items-center gap-1.5 font-extrabold text-violet-700 hover:text-slate-900 transition-colors"
         >
           <span>{item.locked ? 'مشاهده شرایط دسترسی' : 'مطالعه و تمرین'}</span>
           <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />

@@ -88,7 +88,7 @@ export default function AccountCoursesPage() {
                 onClick={() => setStatus(tab.key)}
                 className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                   active
-                    ? 'bg-[#042A1B] text-white'
+                    ? 'bg-slate-900 text-white'
                     : 'text-slate-600 hover:text-slate-950 hover:bg-slate-50'
                 }`}
               >
@@ -123,7 +123,7 @@ export default function AccountCoursesPage() {
           <button
             type="button"
             onClick={() => void loadCourses()}
-            className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#042A1B] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#053723] transition-colors"
+            className="mt-4 inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-slate-800 transition-colors"
           >
             <RefreshCw className="h-4 w-4" />
             <span>تلاش مجدد</span>
@@ -145,7 +145,7 @@ export default function AccountCoursesPage() {
           {!debouncedQuery && status === 'all' && (
             <Link
               href="/docs"
-              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#042A1B] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#053723] transition-colors"
+              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 transition-colors shadow-sm"
             >
               <span>مشاهده دوره‌های آموزشی</span>
               <ArrowLeft className="h-4 w-4" />
@@ -223,7 +223,7 @@ export default function AccountCoursesPage() {
                     <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
                       <div
                         className={`h-full rounded-full transition-all duration-500 ${
-                          isCompleted ? 'bg-emerald-600' : 'bg-[#042A1B]'
+                          isCompleted ? 'bg-emerald-600' : 'bg-indigo-600'
                         }`}
                         style={{
                           width: `${Math.min(100, Math.max(0, course.progressPercent))}%`,
@@ -247,10 +247,10 @@ export default function AccountCoursesPage() {
                   </Link>
                   <Link
                     href={course.continueUrl}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#042A1B] px-4 py-2 text-xs font-bold text-white hover:bg-[#053723] transition-colors"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 transition-colors shadow-sm"
                   >
                     <span>{isCompleted ? 'مرور دوره' : 'ادامه یادگیری'}</span>
-                    <ArrowLeft className="h-3.5 w-3.5 text-[#7AE36A]" />
+                    <ArrowLeft className="h-3.5 w-3.5" />
                   </Link>
                 </div>
               </article>

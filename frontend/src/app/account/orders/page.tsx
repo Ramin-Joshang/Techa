@@ -152,7 +152,7 @@ export default function AccountOrdersPage() {
               onClick={() => handleFilterChange(tab.value)}
               className={`whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold transition-colors shrink-0 ${
                 active
-                  ? 'bg-[#042A1B] text-white'
+                  ? 'bg-slate-900 text-white'
                   : 'bg-white border border-slate-200/90 text-slate-600 hover:text-slate-950 hover:bg-slate-50'
               }`}
             >
@@ -179,7 +179,7 @@ export default function AccountOrdersPage() {
           <button
             type="button"
             onClick={() => loadOrders(page, statusFilter)}
-            className="rounded-xl bg-[#042A1B] text-white px-4 py-2 text-xs font-bold"
+            className="rounded-xl bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 text-xs font-bold transition-colors"
           >
             تلاش مجدد
           </button>
@@ -201,9 +201,9 @@ export default function AccountOrdersPage() {
           <div className="pt-1">
             <Link
               href="/docs"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#042A1B] hover:bg-[#053723] text-white px-5 py-2.5 text-xs sm:text-sm font-extrabold transition-colors"
+              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 text-xs sm:text-sm font-extrabold transition-colors shadow-sm"
             >
-              <BookOpen className="h-4 w-4 text-[#7AE36A]" />
+              <BookOpen className="h-4 w-4" />
               <span>مشاهده دوره‌های آموزشی</span>
             </Link>
           </div>
@@ -295,12 +295,12 @@ export default function AccountOrdersPage() {
                           type="button"
                           onClick={() => handleRetry(order.id)}
                           disabled={Boolean(retryingOrderId)}
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-[#042A1B] hover:bg-[#053723] text-white px-3.5 py-2 text-xs font-extrabold transition-colors disabled:opacity-60"
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 text-xs font-extrabold transition-colors disabled:opacity-60 shadow-sm"
                         >
                           {isRetrying ? (
-                            <Loader2 className="h-3.5 w-3.5 animate-spin text-[#7AE36A]" />
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
                           ) : (
-                            <RefreshCw className="h-3.5 w-3.5 text-[#7AE36A]" />
+                            <RefreshCw className="h-3.5 w-3.5" />
                           )}
                           <span>پرداخت مجدد</span>
                         </button>

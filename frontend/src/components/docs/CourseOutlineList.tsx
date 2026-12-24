@@ -115,7 +115,7 @@ export default function CourseOutlineList({
                     className={`flex h-7 w-7 items-center justify-center rounded-lg font-mono text-xs font-bold shrink-0 tabular-nums ${
                       isChapterFullyDone
                         ? 'bg-emerald-600 text-white'
-                        : 'bg-[#042A1B] text-[#7AE36A]'
+                        : 'bg-slate-900 text-white'
                     }`}
                   >
                     {isChapterFullyDone ? <CheckCircle2 className="h-4 w-4" /> : chIdx + 1}

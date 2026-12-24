@@ -81,16 +81,16 @@ export default function FaqPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
       {/* Header Band */}
-      <section className="bg-[#042A1B] text-white py-12 sm:py-16 border-b border-[#7AE36A]/20">
+      <section className="bg-gradient-to-b from-emerald-50/75 via-white to-slate-50/80 text-slate-900 py-12 sm:py-16 border-b border-slate-200/80">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 space-y-3">
-          <div className="inline-flex items-center gap-2 text-xs font-bold text-[#7AE36A]">
+          <div className="inline-flex items-center gap-2 text-xs font-bold text-emerald-700">
             <HelpCircle className="h-4 w-4" />
             <span>راهنمای پلتفرم و پاسخ به پرسش‌ها</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-black text-white tracking-tight">
+          <h1 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
             پرسش‌های متداول و قوانین استفاده
           </h1>
-          <p className="text-sm sm:text-base text-white/80 max-w-2xl leading-relaxed">
+          <p className="text-sm sm:text-base text-slate-600 max-w-2xl leading-relaxed">
             پاسخ شفاف به سوالات رایج درباره روش مطالعه مستندات، مسیر کارآموزی، ثبت‌نام و استانداردهای استفاده از سامانه تکا.
           </p>
         </div>
@@ -102,29 +102,29 @@ export default function FaqPage() {
           <FaqAccordion items={FAQ_ITEMS} />
 
           {/* Still Need Help Card */}
-          <div className="bg-[#042A1B] text-white rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6 border border-[#7AE36A]/20">
+          <div className="bg-gradient-to-l from-emerald-50/80 via-white to-slate-50 text-slate-900 rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6 border border-slate-200/80 shadow-sm">
             <div className="space-y-1.5">
-              <h2 className="text-lg sm:text-xl font-black text-white">
+              <h2 className="text-lg sm:text-xl font-black text-slate-900">
                 پاسخ سوال خود را پیدا نکردید؟
               </h2>
-              <p className="text-xs sm:text-sm text-white/75">
+              <p className="text-xs sm:text-sm text-slate-600">
                 پرسش خود را از طریق فرم تماس ارسال کنید یا با شماره پشتیبانی تکا تماس بگیرید.
               </p>
             </div>
             <div className="flex flex-wrap gap-3 shrink-0">
               <Link
                 href="/contact"
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#7AE36A] text-[#042A1B] font-bold text-xs sm:text-sm rounded-xl hover:bg-[#6acf5a] transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-600 text-white font-bold text-xs sm:text-sm rounded-xl hover:bg-emerald-700 transition-colors shadow-sm"
               >
                 <PhoneCall className="h-4 w-4" />
                 <span>تماس با ما</span>
               </Link>
               <Link
                 href="/docs"
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-white/10 hover:bg-white/15 text-white font-semibold text-xs sm:text-sm rounded-xl border border-white/20 transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-white hover:bg-slate-50 text-slate-900 font-semibold text-xs sm:text-sm rounded-xl border border-slate-200 transition-colors shadow-sm"
               >
                 <span>بازگشت به دوره‌ها</span>
-                <ArrowLeft className="h-4 w-4 text-[#7AE36A]" />
+                <ArrowLeft className="h-4 w-4 text-emerald-600" />
               </Link>
             </div>
           </div>

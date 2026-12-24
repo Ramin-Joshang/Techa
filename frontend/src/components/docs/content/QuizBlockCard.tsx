@@ -174,8 +174,8 @@ export default function QuizBlockCard({ block, courseSlug }: QuizBlockCardProps)
     >
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200/80">
-        <div className="flex items-center gap-2 text-xs font-bold text-[#042A1B]">
-          <HelpCircle className="w-4 h-4 text-emerald-700 shrink-0" />
+        <div className="flex items-center gap-2 text-xs font-bold text-slate-900">
+          <HelpCircle className="w-4 h-4 text-indigo-600 shrink-0" />
           <span>سوال درک مطلب</span>
           <span className="text-slate-300" aria-hidden="true">·</span>
           <span className="font-medium text-slate-500">
@@ -231,8 +231,8 @@ export default function QuizBlockCard({ block, courseSlug }: QuizBlockCardProps)
               cardClass = 'border-slate-200/70 bg-white/70 text-slate-500';
             }
           } else if (isSelected) {
-            cardClass = 'border-[#042A1B] bg-emerald-50/60 text-slate-950 ring-1 ring-[#042A1B]/20';
-            numberClass = 'bg-[#042A1B] text-[#7AE36A] border-[#042A1B]';
+            cardClass = 'border-indigo-500 bg-indigo-50/60 text-slate-950 ring-1 ring-indigo-500/20';
+            numberClass = 'bg-indigo-600 text-white border-indigo-600';
           }
 
           return (
@@ -281,9 +281,9 @@ export default function QuizBlockCard({ block, courseSlug }: QuizBlockCardProps)
           </div>
           <Link
             href={loginUrl}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#042A1B] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#063c27] transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 transition-colors whitespace-nowrap shrink-0"
           >
-            <LogIn className="w-3.5 h-3.5 text-[#7AE36A]" />
+            <LogIn className="w-3.5 h-3.5 text-white" />
             <span>ورود / ثبت‌نام</span>
           </Link>
         </div>
@@ -306,9 +306,9 @@ export default function QuizBlockCard({ block, courseSlug }: QuizBlockCardProps)
           {effectiveCourseSlug && (
             <Link
               href={`/docs/${effectiveCourseSlug}`}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#042A1B] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#063c27] transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-white hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
             >
-              <BookOpen className="w-3.5 h-3.5 text-[#7AE36A]" />
+              <BookOpen className="w-3.5 h-3.5 text-emerald-400" />
               <span>مشاهده و ثبت‌نام دوره</span>
             </Link>
           )}
@@ -358,9 +358,9 @@ export default function QuizBlockCard({ block, courseSlug }: QuizBlockCardProps)
         {!isAuthenticated && !authLoading ? (
           <Link
             href={loginUrl}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#042A1B] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#063c27] transition-colors"
+            className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 transition-colors"
           >
-            <LogIn className="w-3.5 h-3.5 text-[#7AE36A]" />
+            <LogIn className="w-3.5 h-3.5 text-white" />
             <span>برای ثبت پاسخ و دیدن تحلیل وارد شوید</span>
           </Link>
         ) : (
@@ -369,11 +369,11 @@ export default function QuizBlockCard({ block, courseSlug }: QuizBlockCardProps)
               type="button"
               onClick={handleCheck}
               disabled={selectedIndices.length === 0 || submitting || !lessonId}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#042A1B] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#063c27] disabled:opacity-45 disabled:cursor-not-allowed transition-colors"
+              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-45 disabled:cursor-not-allowed transition-colors"
             >
               {submitting ? (
                 <>
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#7AE36A]" />
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />
                   <span>در حال بررسی...</span>
                 </>
               ) : (

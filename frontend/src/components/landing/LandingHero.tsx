@@ -12,7 +12,6 @@ import {
   MessageSquareText,
   Search,
   Sparkles,
-  Terminal,
 } from 'lucide-react';
 import {
   LANDING_TRUST_THRESHOLDS,
@@ -42,6 +41,7 @@ export default function LandingHero({ stats, flagshipRoadmap }: LandingHeroProps
     {
       key: 'courses',
       icon: BookOpen,
+      iconTone: 'bg-blue-50 text-blue-600 border-blue-100',
       label:
         stats.coursesCount >= LANDING_TRUST_THRESHOLDS.courses
           ? `${formatPersianInt(stats.coursesCount)}+ دوره تخصصی پروژه‌محور`
@@ -51,6 +51,7 @@ export default function LandingHero({ stats, flagshipRoadmap }: LandingHeroProps
     {
       key: 'exercises',
       icon: Code2,
+      iconTone: 'bg-indigo-50 text-indigo-600 border-indigo-100',
       label:
         stats.exercisesCount >= LANDING_TRUST_THRESHOLDS.exercises
           ? `${formatPersianInt(stats.exercisesCount)}+ تمرین با بررسی منتور`
@@ -60,6 +61,7 @@ export default function LandingHero({ stats, flagshipRoadmap }: LandingHeroProps
     {
       key: 'interviews',
       icon: Briefcase,
+      iconTone: 'bg-violet-50 text-violet-600 border-violet-100',
       label:
         stats.interviewQuestionsCount >= LANDING_TRUST_THRESHOLDS.interviews
           ? `${formatPersianInt(stats.interviewQuestionsCount)}+ سوال مصاحبه ۴ فازی`
@@ -69,6 +71,7 @@ export default function LandingHero({ stats, flagshipRoadmap }: LandingHeroProps
     {
       key: 'qa',
       icon: MessageSquareText,
+      iconTone: 'bg-emerald-50 text-emerald-600 border-emerald-100',
       label:
         stats.solvedQaCount >= LANDING_TRUST_THRESHOLDS.solvedQa
           ? `${formatPersianInt(stats.solvedQaCount)}+ پرسش حل‌شده تخصصی`
@@ -80,199 +83,226 @@ export default function LandingHero({ stats, flagshipRoadmap }: LandingHeroProps
   return (
     <section
       aria-label="معرفی اکوسیستم آموزشی تکا"
-      className="relative overflow-hidden bg-gradient-to-b from-[#03140d] via-[#042115] to-[#042A1B] text-white"
+      className="relative overflow-hidden bg-white text-slate-900"
     >
-      {/* Subtle architectural cyber grid & radial lighting */}
+      {/* Ultra-subtle architectural dot-grid */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.14]"
+        className="pointer-events-none absolute inset-0 opacity-45"
         style={{
-          backgroundImage:
-            'linear-gradient(to right, rgba(122,227,106,0.22) 1px, transparent 1px), linear-gradient(to bottom, rgba(122,227,106,0.16) 1px, transparent 1px)',
-          backgroundSize: '56px 56px',
-          maskImage: 'radial-gradient(ellipse 80% 70% at 50% 35%, #000 35%, transparent 100%)',
+          backgroundImage: 'radial-gradient(#cbd5e1 1px, transparent 1px)',
+          backgroundSize: '26px 26px',
+          maskImage: 'radial-gradient(ellipse 85% 75% at 50% 30%, #000 30%, transparent 100%)',
           WebkitMaskImage:
-            'radial-gradient(ellipse 80% 70% at 50% 35%, #000 35%, transparent 100%)',
+            'radial-gradient(ellipse 85% 75% at 50% 30%, #000 30%, transparent 100%)',
         }}
       />
+      {/* Faint pastel ambient washes (balanced emerald + indigo) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-28 right-1/4 h-[26rem] w-[26rem] rounded-full bg-[#7AE36A]/10 blur-[110px]"
+        className="pointer-events-none absolute -right-24 -top-28 h-[28rem] w-[28rem] rounded-full bg-emerald-100/60 blur-[100px]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-16 -left-24 h-[28rem] w-[28rem] rounded-full bg-emerald-400/12 blur-[120px]"
+        className="pointer-events-none absolute -left-24 bottom-8 h-[24rem] w-[24rem] rounded-full bg-indigo-100/55 blur-[100px]"
       />
 
-      <div className="relative z-10 mx-auto max-w-7xl px-4 pb-14 pt-12 sm:px-6 sm:pb-16 sm:pt-16 lg:px-8 lg:pb-20 lg:pt-20">
-        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-8">
-          {/* Right Column (RTL Start): Value Proposition & High-Converting CTAs */}
-          <div className="lg:col-span-6 xl:col-span-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#7AE36A]/30 bg-[#7AE36A]/10 px-3.5 py-1.5 text-xs font-bold text-[#9cf08e] backdrop-blur-sm">
-              <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#7AE36A]" />
+      <div className="relative z-10 mx-auto max-w-7xl px-4 pb-12 pt-10 sm:px-6 sm:pb-16 sm:pt-14 lg:px-8 lg:pb-20 lg:pt-16">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-10">
+          {/* Right Column (RTL Start): Sharp Editorial Headline & Dual CTAs */}
+          <div className="lg:col-span-6">
+            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-100 px-3.5 py-1.5 text-xs font-semibold text-slate-700">
+              <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-600" />
+              </span>
               <span>اکوسیستم آموزش تا استخدام برنامه‌نویسی</span>
             </div>
 
-            <h1 className="mt-6 text-balance text-4xl font-black leading-[1.2] tracking-tight text-white sm:text-5xl lg:text-[3.35rem]">
+            <h1 className="mt-5 text-balance text-3xl font-black leading-[1.25] text-slate-900 sm:text-5xl lg:text-[3.25rem]">
               کد بزن، بازخورد بگیر،{' '}
-              <span className="bg-gradient-to-l from-[#7AE36A] via-[#9cf08e] to-emerald-300 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-l from-indigo-600 to-emerald-600 bg-clip-text text-transparent">
                 آماده مصاحبه شو
               </span>
             </h1>
 
-            <p className="mt-5 max-w-xl text-[15px] leading-8 text-emerald-50/80 sm:text-base">
-              فراتر از دوره‌های ویدیویی: در تکا با محیط کدنویسی زنده یاد می‌گیری، تمرین‌های ۴ سطحی را با
-              بررسی منتور حل می‌کنی و تا قبولی در مصاحبه فنی همراه تو هستیم.
+            <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-slate-600 sm:text-base">
+              فراتر از دوره‌های ویدیویی: در تکا با سندباکس زنده داخل مرورگر یاد می‌گیری، تمرین‌های ۴
+              سطحی را با بررسی منتور حل می‌کنی و تا قبولی در مصاحبه فنی همراه تو هستیم.
             </p>
 
-            {/* Primary & Secondary CTAs */}
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+            {/* Primary & Secondary CTAs (Balanced Brand Emerald + Crisp White) */}
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               <Link
                 href={placementHref}
-                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#7AE36A] px-6 py-3.5 text-sm font-black text-[#042A1B] shadow-[0_12px_32px_rgba(122,227,106,0.22)] transition-all hover:-translate-y-0.5 hover:bg-[#8bef7c]"
+                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 transition-all hover:-translate-y-0.5 hover:bg-emerald-700"
               >
                 <Sparkles className="h-4 w-4 shrink-0" />
-                <span>تعیین سطح رایگان ({formatPersianInt(placementMinutes)} دقیقه)</span>
+                <span>شروع تعیین سطح رایگان ({formatPersianInt(placementMinutes)} دقیقه)</span>
               </Link>
 
               <Link
                 href="/docs"
-                className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/20 bg-white/[0.06] px-6 py-3.5 text-sm font-bold text-white backdrop-blur-md transition-colors hover:border-[#7AE36A]/50 hover:bg-white/[0.12]"
+                className="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-300 bg-white px-6 py-3.5 text-sm font-bold text-slate-800 shadow-sm transition-colors hover:border-slate-400 hover:bg-slate-50"
               >
                 <span>مشاهده دوره‌ها</span>
-                <ArrowLeft className="h-4 w-4 shrink-0" />
+                <ArrowLeft className="h-4 w-4 shrink-0 text-slate-500" />
               </Link>
             </div>
 
-            {/* Interactive Quick Search Hint (opens GlobalSearchModal) */}
+            {/* Crisp White Spotlight Search Bar (triggers Ctrl + K GlobalSearchModal) */}
             <div className="mt-6">
               <button
                 type="button"
                 onClick={openGlobalSearch}
-                className="group inline-flex w-full max-w-md items-center justify-between gap-3 rounded-2xl border border-white/12 bg-black/25 px-4 py-2.5 text-xs text-emerald-100/70 backdrop-blur-md transition-colors hover:border-[#7AE36A]/40 hover:text-white"
+                className="group inline-flex w-full max-w-md items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-xs text-slate-500 shadow-sm transition-all hover:border-emerald-300 hover:text-slate-800 hover:shadow"
               >
-                <span className="inline-flex items-center gap-2 truncate">
-                  <Search className="h-3.5 w-3.5 shrink-0 text-[#7AE36A]" />
-                  <span className="truncate">جستجوی سریع بین درس‌ها، سوالات مصاحبه و پرسش و پاسخ...</span>
+                <span className="inline-flex min-w-0 items-center gap-2">
+                  <Search className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                  <span className="truncate">
+                    جستجوی سریع بین درس‌ها، سوالات مصاحبه و پرسش و پاسخ...
+                  </span>
                 </span>
-                <span
+                <kbd
                   dir="ltr"
-                  className="hidden shrink-0 items-center gap-1 rounded-lg border border-white/15 bg-white/[0.06] px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-100/80 sm:inline-flex"
+                  className="hidden shrink-0 items-center rounded-lg border border-slate-200 border-b-2 bg-slate-50 px-2 py-0.5 font-mono text-[10px] font-semibold text-slate-600 sm:inline-flex"
                 >
                   Ctrl + K
-                </span>
+                </kbd>
               </button>
             </div>
           </div>
 
-          {/* Left Column (RTL End): Preserved Astronaut Asset + Tasteful Floating Glass HUD */}
-          <div className="relative lg:col-span-6 xl:col-span-6">
-            <div className="relative mx-auto flex aspect-square max-w-[340px] items-center justify-center sm:max-w-[440px] lg:max-w-[500px]">
-              {/* Orbital glow rings behind astronaut */}
-              <div
-                aria-hidden="true"
-                className="absolute inset-8 rounded-full border border-[#7AE36A]/15 bg-gradient-to-tr from-[#7AE36A]/8 via-transparent to-emerald-300/10 blur-[1px]"
-              />
-              <div
-                aria-hidden="true"
-                className="absolute inset-16 rounded-full bg-[#7AE36A]/14 blur-3xl"
-              />
-
-              {/* Preserved Astronaut-on-the-moon Image */}
-              <div className="animate-float-astronaut relative z-10 h-[82%] w-[82%]">
-                <Image
-                  src="/images/aster.png"
-                  alt="فضانورد تکا روی ماه نماد مسیر یادگیری برنامه‌نویسی"
-                  fill
-                  priority
-                  sizes="(max-width: 640px) 280px, (max-width: 1024px) 360px, 420px"
-                  className="select-none object-contain drop-shadow-[0_28px_60px_rgba(0,0,0,0.68)]"
+          {/* Left Column (RTL End): Architectural Framed Astronaut Showcase + White Frosted HUD */}
+          <div className="relative lg:col-span-6">
+            <div className="relative mx-auto max-w-[340px] sm:max-w-[440px] lg:max-w-[480px]">
+              {/* Architectural Showcase Window */}
+              <div className="relative aspect-[4/4.1] overflow-hidden rounded-[28px] bg-gradient-to-br from-slate-50 via-white to-indigo-50/75 shadow-[0_24px_60px_-15px_rgba(15,23,42,0.18)] ring-1 ring-slate-900/10">
+                {/* Soft inner grid & gentle golden moon halo matching /images/aster.png */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 opacity-35"
+                  style={{
+                    backgroundImage:
+                      'linear-gradient(to right, rgba(148,163,184,0.22) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.22) 1px, transparent 1px)',
+                    backgroundSize: '36px 36px',
+                  }}
                 />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-10 left-1/2 h-56 w-56 -translate-x-1/2 rounded-full bg-amber-200/40 blur-3xl"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute right-6 top-6 h-40 w-40 rounded-full bg-indigo-200/45 blur-3xl"
+                />
+
+                {/* Top minimal editorial chrome inside showcase window */}
+                <div className="relative z-10 flex items-center justify-between border-b border-slate-200/70 bg-white/70 px-4 py-2.5 backdrop-blur-sm">
+                  <div className="flex items-center gap-1.5" aria-hidden="true">
+                    <span className="h-2.5 w-2.5 rounded-full bg-slate-200" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-slate-200" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-slate-200" />
+                  </div>
+                  <span dir="ltr" className="font-mono text-[10px] font-semibold text-slate-500">
+                    techa.academy / workspace
+                  </span>
+                </div>
+
+                {/* Preserved Astronaut-on-the-moon Image */}
+                <div className="animate-float-astronaut relative z-10 mx-auto mt-2 h-[82%] w-[86%]">
+                  <Image
+                    src="/images/aster.png"
+                    alt="فضانورد تکا روی ماه نماد مسیر یادگیری برنامه‌نویسی"
+                    fill
+                    priority
+                    sizes="(max-width: 640px) 280px, (max-width: 1024px) 360px, 420px"
+                    className="select-none object-contain drop-shadow-[0_20px_35px_rgba(15,23,42,0.18)]"
+                  />
+                </div>
               </div>
 
-              {/* Floating Glass HUD 1: Live Sandbox */}
-              <div className="animate-hud-float-slow absolute -right-1 top-6 z-20 hidden w-48 rounded-2xl border border-white/15 bg-[#041f15]/82 p-3 shadow-2xl backdrop-blur-xl sm:block lg:-right-4">
-                <div className="flex items-center justify-between gap-2 text-[10px]">
-                  <span className="inline-flex items-center gap-1.5 font-bold text-emerald-100/90">
-                    <span className="relative flex h-2 w-2">
-                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#7AE36A] opacity-60" />
-                      <span className="relative inline-flex h-2 w-2 rounded-full bg-[#7AE36A]" />
-                    </span>
-                    Sandbox زنده
+              {/* Floating Frosted White HUD 1: Top-Right Live Sandbox */}
+              <div className="animate-hud-float-slow absolute -right-2 top-12 z-20 hidden w-48 rounded-2xl border border-slate-200/90 bg-white/95 p-3 text-slate-800 shadow-lg backdrop-blur-md sm:block lg:-right-5">
+                <div className="flex items-center justify-between gap-2 text-[11px]">
+                  <span className="inline-flex items-center gap-1.5 font-bold text-slate-800">
+                    <Code2 className="h-3.5 w-3.5 text-indigo-600" />
+                    <span>Live Sandbox</span>
                   </span>
-                  <Terminal className="h-3.5 w-3.5 text-[#7AE36A]" />
+                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                    Live
+                  </span>
                 </div>
                 <pre
                   dir="ltr"
-                  className="mt-2 overflow-hidden rounded-xl border border-white/10 bg-black/45 px-2.5 py-2 font-mono text-[10px] leading-relaxed text-emerald-200/90"
+                  className="mt-2 overflow-hidden rounded-xl border border-slate-200/80 bg-slate-50 px-2.5 py-1.5 font-mono text-[10px] leading-relaxed text-slate-700"
                 >
-                  <code>{'const skill = "React";\nbuild(skill);'}</code>
+                  <code>{'const role = "Frontend";\nship(role);'}</code>
                 </pre>
               </div>
 
-              {/* Floating Glass HUD 2: Mentor Code Review */}
-              <div className="animate-hud-float-reverse absolute -left-1 bottom-20 z-20 hidden w-52 rounded-2xl border border-[#7AE36A]/25 bg-[#041f15]/85 p-3 shadow-2xl backdrop-blur-xl sm:block lg:-left-3">
-                <div className="flex items-start gap-2.5">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#7AE36A]/15 text-[#7AE36A]">
-                    <CheckCircle2 className="h-4.5 w-4.5" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-[11px] font-extrabold text-white">بازبینی کد منتور</p>
-                    <p className="mt-0.5 text-[10px] leading-4 text-emerald-100/75">
-                      نسخه ۲ · تایید استاد و آماده مرحله بعد
-                    </p>
-                  </div>
+              {/* Floating Frosted White HUD 2: Middle-Left Mentor Review */}
+              <div className="animate-hud-float-reverse absolute -left-2 top-1/2 z-20 hidden -translate-y-1/2 items-center gap-2.5 rounded-2xl border border-slate-200/90 bg-white/95 px-3.5 py-2.5 text-slate-800 shadow-lg backdrop-blur-md sm:flex lg:-left-6">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                  <CheckCircle2 className="h-[18px] w-[18px]" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[11px] font-bold text-slate-900">کدریویو استاد</p>
+                  <p className="text-[10px] font-medium text-emerald-700">تایید نهایی نسخه ۲</p>
                 </div>
               </div>
 
-              {/* Floating Glass HUD 3: Interview Readiness */}
-              <div className="animate-hud-float-slow absolute bottom-3 right-6 z-20 hidden w-48 rounded-2xl border border-white/15 bg-[#041f15]/85 p-3 shadow-2xl backdrop-blur-xl md:block">
+              {/* Floating Frosted White HUD 3: Bottom-Right Interview Readiness */}
+              <div className="animate-hud-float-slow absolute -right-1 bottom-6 z-20 hidden w-48 rounded-2xl border border-slate-200/90 bg-white/95 p-3 text-slate-800 shadow-lg backdrop-blur-md md:block lg:-right-4">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-bold text-emerald-100/80">آمادگی مصاحبه</span>
-                  <span className="text-xs font-black text-[#7AE36A] tabular-nums">۹۲٪</span>
+                  <span className="text-[11px] font-bold text-slate-700">آمادگی مصاحبه</span>
+                  <span className="text-xs font-black text-violet-600 tabular-nums">۹۲٪</span>
                 </div>
-                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-                  <div className="h-full w-[92%] rounded-full bg-gradient-to-l from-[#7AE36A] to-emerald-300" />
+                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                  <div className="h-full w-[92%] rounded-full bg-violet-600" />
                 </div>
-                <p className="mt-1.5 text-[10px] text-emerald-100/60">سطح Job-Ready · فاز ۴</p>
+                <p className="mt-1.5 text-[10px] text-slate-500">سطح Job-Ready · فاز ۴</p>
               </div>
             </div>
 
-            {/* Compact mobile capability summary strip */}
-            <div className="mt-2 grid grid-cols-3 gap-2 sm:hidden">
-              <div className="rounded-xl border border-white/12 bg-white/[0.04] px-2.5 py-2 text-center backdrop-blur-md">
-                <p className="text-[10px] font-bold text-[#7AE36A]">Sandbox</p>
-                <p className="mt-0.5 text-[10px] text-emerald-100/70">اجرای زنده</p>
+            {/* Simplified Mobile Capability Pills */}
+            <div className="mt-4 grid grid-cols-3 gap-2 sm:hidden">
+              <div className="rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-center">
+                <p className="text-[10px] font-bold text-indigo-600">Sandbox</p>
+                <p className="mt-0.5 text-[10px] text-slate-500">اجرای زنده</p>
               </div>
-              <div className="rounded-xl border border-white/12 bg-white/[0.04] px-2.5 py-2 text-center backdrop-blur-md">
-                <p className="text-[10px] font-bold text-[#7AE36A]">منتور</p>
-                <p className="mt-0.5 text-[10px] text-emerald-100/70">بازبینی کد</p>
+              <div className="rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-center">
+                <p className="text-[10px] font-bold text-emerald-600">کدریویو</p>
+                <p className="mt-0.5 text-[10px] text-slate-500">تایید استاد</p>
               </div>
-              <div className="rounded-xl border border-white/12 bg-white/[0.04] px-2.5 py-2 text-center backdrop-blur-md">
-                <p className="text-[10px] font-bold text-[#7AE36A]">مصاحبه</p>
-                <p className="mt-0.5 text-[10px] text-emerald-100/70">۴ فاز واقعی</p>
+              <div className="rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-center">
+                <p className="text-[10px] font-bold text-violet-600">مصاحبه</p>
+                <p className="mt-0.5 text-[10px] text-slate-500">۴ فاز واقعی</p>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Smart Threshold Trust & Capability Strip */}
-        <div className="mt-12 grid grid-cols-1 gap-3 border-t border-white/10 pt-8 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
+        {/* Bottom Smart Threshold Trust Strip */}
+        <div className="mt-12 grid grid-cols-1 gap-3 rounded-2xl border border-slate-200/70 bg-slate-50/80 p-3 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4 lg:p-4">
           {trustItems.map((item) => {
             const Icon = item.icon;
             return (
               <div
                 key={item.key}
-                className="flex items-start gap-3 rounded-2xl border border-white/8 bg-white/[0.03] px-4 py-3.5 backdrop-blur-sm transition-colors hover:border-[#7AE36A]/25 hover:bg-white/[0.05]"
+                className="flex items-start gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-white hover:shadow-sm"
               >
-                <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#7AE36A]/20 bg-[#7AE36A]/10 text-[#7AE36A]">
+                <div
+                  className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${item.iconTone}`}
+                >
                   <Icon className="h-4 w-4" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs font-extrabold text-white tabular-nums sm:text-[13px]">
+                  <p className="text-xs font-bold text-slate-900 tabular-nums sm:text-[13px]">
                     {item.label}
                   </p>
-                  <p className="mt-1 text-[11px] leading-5 text-emerald-100/65">{item.sub}</p>
+                  <p className="mt-0.5 text-[11px] leading-5 text-slate-500">{item.sub}</p>
                 </div>
               </div>
             );
